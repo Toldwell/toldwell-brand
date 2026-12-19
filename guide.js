@@ -240,6 +240,17 @@ function swatchBlockRowHTML(entries) {
   return `<div class="swatch-block-row">${cells.join('')}</div>`;
 }
 
+// ─── Photo caption lookup ─────────────────────────────────────────────────────
+// Builds Map<filename, caption> from brand.photos[]. Falls back to '' when absent.
+function photoCaptionMap(brand) {
+  const map = new Map();
+  if (!Array.isArray(brand.photos)) return map;
+  for (const p of brand.photos) {
+    if (p.file && p.caption) map.set(p.file, p.caption);
+  }
+  return map;
+}
+
 // ─── Photo mosaic ─────────────────────────────────────────────────────────────
 // layouts: array of {file, dir:'photos'|'screens', tall?:bool, wide?:bool, caption?:string}
 
@@ -247,8 +258,12 @@ function photoMosaicHTML(items) {
   if (!items.length) return '';
   const cells = items.map(({file, dir, tall, wide, caption}) => {
     const cls = ['photo-mosaic-item', tall?'tall':'', wide?'wide':''].filter(Boolean).join(' ');
+    const captionHTML = caption
+      ? `<div class="photo-mosaic-caption">${esc(caption)}</div>`
+      : '';
     return `<div class="${esc(cls)}">
       <img src="assets/${esc(dir||'photos')}/${esc(file)}" alt="${esc(caption||'')}" loading="lazy" onerror="this.style.display='none'">
+      ${captionHTML}
     </div>`;
   });
   return `<div class="photo-mosaic">${cells.join('')}</div>`;
@@ -864,10 +879,9 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .photo-mosaic-caption {
   font-family: var(--guide-font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--guide-text-muted);
-  text-transform: uppercase;
-  margin-top: 8px;
+  padding: 6px 10px 8px;
 }
 
 /* ─── Scroll reveal ──────────────────────────────────────────────── */
@@ -1334,8 +1348,9 @@ function pageShell(brand, opts) {
 
   // opts.heroDir: 'screens' or 'photos' — set by buildGuide based on pool
   const heroDir = opts.heroDir || 'photos';
+  const heroAlt = opts.heroAlt || '';
   const heroImgHTML = heroPhoto
-    ? `<img class="page-hero-img" src="assets/${heroDir}/${esc(heroPhoto)}" alt="" onerror="this.style.display='none'">`
+    ? `<img class="page-hero-img" src="assets/${heroDir}/${esc(heroPhoto)}" alt="${esc(heroAlt)}" onerror="this.style.display='none'">`
     : '';
 
   const heroBlock = `<div class="page-hero">
@@ -2361,10 +2376,12 @@ function buildImageryPage(brand, assetsDir) {
   if (photos.length > 0) {
     html += h(2, 'Photography');
     // Mosaic: first item tall, every 4th wide, rest normal
+    const capMap = photoCaptionMap(brand);
     const mosaicItems = photos.map((f, i) => ({
       file: f, dir: 'photos',
       tall: i === 0,
       wide: i > 0 && (i % 4 === 1),
+      caption: capMap.get(f) || '',
     }));
     html += photoMosaicHTML(mosaicItems);
   }
@@ -2901,6 +2918,7 @@ function buildGuide(brand, opts) {
   const btsPhotos = listFiles(path.join(guideAssets, 'photos'), ['.jpg', '.jpeg', '.png', '.webp']);
   const heroPool = btsPhotos; // always photos for heroes — good dark backgrounds
   const bandPool = btsPhotos;
+  const capMap = photoCaptionMap(brand);
 
   // ─── Write pages ────────────────────────────────────────────────────────────
   for (const [idx, page] of pages.entries()) {
@@ -2918,7 +2936,8 @@ function buildGuide(brand, opts) {
       .replace(/\{\{PAGE_KICKER\}\}/g, esc(`${pageNum} // ${page.title.toUpperCase()}`))
       .replace(/\{\{PAGE_TITLE\}\}/g, esc(page.title));
     if (bandPhoto && !['resources', 'agents', 'guidelines'].includes(page.slug)) {
-      const bandTag = `<div class="photo-band"><img src="assets/photos/${esc(bandPhoto)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
+      const bandAlt = capMap.get(bandPhoto) || '';
+      const bandTag = `<div class="photo-band"><img src="assets/photos/${esc(bandPhoto)}" alt="${esc(bandAlt)}" loading="lazy" onerror="this.style.display='none'"></div>`;
       const insertAfter = /<\/div>\s*(<h2 class="section-heading")/;
       if (insertAfter.test(contentHtml)) {
         contentHtml = contentHtml.replace(insertAfter, `</div>${bandTag}\n$1`);
@@ -2942,6 +2961,7 @@ function buildGuide(brand, opts) {
       logoSrc,
       heroPhoto,
       heroDir,
+      heroAlt: heroPhoto ? (capMap.get(heroPhoto) || '') : '',
       pageNum,
       sectionNav,
       metaDesc,
