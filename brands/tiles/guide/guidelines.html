@@ -19,44 +19,33 @@
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
-    
-    <div class="nav-section">
-      <p class="nav-section-title">Overview</p>
-      <a class="nav-link" href="overview.html">Overview</a>
-      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
-      <a class="nav-link" href="principles.html">Principles</a>
-    </div>
-    <div class="nav-section">
-      <p class="nav-section-title">Visual Language</p>
-      <a class="nav-link" href="color.html">Color</a>
-      <a class="nav-link" href="typography.html">Typography</a>
-      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
-    </div>
-    <div class="nav-section">
-      <p class="nav-section-title">Components</p>
-      <a class="nav-link" href="components.html">Tile States</a>
-    </div>
-    <div class="nav-section">
-      <p class="nav-section-title">Identity</p>
-      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
-      <a class="nav-link" href="imagery.html">Imagery</a>
-    </div>
-    <div class="nav-section">
-      <p class="nav-section-title">Usage</p>
-      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
-      <a class="nav-link" href="agents.html">For Agents</a>
-      <a class="nav-link" href="resources.html">Resources</a>
-    </div>
-    <div class="nav-section">
-      <p class="nav-section-title">More</p>
-      <a class="nav-link" href="cameras.html">Camera Support</a>
-    </div>
+    <div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Tile States</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div>
   </nav>
 
   <main class="guide-main">
-    <article class="guide-content" id="main">
-      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> Do's &amp; Don'ts</nav>
-      <h1 class="page-title">Do's &amp; Don'ts</h1>
+    <article class="guide-content has-hero" id="main">
+      <div class="page-hero">
+    <img class="page-hero-img" src="assets/photos/bts-three-cameras.jpg" alt="" onerror="this.style.display='none'">
+    <div class="page-hero-hatch"></div>
+    <div class="page-hero-inner">
+      <div class="page-hero-num">10</div>
+      <h1 class="page-hero-title">Do's &amp; Don'ts</h1>
+    </div>
+  </div>
+      <div class="guide-content-body">
+        <h1 class="page-title">Do's &amp; Don'ts</h1>
   <p class="page-intro">The rules — what to do and what to avoid.</p><div class="dos-donts">
     <div class="dos-donts-col do">
       <div class="dos-donts-header do">Do</div>
@@ -67,6 +56,7 @@
       <ul class="dos-donts-list"><li>use Belwe, Instrument Serif or Red Hat Display — these are Toldwell web fonts, not applicable in a native app</li><li>use Toldwell gold (#F3CC92) in the app UI — it appears nowhere in Tiles</li><li>add decorative tiles or placeholder tiles — controls only, what the camera reports</li><li>use drop shadows or elevation — Tiles is flat</li><li>use the system ColorPicker (UIColorPickerViewController) — it has come up empty on iPad; use ColourPickerPanel</li><li>clip or overlap tile content — go to one-line mode or drop least-essential parts instead</li><li>use the recording red (#FF4540) for anything except REC/STOP states and battery/media warnings</li><li>use the Outline look as a reference for new design — Ink is the shipped default since 2026-10-15</li><li>use sheets with the page's custom colors — sheets always use the standard look (.dark)</li><li>use 44pt HIG minimum for small in-tile controls — information density is intentional, documented tradeoff</li></ul>
     </div>
   </div>
+      </div>
     </article>
     <aside class="guide-toc" aria-label="On this page">
       
@@ -76,10 +66,18 @@
 </div>
 
 <div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<div id="guide-cursor" aria-hidden="true"></div>
 
 <script>
 (function() {
-  // Click-to-copy hex values
+  // ── Active nav ──────────────────────────────────────────────────
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+
+  // ── Click-to-copy hex ───────────────────────────────────────────
   document.querySelectorAll('[data-copy]').forEach(function(el) {
     el.addEventListener('click', function() {
       var text = el.getAttribute('data-copy');
@@ -93,12 +91,41 @@
     });
   });
 
-  // Highlight active nav link
-  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
-  document.querySelectorAll('.nav-link').forEach(function(a) {
-    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
-    if (href === slug) a.classList.add('active');
-  });
+  // ── Dot cursor (fine pointer only, respects prefers-reduced-motion) ─
+  var mq = window.matchMedia;
+  var noMotion = mq && mq('(prefers-reduced-motion: reduce)').matches;
+  var coarse   = mq && mq('(pointer: coarse)').matches;
+  var cursor   = document.getElementById('guide-cursor');
+  if (cursor && !noMotion && !coarse) {
+    document.body.style.cursor = 'none';
+    var cx = -100, cy = -100, raf;
+    document.addEventListener('mousemove', function(e) {
+      cx = e.clientX; cy = e.clientY;
+      if (!raf) raf = requestAnimationFrame(function() {
+        cursor.style.transform = 'translate(calc(' + cx + 'px - 50%), calc(' + cy + 'px - 50%))';
+        raf = null;
+      });
+    });
+    document.addEventListener('mouseleave', function() { cursor.style.opacity = '0'; });
+    document.addEventListener('mouseenter', function() { cursor.style.opacity = '1'; });
+    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    document.querySelectorAll(growSels).forEach(function(el) {
+      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); el.style.cursor='none'; });
+      el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });
+    });
+  }
+
+  // ── Scroll reveal ───────────────────────────────────────────────
+  if ('IntersectionObserver' in window && !noMotion) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function(el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('visible'); });
+  }
 })();
 </script>
 </body>

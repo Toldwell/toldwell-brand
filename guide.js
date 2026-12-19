@@ -124,6 +124,54 @@ function renderDefList(obj, depth = 0) {
   }).join('')}</dl>`;
 }
 
+// ─── Photo rotation helpers ───────────────────────────────────────────────────
+// Deterministic per-page assignment so builds are stable.
+
+function pickPhotos(assetsDir, pageSlug, count) {
+  const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+  const photos = listFiles(assetsDir ? path.join(assetsDir, 'photos') : null, exts);
+  if (!photos.length) return [];
+  // Seed from slug so each page always gets the same images
+  let seed = 0;
+  for (let i = 0; i < pageSlug.length; i++) seed += pageSlug.charCodeAt(i);
+  const result = [];
+  for (let i = 0; i < count; i++) {
+    result.push(photos[(seed + i) % photos.length]);
+  }
+  return result;
+}
+
+/** Render a hero band: accent-bg with optional photo + hatch overlay + big title */
+function heroHTML(brand, pageTitle, pageNum, heroPhoto, assetsSubdir) {
+  const imgHTML = heroPhoto
+    ? `<img class="page-hero-img" src="${assetsSubdir}photos/${esc(heroPhoto)}" alt="">`
+    : '';
+  const isTiles = brand.meta?.name === 'Tiles';
+  // For Tiles use screens/ instead of photos/
+  const finalImg = heroPhoto
+    ? (isTiles && heroPhoto.match(/\.(png)$/i)
+        ? `<img class="page-hero-img" src="${assetsSubdir}screens/${esc(heroPhoto)}" alt="">`
+        : `<img class="page-hero-img" src="${assetsSubdir}photos/${esc(heroPhoto)}" alt="">`)
+    : '';
+  return `<div class="page-hero">
+    ${finalImg}
+    <div class="page-hero-hatch"></div>
+    <div class="page-hero-inner">
+      ${pageNum ? `<div class="page-hero-num">${esc(pageNum)}</div>` : ''}
+      <h1 class="page-hero-title">${esc(pageTitle)}</h1>
+    </div>
+  </div>`;
+}
+
+/** Render a full-bleed photo band */
+function photoBandHTML(photo, caption, assetsSubdir) {
+  if (!photo) return '';
+  return `<div class="photo-band reveal">
+    <img src="${assetsSubdir}photos/${esc(photo)}" alt="${esc(caption || '')}">
+    ${caption ? `<div class="photo-band-caption">${esc(caption)}</div>` : ''}
+  </div>`;
+}
+
 // ─── Color groups helper (mirrors build.js colorGroups) ──────────────────────
 
 function colorGroups(brand) {
@@ -146,6 +194,11 @@ function guideThemeCSS(brand) {
   const dark = isTiles || (brand.surfaces && brand.surfaces.dashboard);
 
   if (dark) {
+    // Tiles: accent from roles.tertiary (recording red)
+    const accent = brand.colors?.semantic?.recording?.hex || '#FF4540';
+    // Largest type scale step for display header
+    const scale = brand.typography?.scale || [];
+    const displayStep = scale[0] || { size: 48, weight: 800 };
     return `
   /* Guide chrome — Tiles dark instrument theme */
   --guide-bg: #000000;
@@ -157,10 +210,14 @@ function guideThemeCSS(brand) {
   --guide-text: #F5F5F5;
   --guide-text-secondary: #8F8F8F;
   --guide-text-muted: #555555;
-  --guide-accent: #FF4540;
+  --guide-accent: ${accent};
   --guide-accent-subtle: rgba(255,69,64,0.12);
+  --guide-hero-bg: #0a0a0a;
+  --guide-hero-text: #F5F5F5;
+  --guide-hero-accent: ${accent};
+  --guide-cursor-color: ${accent};
   --guide-link: #F5F5F5;
-  --guide-link-hover: #FF4540;
+  --guide-link-hover: ${accent};
   --guide-nav-active-bg: #1a1a1a;
   --guide-nav-active-text: #F5F5F5;
   --guide-nav-hover-bg: #111111;
@@ -171,6 +228,10 @@ function guideThemeCSS(brand) {
   --guide-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --guide-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --guide-font-mono: "SF Mono", "Menlo", "Monaco", monospace;
+  --guide-page-title-size: clamp(40px, 5vw, ${Math.min(displayStep.size, 80)}px);
+  --guide-page-title-weight: ${displayStep.weight || 800};
+  --guide-page-title-tracking: -0.03em;
+  --guide-hatch-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='none'%3E%3Cg fill='%23FF4540' clip-path='url(%23a)' opacity='.15'%3E%3Cpath d='m-105.939 120.061 226.274-226.274.622.622-226.274 226.274zm7.693 7.693L128.028-98.52l.622.622-226.274 226.274zm7.693 7.694L135.721-90.826l.623.622-226.275 226.275zm15.387 15.386L151.108-75.44l.622.622-226.274 226.274zm7.693 7.693L158.801-67.747l.623.622L-66.851 159.15zm15.387 15.387L174.188-52.36l.622.622-226.274 226.274zm7.693 7.693L181.881-44.667l.623.622L-43.771 182.23zm15.387 15.386L197.268-29.28l.622.622-226.274 226.274zm7.693 7.693L204.961-21.587l.623.622L-20.691 205.31zm15.387 15.387L220.348-6.2l.622.622L-5.304 220.696zm7.693 7.693L228.041 1.493l.622.622L2.39 228.39zm15.387 15.387L243.428 16.88l.622.622L17.776 243.776zm7.693 7.693L251.121 24.573l.622.622L25.47 251.47zm15.387 15.387L266.508 39.96l.622.622L40.856 266.856zm7.693 7.693L274.201 47.653l.622.622L48.55 274.55z'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpath fill='%23fff' d='M0 0h200v200H0z'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E");
 `;
   }
 
@@ -179,6 +240,9 @@ function guideThemeCSS(brand) {
   const dark1 = brand.surfaces?.['dark-stage']?.value || brand.colors?.neutrals?.['toldwell-dark']?.hex || '#1B1B1C';
   const canvas = brand.surfaces?.canvas?.value || '#FFFFFF';
   const card = brand.surfaces?.card?.value || '#F2F2F2';
+  // Largest display step — Belwe editorial scale
+  const scale = brand.typography?.scale || [];
+  const displayStep = scale.find((s) => s.name && s.name.startsWith('display')) || scale[0] || { size: 92 };
 
   return `
   /* Guide chrome — Toldwell light editorial theme */
@@ -193,6 +257,10 @@ function guideThemeCSS(brand) {
   --guide-text-muted: #9a9a9a;
   --guide-accent: ${gold};
   --guide-accent-subtle: rgba(243,204,146,0.18);
+  --guide-hero-bg: ${gold};
+  --guide-hero-text: ${dark1};
+  --guide-hero-accent: ${dark1};
+  --guide-cursor-color: ${dark1};
   --guide-link: ${dark1};
   --guide-link-hover: #3A3230;
   --guide-nav-active-bg: ${dark1};
@@ -205,6 +273,10 @@ function guideThemeCSS(brand) {
   --guide-font-ui: 'Red Hat Display', 'Helvetica Neue', system-ui, sans-serif;
   --guide-font-display: 'Belwe', 'Georgia', serif;
   --guide-font-mono: 'SFMono-Regular', 'Consolas', monospace;
+  --guide-page-title-size: clamp(48px, 6vw, ${Math.min(displayStep.size, 92)}px);
+  --guide-page-title-weight: ${displayStep.weight || 400};
+  --guide-page-title-tracking: -0.02em;
+  --guide-hatch-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='none'%3E%3Cg fill='%23F3CC92' clip-path='url(%23a)' opacity='.25'%3E%3Cpath d='m-105.939 120.061 226.274-226.274.622.622-226.274 226.274zm7.693 7.693L128.028-98.52l.622.622-226.274 226.274zm7.693 7.694L135.721-90.826l.623.622-226.275 226.275zm7.693 7.692L143.416-83.132l.622.622-226.274 226.274zm7.694 7.694L151.108-75.44l.622.622-226.274 226.274zm7.693 7.693L158.801-67.747l.623.622L-66.851 159.15zm7.693 7.693L166.496-60.052l.622.622-226.274 226.274zm7.694 7.694L174.188-52.36l.622.622-226.274 226.274zm7.693 7.693L181.881-44.667l.623.622L-43.771 182.23zm7.693 7.693L189.576-36.972l.622.622-226.274 226.274zm7.694 7.694L197.268-29.28l.622.622-226.274 226.274zm7.693 7.693L204.961-21.587l.623.622L-20.691 205.31zm7.693 7.693L212.656-13.892l.622.622-226.274 226.274zm7.694 7.694L220.348-6.2l.622.622L-5.304 220.696zm7.693 7.693L228.041 1.493l.622.622L2.39 228.39zm7.693 7.693L235.736 9.188l.622.622L10.083 236.083zm7.694 7.694L243.428 16.88l.622.622L17.776 243.776zm7.693 7.693L251.121 24.573l.622.622L25.47 251.47zm7.693 7.693L258.816 32.267l.622.623L33.163 259.163zm7.694 7.694L266.508 39.96l.622.622L40.856 266.856zm7.693 7.693L274.201 47.653l.622.622L48.55 274.55zm7.693 7.694L281.894 55.347l.623.622L56.242 282.244zm7.694 7.693L289.588 63.04l.622.622L63.936 289.936zm7.693 7.693L297.281 70.733l.622.622L71.63 297.63z'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpath fill='%23fff' d='M0 0h200v200H0z'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E");
 `;
 }
 
@@ -336,7 +408,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .guide-content {
-  padding: 48px 56px;
+  --cp: 56px; /* content padding — shared with hero/band negative margins */
+  padding: 0 var(--cp) 48px;
   min-width: 0;
   max-width: 860px;
 }
@@ -367,14 +440,17 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .nav-link {
-  display: block;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 13.5px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12.5px;
   color: var(--guide-text-secondary);
   text-decoration: none;
   transition: background 0.1s, color 0.1s;
   line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 
 .nav-link:hover {
@@ -384,10 +460,36 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .nav-link.active {
-  background: var(--guide-nav-active-bg);
-  color: var(--guide-nav-active-text);
-  font-weight: 500;
+  color: var(--guide-text);
+  font-weight: 600;
 }
+
+.nav-num {
+  font-size: 10px;
+  color: var(--guide-text-muted);
+  min-width: 18px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+.nav-goto {
+  padding: 16px 16px 0;
+}
+
+.nav-goto a {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
 
 /* ─── Table of contents ──────────────────────────────────────────── */
 
@@ -421,6 +523,144 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .toc-list .toc-h3 { padding-left: 12px; }
 
+/* ─── Content body (below hero) ─────────────────────────────────── */
+
+.guide-content-body {
+  padding: 40px 0 0;
+}
+
+/* Hide in-content h1 when hero provides the title */
+.has-hero .guide-content-body .page-title { display: none; }
+
+/* ─── Page hero band ─────────────────────────────────────────────── */
+
+.page-hero {
+  margin: 0 calc(-1 * var(--cp, 56px)) 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--guide-hero-bg);
+}
+
+.page-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.45;
+  /* multiply works for light-bg brands; screen works for dark-bg brands.
+     Use luminosity so it reads on both without hardcoding per-brand. */
+  mix-blend-mode: luminosity;
+}
+
+.page-hero-hatch {
+  position: absolute;
+  inset: 0;
+  /* hatch SVG injected by globalCSS with the brand accent color */
+  background-image: var(--guide-hatch-url);
+  background-size: 200px 200px;
+  pointer-events: none;
+}
+
+.page-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 32px 56px 32px;
+  width: 100%;
+}
+
+.page-hero-num {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--guide-hero-accent);
+  opacity: 0.6;
+  margin-bottom: 8px;
+}
+
+.page-hero-title {
+  font-family: var(--guide-font-display);
+  font-size: var(--guide-page-title-size);
+  font-weight: var(--guide-page-title-weight);
+  line-height: 1.0;
+  letter-spacing: var(--guide-page-title-tracking);
+  color: var(--guide-hero-text);
+  margin: 0;
+}
+
+/* ─── Full-bleed photo band ──────────────────────────────────────── */
+
+.photo-band {
+  margin: 48px calc(-1 * var(--cp, 56px));
+  position: relative;
+  overflow: hidden;
+  height: 320px;
+}
+
+.photo-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+}
+
+.photo-band-caption {
+  position: absolute;
+  bottom: 16px;
+  left: 56px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.05em;
+}
+
+/* ─── Scroll reveal ──────────────────────────────────────────────── */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ─── Custom dot cursor ──────────────────────────────────────────── */
+
+#guide-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--guide-cursor-color, #1B1B1C);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.18s ease, height 0.18s ease, opacity 0.18s ease;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+#guide-cursor.grow {
+  width: 32px;
+  height: 32px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  #guide-cursor { display: none; }
+}
+
 /* ─── Page header ────────────────────────────────────────────────── */
 
 .page-breadcrumb {
@@ -442,10 +682,10 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .page-title {
   font-family: var(--guide-font-display);
-  font-size: 36px;
-  font-weight: ${isTiles ? '700' : '400'};
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: var(--guide-page-title-size);
+  font-weight: var(--guide-page-title-weight);
+  line-height: 1.05;
+  letter-spacing: var(--guide-page-title-tracking);
   margin: 0 0 16px;
   color: var(--guide-text);
 }
@@ -1088,14 +1328,14 @@ h3.subsection-heading {
 @media (max-width: 1100px) {
   .guide-main { grid-template-columns: 1fr; }
   .guide-toc { display: none; }
-  .guide-content { padding: 36px 32px; max-width: none; }
+  .guide-content { --cp: 32px; padding: 0 var(--cp) 48px; max-width: none; }
 }
 
 @media (max-width: 768px) {
   .guide-layout { grid-template-columns: 1fr; }
   .guide-sidebar { display: none; }
   .guide-main { grid-column: 1; grid-row: 2; }
-  .guide-content { padding: 24px 20px; }
+  .guide-content { --cp: 20px; padding: 0 var(--cp) 32px; }
   .dos-donts { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
   .swatch-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1104,7 +1344,7 @@ h3.subsection-heading {
 }
 
 @media (max-width: 390px) {
-  .guide-content { padding: 20px 16px; }
+  .guide-content { --cp: 16px; padding: 0 var(--cp) 24px; }
   .image-grid { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1132,6 +1372,28 @@ function pageShell(brand, opts) {
   const { title, slug, nav, content, toc, breadcrumb } = opts;
   const name = esc(brand.meta.name);
   const logoSrc = opts.logoSrc || null;
+  // opts.heroPhoto: filename only (relative to guide/assets/photos/ or screens/)
+  // opts.pageNum: '01', '02' etc.
+  // opts.bandPhotos: [filename, ...] for mid-page photo bands (injected into content wrapper)
+  const heroPhoto = opts.heroPhoto || null;
+  const pageNum = opts.pageNum || '';
+
+  const isTiles = brand.meta?.name === 'Tiles';
+
+  // opts.heroDir: 'screens' or 'photos' — set by buildGuide based on pool
+  const heroDir = opts.heroDir || 'photos';
+  const heroImgHTML = heroPhoto
+    ? `<img class="page-hero-img" src="assets/${heroDir}/${esc(heroPhoto)}" alt="" onerror="this.style.display='none'">`
+    : '';
+
+  const heroBlock = `<div class="page-hero">
+    ${heroImgHTML}
+    <div class="page-hero-hatch"></div>
+    <div class="page-hero-inner">
+      ${pageNum ? `<div class="page-hero-num">${esc(pageNum)}</div>` : ''}
+      <h1 class="page-hero-title">${esc(title)}</h1>
+    </div>
+  </div>`;
 
   const topbarLogoHTML = logoSrc
     ? `<img class="topbar-logo" src="${esc(logoSrc)}" alt="${name} logo">`
@@ -1162,9 +1424,11 @@ function pageShell(brand, opts) {
   </nav>
 
   <main class="guide-main">
-    <article class="guide-content" id="main">
-      ${breadcrumb ? `<nav class="page-breadcrumb" aria-label="Breadcrumb">${breadcrumb}</nav>` : ''}
-      ${content}
+    <article class="guide-content has-hero" id="main">
+      ${heroBlock}
+      <div class="guide-content-body">
+        ${content}
+      </div>
     </article>
     <aside class="guide-toc" aria-label="On this page">
       ${toc}
@@ -1174,10 +1438,18 @@ function pageShell(brand, opts) {
 </div>
 
 <div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+<div id="guide-cursor" aria-hidden="true"></div>
 
 <script>
 (function() {
-  // Click-to-copy hex values
+  // ── Active nav ──────────────────────────────────────────────────
+  var slug = location.pathname.replace(/\\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+
+  // ── Click-to-copy hex ───────────────────────────────────────────
   document.querySelectorAll('[data-copy]').forEach(function(el) {
     el.addEventListener('click', function() {
       var text = el.getAttribute('data-copy');
@@ -1191,12 +1463,41 @@ function pageShell(brand, opts) {
     });
   });
 
-  // Highlight active nav link
-  var slug = location.pathname.replace(/\\/$/, '').split('/').pop().replace('.html', '');
-  document.querySelectorAll('.nav-link').forEach(function(a) {
-    var href = a.getAttribute('href').replace(/\\/$/, '').split('/').pop().replace('.html', '');
-    if (href === slug) a.classList.add('active');
-  });
+  // ── Dot cursor (fine pointer only, respects prefers-reduced-motion) ─
+  var mq = window.matchMedia;
+  var noMotion = mq && mq('(prefers-reduced-motion: reduce)').matches;
+  var coarse   = mq && mq('(pointer: coarse)').matches;
+  var cursor   = document.getElementById('guide-cursor');
+  if (cursor && !noMotion && !coarse) {
+    document.body.style.cursor = 'none';
+    var cx = -100, cy = -100, raf;
+    document.addEventListener('mousemove', function(e) {
+      cx = e.clientX; cy = e.clientY;
+      if (!raf) raf = requestAnimationFrame(function() {
+        cursor.style.transform = 'translate(calc(' + cx + 'px - 50%), calc(' + cy + 'px - 50%))';
+        raf = null;
+      });
+    });
+    document.addEventListener('mouseleave', function() { cursor.style.opacity = '0'; });
+    document.addEventListener('mouseenter', function() { cursor.style.opacity = '1'; });
+    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    document.querySelectorAll(growSels).forEach(function(el) {
+      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); el.style.cursor='none'; });
+      el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });
+    });
+  }
+
+  // ── Scroll reveal ───────────────────────────────────────────────
+  if ('IntersectionObserver' in window && !noMotion) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function(el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('visible'); });
+  }
 })();
 </script>
 </body>
@@ -1206,39 +1507,19 @@ function pageShell(brand, opts) {
 // ─── Navigation builder ────────────────────────────────────────────────────────
 
 function buildNav(brand, pages) {
-  const sections = [
-    {
-      title: 'Overview',
-      links: pages.filter((p) => ['overview', 'voice', 'principles'].includes(p.slug)),
-    },
-    {
-      title: 'Visual Language',
-      links: pages.filter((p) => ['color', 'typography', 'shape'].includes(p.slug)),
-    },
-    {
-      title: 'Components',
-      links: pages.filter((p) => ['components'].includes(p.slug)),
-    },
-    {
-      title: 'Identity',
-      links: pages.filter((p) => ['logo', 'imagery'].includes(p.slug)),
-    },
-    {
-      title: 'Usage',
-      links: pages.filter((p) => ['guidelines', 'agents', 'resources'].includes(p.slug)),
-    },
-  ].filter((s) => s.links.length > 0);
+  // Flat numbered list — mirrors the live site's sidebar
+  const url = brand.meta?.url;
+  let num = 1;
+  const links = pages.map((p) => {
+    const n = String(num++).padStart(2, '0');
+    return `<a class="nav-link" href="${p.slug}.html"><span class="nav-num">${n}</span>${esc(p.title)}</a>`;
+  }).join('\n    ');
 
-  // Any pages not placed in a section go into 'More'
-  const placed = sections.flatMap((s) => s.links.map((l) => l.slug));
-  const extra = pages.filter((p) => !placed.includes(p.slug));
-  if (extra.length > 0) sections.push({ title: 'More', links: extra });
+  const goToSite = url
+    ? `<div class="nav-goto"><a href="${esc(url)}" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div>`
+    : '';
 
-  return sections.map((s) => `
-    <div class="nav-section">
-      <p class="nav-section-title">${esc(s.title)}</p>
-      ${s.links.map((p) => `<a class="nav-link" href="${p.slug}.html">${esc(p.title)}</a>`).join('\n      ')}
-    </div>`).join('');
+  return `<div class="nav-section" style="padding-top:8px;">${links}</div>${goToSite}`;
 }
 
 function buildTOC(headings) {
@@ -1262,11 +1543,8 @@ function buildOverviewPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `
-    <h1 class="page-title">${esc(m.name || 'Brand')}</h1>
-    <p class="page-intro">${esc(m.sub_tagline || m.description || '')}</p>
-  `;
-
+  let html = `<h1 class="page-title">${esc(m.name || 'Brand')}</h1>
+  <p class="page-intro">${esc(m.sub_tagline || m.description || '')}</p>`;
   if (a.one_liner) {
     html += `<div class="callout">${esc(a.one_liner)}</div>`;
   }
@@ -2087,7 +2365,32 @@ function buildTileStatesPage(brand) {
   html += `</tbody></table></div>`;
 
   if (ts.locked && ts.locked.locked_tile_fill) {
-    html += `<div class="callout"><strong>Lock tile fill:</strong> ${esc(ts.locked.locked_tile_fill)} — yellow is the safety signal. User-overridable in Settings → Appearance.</div>`;
+    const lockFill = ts.locked.locked_tile_fill;
+    html += `<div class="callout"><strong>Lock tile fill:</strong> ${esc(lockFill)} — yellow is the safety signal. User-overridable in Settings → Appearance.</div>`;
+    // Locked-page example: Lock tile at full yellow, adjacent tiles dimmed to 0.55
+    html += h(2, 'Locked Page Example');
+    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">When controls are locked, the Lock tile fills ${esc(lockFill)} at full opacity. All other tiles render at opacity 0.55 — legible, but unmistakably locked.</p>`;
+    html += `<div style="background:#000;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(4,88px);gap:6px;max-width:420px;">
+      <!-- Dimmed tiles -->
+      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#ED4842;">SHUTTER</div>
+        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">1/50</div>
+      </div>
+      <!-- Lock tile — full yellow -->
+      <div style="background:${esc(lockFill)};border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;position:relative;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#000;">LOCK</div>
+        <div style="font-size:20px;font-weight:700;color:#000;">🔒</div>
+      </div>
+      <!-- Dimmed tile -->
+      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2B80FA;">ISO</div>
+        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">800</div>
+      </div>
+      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2B80FA;">ND</div>
+        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">—</div>
+      </div>
+    </div>`;
   }
 
   return { html, headings, title: 'Tile States', slug: 'components' , intro: 'Every visual state a tile can be in — and what it means.' };
@@ -2353,11 +2656,28 @@ function buildIndex(brand, pages, opts) {
   const name = esc(brand.meta.name);
   const tagline = esc(brand.meta.tagline || '');
   const logoSrc = opts.logoSrc || null;
+  const isTiles = brand.meta && brand.meta.name === 'Tiles';
   const topbarLogoHTML = logoSrc
     ? `<img class="topbar-logo" src="${esc(logoSrc)}" alt="${name} logo">`
     : '';
 
-  const isTiles = brand.meta && brand.meta.name === 'Tiles';
+  // Pick a hero image for the index (last in pool for variety)
+  const heroPool = isTiles
+    ? listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'screens') : null, ['.png', '.jpg'])
+    : listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
+  const heroPhoto = heroPool.length ? heroPool[heroPool.length - 1] : null;
+  const heroImgSrc = heroPhoto
+    ? `assets/${opts.indexHeroDir || (isTiles ? 'screens' : 'photos')}/${esc(heroPhoto)}`
+    : null;
+
+  const heroBlock = `<div class="page-hero" style="min-height:340px;">
+    ${heroImgSrc ? `<img class="page-hero-img" src="${heroImgSrc}" alt="" onerror="this.style.display='none'">` : ''}
+    <div class="page-hero-hatch"></div>
+    <div class="page-hero-inner" style="padding-bottom:40px;">
+      <h1 class="page-hero-title" style="font-size:clamp(56px,8vw,110px);">${name}</h1>
+      <p style="margin:12px 0 0;font-size:16px;color:var(--guide-hero-text);opacity:0.7;">${tagline}</p>
+    </div>
+  </div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2381,20 +2701,36 @@ function buildIndex(brand, pages, opts) {
     ${buildNav(brand, pages).replace(/\.\.\/([^"]+)/g, '$1')}
   </nav>
   <main class="guide-main">
-    <article class="guide-content" id="main">
-      <h1 class="page-title" style="font-size:48px;margin-bottom:8px;">${name}</h1>
-      <p class="page-intro">${tagline}</p>
-      ${brand.atmosphere?.one_liner ? `<div class="callout" style="margin-bottom:40px;">${esc(brand.atmosphere.one_liner)}</div>` : ''}
-      <div class="download-grid">
-        ${pages.map((p) => `
-        <a class="download-card" href="${p.slug}.html">
-          <div class="dl-name">${esc(p.title)}</div>
-          ${p.intro ? `<div class="dl-desc" style="margin-top:4px;">${esc(p.intro)}</div>` : ''}
-        </a>`).join('')}
+    <article class="guide-content has-hero" id="main">
+      ${heroBlock}
+      <div class="guide-content-body">
+        ${brand.atmosphere?.one_liner ? `<div class="callout" style="margin-bottom:32px;">${esc(brand.atmosphere.one_liner)}</div>` : ''}
+        <div class="download-grid">
+          ${pages.map((p) => `
+          <a class="download-card" href="${p.slug}.html">
+            <div class="dl-name">${esc(p.title)}</div>
+            ${p.intro ? `<div class="dl-desc" style="margin-top:4px;">${esc(p.intro)}</div>` : ''}
+          </a>`).join('')}
+        </div>
       </div>
     </article>
   </main>
 </div>
+<div id="guide-cursor" aria-hidden="true"></div>
+<script>
+(function(){
+  var mq=window.matchMedia,noMotion=mq&&mq('(prefers-reduced-motion: reduce)').matches,coarse=mq&&mq('(pointer: coarse)').matches;
+  var cursor=document.getElementById('guide-cursor');
+  if(cursor&&!noMotion&&!coarse){
+    document.body.style.cursor='none';
+    var cx=-100,cy=-100,raf;
+    document.addEventListener('mousemove',function(e){cx=e.clientX;cy=e.clientY;if(!raf)raf=requestAnimationFrame(function(){cursor.style.transform='translate(calc('+cx+'px - 50%), calc('+cy+'px - 50%))';raf=null;});});
+    document.querySelectorAll('a,.download-card').forEach(function(el){el.addEventListener('mouseenter',function(){cursor.classList.add('grow');el.style.cursor='none';});el.addEventListener('mouseleave',function(){cursor.classList.remove('grow');});});
+  }
+  var slug=location.pathname.replace(/\\/$/,'').split('/').pop().replace('.html','');
+  document.querySelectorAll('.nav-link').forEach(function(a){var h=a.getAttribute('href').replace(/\\/$/,'').split('/').pop().replace('.html','');if(h===slug)a.classList.add('active');});
+})();
+</script>
 </body>
 </html>`;
 }
@@ -2556,25 +2892,56 @@ function buildGuide(brand, opts) {
 
   const nav = buildNav(brand, pages);
 
+  // ─── Assign photos deterministically to pages ───────────────────────────────
+  // For Tiles use screens for hero, BTS photos for bands
+  // For Tiles: interleave BTS photos and app screens so every page has real imagery
+  const screens = listFiles(path.join(guideAssets, 'screens'), ['.png', '.jpg']);
+  const btsPhotos = listFiles(path.join(guideAssets, 'photos'), ['.jpg', '.jpeg', '.png', '.webp']);
+  const heroPool = isTiles
+    ? [...screens, ...btsPhotos]  // screens first (more graphic), then BTS
+    : btsPhotos;
+  const bandPool = isTiles ? btsPhotos : btsPhotos;
+
   // ─── Write pages ────────────────────────────────────────────────────────────
-  for (const page of pages) {
+  for (const [idx, page] of pages.entries()) {
     const toc = buildTOC(page.headings);
     const breadcrumb = `<a href="index.html">${esc(brand.meta.name)}</a><span>/</span> ${esc(page.title)}`;
+    const pageNum = String(idx + 1).padStart(2, '0');
+    // Deterministic photo per page — wrap around pool
+    const heroPoolIdx = idx % (heroPool.length || 1);
+    const heroPhoto = heroPool.length ? heroPool[heroPoolIdx] : null;
+    // Determine which subdir the photo lives in
+    const heroDir = (isTiles && heroPoolIdx < screens.length) ? 'screens' : 'photos';
+    const bandPhoto = bandPool.length ? bandPool[(idx + 2) % bandPool.length] : null;
+    // Inject photo band into page html after first major section break
+    let contentHtml = page.html;
+    if (bandPhoto && !['resources', 'agents', 'guidelines'].includes(page.slug)) {
+      const bandTag = `<div class="photo-band reveal"><img src="assets/photos/${esc(bandPhoto)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
+      const insertAfter = /<\/div>\s*(<h2 class="section-heading")/;
+      if (insertAfter.test(contentHtml)) {
+        contentHtml = contentHtml.replace(insertAfter, `</div>${bandTag}\n$1`);
+      }
+    }
     const html = pageShell(brand, {
       title: page.title,
       slug: page.slug,
       nav,
-      content: page.html,
+      content: contentHtml,
       toc,
       breadcrumb,
       logoSrc,
+      heroPhoto,
+      heroDir,
+      pageNum,
     });
     fs.writeFileSync(path.join(guideDir, `${page.slug}.html`), html);
   }
 
   // ─── Write index ─────────────────────────────────────────────────────────
   // Index lives at guide/index.html; nav links from index to pages/xxx.html
-  const indexHtml = buildIndex(brand, pages, { logoSrc });
+  // Index hero: use last screen for Tiles (most graphic), last photo for others
+  const indexHeroDir = isTiles && screens.length ? 'screens' : 'photos';
+  const indexHtml = buildIndex(brand, pages, { logoSrc, guideAssets, indexHeroDir });
   fs.writeFileSync(path.join(guideDir, 'index.html'), indexHtml);
 
   // ─── Write a redirect shim so guide/pages/X.html relative links work ────

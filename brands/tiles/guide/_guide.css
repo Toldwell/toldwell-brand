@@ -13,6 +13,10 @@
   --guide-text-muted: #555555;
   --guide-accent: #FF4540;
   --guide-accent-subtle: rgba(255,69,64,0.12);
+  --guide-hero-bg: #0a0a0a;
+  --guide-hero-text: #F5F5F5;
+  --guide-hero-accent: #FF4540;
+  --guide-cursor-color: #FF4540;
   --guide-link: #F5F5F5;
   --guide-link-hover: #FF4540;
   --guide-nav-active-bg: #1a1a1a;
@@ -25,6 +29,10 @@
   --guide-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --guide-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --guide-font-mono: "SF Mono", "Menlo", "Monaco", monospace;
+  --guide-page-title-size: clamp(40px, 5vw, 22px);
+  --guide-page-title-weight: 700;
+  --guide-page-title-tracking: -0.03em;
+  --guide-hatch-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='none'%3E%3Cg fill='%23FF4540' clip-path='url(%23a)' opacity='.15'%3E%3Cpath d='m-105.939 120.061 226.274-226.274.622.622-226.274 226.274zm7.693 7.693L128.028-98.52l.622.622-226.274 226.274zm7.693 7.694L135.721-90.826l.623.622-226.275 226.275zm15.387 15.386L151.108-75.44l.622.622-226.274 226.274zm7.693 7.693L158.801-67.747l.623.622L-66.851 159.15zm15.387 15.387L174.188-52.36l.622.622-226.274 226.274zm7.693 7.693L181.881-44.667l.623.622L-43.771 182.23zm15.387 15.386L197.268-29.28l.622.622-226.274 226.274zm7.693 7.693L204.961-21.587l.623.622L-20.691 205.31zm15.387 15.387L220.348-6.2l.622.622L-5.304 220.696zm7.693 7.693L228.041 1.493l.622.622L2.39 228.39zm15.387 15.387L243.428 16.88l.622.622L17.776 243.776zm7.693 7.693L251.121 24.573l.622.622L25.47 251.47zm15.387 15.387L266.508 39.96l.622.622L40.856 266.856zm7.693 7.693L274.201 47.653l.622.622L48.55 274.55z'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='a'%3E%3Cpath fill='%23fff' d='M0 0h200v200H0z'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E");
 
 }
 
@@ -115,7 +123,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .guide-content {
-  padding: 48px 56px;
+  --cp: 56px; /* content padding — shared with hero/band negative margins */
+  padding: 0 var(--cp) 48px;
   min-width: 0;
   max-width: 860px;
 }
@@ -146,14 +155,17 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .nav-link {
-  display: block;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 13.5px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12.5px;
   color: var(--guide-text-secondary);
   text-decoration: none;
   transition: background 0.1s, color 0.1s;
   line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 
 .nav-link:hover {
@@ -163,10 +175,36 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 }
 
 .nav-link.active {
-  background: var(--guide-nav-active-bg);
-  color: var(--guide-nav-active-text);
-  font-weight: 500;
+  color: var(--guide-text);
+  font-weight: 600;
 }
+
+.nav-num {
+  font-size: 10px;
+  color: var(--guide-text-muted);
+  min-width: 18px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+.nav-goto {
+  padding: 16px 16px 0;
+}
+
+.nav-goto a {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
 
 /* ─── Table of contents ──────────────────────────────────────────── */
 
@@ -200,6 +238,144 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .toc-list .toc-h3 { padding-left: 12px; }
 
+/* ─── Content body (below hero) ─────────────────────────────────── */
+
+.guide-content-body {
+  padding: 40px 0 0;
+}
+
+/* Hide in-content h1 when hero provides the title */
+.has-hero .guide-content-body .page-title { display: none; }
+
+/* ─── Page hero band ─────────────────────────────────────────────── */
+
+.page-hero {
+  margin: 0 calc(-1 * var(--cp, 56px)) 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--guide-hero-bg);
+}
+
+.page-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.45;
+  /* multiply works for light-bg brands; screen works for dark-bg brands.
+     Use luminosity so it reads on both without hardcoding per-brand. */
+  mix-blend-mode: luminosity;
+}
+
+.page-hero-hatch {
+  position: absolute;
+  inset: 0;
+  /* hatch SVG injected by globalCSS with the brand accent color */
+  background-image: var(--guide-hatch-url);
+  background-size: 200px 200px;
+  pointer-events: none;
+}
+
+.page-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 32px 56px 32px;
+  width: 100%;
+}
+
+.page-hero-num {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--guide-hero-accent);
+  opacity: 0.6;
+  margin-bottom: 8px;
+}
+
+.page-hero-title {
+  font-family: var(--guide-font-display);
+  font-size: var(--guide-page-title-size);
+  font-weight: var(--guide-page-title-weight);
+  line-height: 1.0;
+  letter-spacing: var(--guide-page-title-tracking);
+  color: var(--guide-hero-text);
+  margin: 0;
+}
+
+/* ─── Full-bleed photo band ──────────────────────────────────────── */
+
+.photo-band {
+  margin: 48px calc(-1 * var(--cp, 56px));
+  position: relative;
+  overflow: hidden;
+  height: 320px;
+}
+
+.photo-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  display: block;
+}
+
+.photo-band-caption {
+  position: absolute;
+  bottom: 16px;
+  left: 56px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.05em;
+}
+
+/* ─── Scroll reveal ──────────────────────────────────────────────── */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ─── Custom dot cursor ──────────────────────────────────────────── */
+
+#guide-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--guide-cursor-color, #1B1B1C);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.18s ease, height 0.18s ease, opacity 0.18s ease;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+#guide-cursor.grow {
+  width: 32px;
+  height: 32px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  #guide-cursor { display: none; }
+}
+
 /* ─── Page header ────────────────────────────────────────────────── */
 
 .page-breadcrumb {
@@ -221,10 +397,10 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .page-title {
   font-family: var(--guide-font-display);
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: var(--guide-page-title-size);
+  font-weight: var(--guide-page-title-weight);
+  line-height: 1.05;
+  letter-spacing: var(--guide-page-title-tracking);
   margin: 0 0 16px;
   color: var(--guide-text);
 }
@@ -867,14 +1043,14 @@ h3.subsection-heading {
 @media (max-width: 1100px) {
   .guide-main { grid-template-columns: 1fr; }
   .guide-toc { display: none; }
-  .guide-content { padding: 36px 32px; max-width: none; }
+  .guide-content { --cp: 32px; padding: 0 var(--cp) 48px; max-width: none; }
 }
 
 @media (max-width: 768px) {
   .guide-layout { grid-template-columns: 1fr; }
   .guide-sidebar { display: none; }
   .guide-main { grid-column: 1; grid-row: 2; }
-  .guide-content { padding: 24px 20px; }
+  .guide-content { --cp: 20px; padding: 0 var(--cp) 32px; }
   .dos-donts { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
   .swatch-grid { grid-template-columns: repeat(2, 1fr); }
@@ -883,7 +1059,7 @@ h3.subsection-heading {
 }
 
 @media (max-width: 390px) {
-  .guide-content { padding: 20px 16px; }
+  .guide-content { --cp: 16px; padding: 0 var(--cp) 24px; }
   .image-grid { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
 }
