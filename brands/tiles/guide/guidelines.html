@@ -19,7 +19,7 @@
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
-    <div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <div class="guide-sidebar-inner"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
     <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
     <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
     <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
@@ -31,22 +31,28 @@
     <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
     <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
     <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
-    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></div>
   </nav>
 
   <main class="guide-main">
-    <article class="guide-content has-hero" id="main">
+    <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
-    <img class="page-hero-img" src="assets/photos/bts-three-cameras.jpg" alt="" onerror="this.style.display='none'">
+    <img class="page-hero-img" src="assets/photos/iphone-fx3.jpg" alt="" onerror="this.style.display='none'">
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
       <div class="page-hero-num">10</div>
       <h1 class="page-hero-title">Do's &amp; Don'ts</h1>
     </div>
   </div>
+      <div class="section-nav" role="navigation" aria-label="Sections">
+        <div class="section-nav-inner"></div>
+      </div>
       <div class="guide-content-body">
-        <h1 class="page-title">Do's &amp; Don'ts</h1>
-  <p class="page-intro">The rules — what to do and what to avoid.</p><div class="dos-donts">
+        <div class="section-opener">
+    <span class="section-kicker">WHAT GOES. WHAT DOESN’T.</span>
+    <h1 class="section-display-title">What goes. What doesn't.</h1>
+    <p class="section-intro">Rules that protect the instrument feel. When in doubt — does the camera report this? If not, it doesn't appear.</p>
+  </div><h1 class="page-title">Do's &amp; Don'ts</h1><p class="page-intro">The rules — what to do and what to avoid.</p><div class="dos-donts">
     <div class="dos-donts-col do">
       <div class="dos-donts-header do">Do</div>
       <ul class="dos-donts-list"><li>Use true black (#000000) as the app background — unlike Toldwell.com, which reserves pure black for video overlays</li><li>Use the tile fill (#121212, white 0.07) for all tiles — not pure black, not white</li><li>Use camera slot colors only for captions and badge text — never as tile fills or large backgrounds</li><li>Use recording red (#FF4540) only for REC states — it means exactly one thing</li><li>Use the continuous corner radius (.continuous SwiftUI modifier) — not simple rounded corners</li><li>Show a value as '—' when the camera hasn't reported it — never invent a value</li><li>Show tiles at opacity 0.28 when disabled (camera doesn't report that property)</li><li>Show tiles at opacity 0.55 when controls are locked (still legible, but reads as locked)</li><li>Every tile caption: uppercase, 10pt bold, tracking 1.4</li><li>Use SF Pro with monospacedDigit for all values — steady columns are essential on set</li><li>Use the engaged fill (#4D4D4D) for whole-tile toggles that are ON — not blue, not green</li><li>Yellow (#FACC1A) for the locked/Lock tile — it's the one safety signal</li></ul>

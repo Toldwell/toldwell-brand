@@ -571,3 +571,50 @@ toldwell_inheritance:
     - "Depth: Toldwell uses inset card shadows; Tiles uses no shadows"
     - "Shape language: Toldwell is pill-dominant; Tiles is uniform-radius rectangle"
     - "Mood: Toldwell is 'reverent, story-driven, comfortable'; Tiles is 'precision-first, instrument-grade'"
+
+# ─── Guide section hooks ─────────────────────────────────────────────────────
+# Optional headlines and intros for the generated brand guide.
+# headline: a written phrase, not a label. intro: 1-2 sentences max.
+# Source: README.md, App Store listing.md, design-style-guide.md
+
+guide:
+  sections:
+    overview:
+      headline: "The camera's own controls."
+      intro: "Tiles puts a cinema camera's controls on a page of tiles you lay out yourself, on iPad, iPhone and Mac."
+    color:
+      headline: "True black. One red."
+      intro: "Every color in Tiles has exactly one job. The background is true black. The recording state is red. Camera slots each get their own color — never a fill, always a caption."
+    typography:
+      headline: "Monospaced. Tabular. Steady."
+      intro: "SF Pro with monospacedDigit on every value. Columns don't jump when numbers change. Everything is a system font — no downloads, no rendering gaps on set."
+    components:
+      headline: "Tiles in every state."
+      intro: "Controls only. What the camera reports. What the camera's state is. Nothing invented."
+    imagery:
+      headline: "On set, in the work."
+      intro: "Tiles in use on real productions — focus pullers, camera carts, video village. The UI in its natural environment."
+    voice:
+      headline: "Precise. Tool-first. Direct."
+      intro: "On-set fluent. Never salesy. The app speaks camera vocabulary — exposure, REC, codec — not consumer language."
+    principles:
+      headline: "What the camera says goes."
+      intro: "Every design decision in Tiles follows from one rule: show only what the camera reports, exactly as it reports it."
+    guidelines:
+      headline: "What goes. What doesn't."
+      intro: "Rules that protect the instrument feel. When in doubt — does the camera report this? If not, it doesn't appear."
+    shape:
+      headline: "12 pt continuous."
+      intro: "One radius. One gap. No decoration. The grid is the surface."
+    cameras:
+      headline: "Every camera, one page."
+      intro: "Sony, Blackmagic, ARRI. PTP-IP, Web Remote, REST API, Bluetooth. Run one camera or several from the same page."
+    logo:
+      headline: "Four tiles. One rolls."
+      intro: "The app icon is the brand mark. Four tiles in Ink look — one camera's slot is rolling, red ring lit."
+    agents:
+      headline: "Tokens for machines."
+      intro: "The quick reference and DESIGN.md are structured for AI agents building Tiles-compatible UI."
+    resources:
+      headline: "Take what you need."
+      intro: "tokens.css, tokens.json, tailwind.css, DESIGN.md. Everything generated from brand.yaml."

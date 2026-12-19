@@ -155,6 +155,7 @@ function heroHTML(brand, pageTitle, pageNum, heroPhoto, assetsSubdir) {
     : '';
   return `<div class="page-hero">
     ${finalImg}
+    ${finalImg ? '<div class="page-hero-scrim"></div>' : ''}
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
       ${pageNum ? `<div class="page-hero-num">${esc(pageNum)}</div>` : ''}
@@ -169,6 +170,71 @@ function photoBandHTML(photo, caption, assetsSubdir) {
   return `<div class="photo-band reveal">
     <img src="${assetsSubdir}photos/${esc(photo)}" alt="${esc(caption || '')}">
     ${caption ? `<div class="photo-band-caption">${esc(caption)}</div>` : ''}
+  </div>`;
+}
+
+
+// ─── Section opener ──────────────────────────────────────────────────────────
+// Produces the centered kicker + display title + intro para.
+// headline/intro can come from brand.guide.sections[slug] yaml hook.
+
+function sectionOpenerHTML(brand, slug, pageNum, defaultTitle, defaultIntro) {
+  const guideSections = brand.guide && brand.guide.sections && brand.guide.sections[slug];
+  const title = (guideSections && guideSections.headline) || defaultTitle;
+  const intro = (guideSections && guideSections.intro) || defaultIntro || '';
+  const kicker = pageNum ? `${pageNum} // ${defaultTitle.toUpperCase()}` : defaultTitle.toUpperCase();
+  return `<div class="section-opener">
+    <span class="section-kicker">${esc(kicker)}</span>
+    <h1 class="section-display-title">${esc(title)}</h1>
+    ${intro ? `<p class="section-intro">${esc(intro)}</p>` : ''}
+  </div>`;
+}
+
+// ─── Hairline labeled rule ────────────────────────────────────────────────────
+
+function hairlineHTML(label) {
+  return `<div class="hairline-rule"><span class="hairline-label">${esc(label)}</span><div class="hairline-line"></div></div>`;
+}
+
+// ─── Big swatch block row (edge-to-edge, hex in mono) ─────────────────────────
+
+function swatchBlockRowHTML(entries) {
+  // entries: [{hex, name, role}]
+  const cells = entries.map(({hex, name, role}) => {
+    const on = textOnBg(hex);
+    const textCol = on === 'dark' ? '#000' : '#F5F5F5';
+    const needsBorder = parseInt((hex||'').replace('#','').slice(0,2)||'ff', 16) < 20;
+    return `<div class="swatch-block" style="background:${esc(hex)};${needsBorder ? 'border:1px solid #1f1f1f;' : ''}"
+        data-copy="${esc(hex)}" title="Click to copy ${esc(hex)}">
+      <div>
+        <div class="swatch-block-name" style="color:${textCol};">${esc(name)}</div>
+        <div class="swatch-block-hex" style="color:${textCol};">${esc(hex)}</div>
+      </div>
+    </div>`;
+  });
+  return `<div class="swatch-block-row">${cells.join('')}</div>`;
+}
+
+// ─── Photo mosaic ─────────────────────────────────────────────────────────────
+// layouts: array of {file, dir:'photos'|'screens', tall?:bool, wide?:bool, caption?:string}
+
+function photoMosaicHTML(items) {
+  if (!items.length) return '';
+  const cells = items.map(({file, dir, tall, wide, caption}) => {
+    const cls = ['photo-mosaic-item', tall?'tall':'', wide?'wide':''].filter(Boolean).join(' ');
+    return `<div class="${esc(cls)}">
+      <img src="assets/${esc(dir||'photos')}/${esc(file)}" alt="${esc(caption||'')}" loading="lazy" onerror="this.style.display='none'">
+    </div>`;
+  });
+  return `<div class="photo-mosaic">${cells.join('')}</div>`;
+}
+
+// ─── Big quote block ──────────────────────────────────────────────────────────
+
+function bigQuoteHTML(text, attr) {
+  return `<div class="big-quote">
+    <div class="big-quote-text">${esc(text)}</div>
+    ${attr ? `<div class="big-quote-attr">${esc(attr)}</div>` : ''}
   </div>`;
 }
 
@@ -227,7 +293,7 @@ function guideThemeCSS(brand) {
   --guide-radius: 8px;
   --guide-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --guide-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-  --guide-font-mono: "SF Mono", "Menlo", "Monaco", monospace;
+  --guide-font-mono: "SF Mono", ui-monospace, "Menlo", "Monaco", monospace;
   --guide-page-title-size: clamp(40px, 5vw, ${Math.min(displayStep.size, 80)}px);
   --guide-page-title-weight: ${displayStep.weight || 800};
   --guide-page-title-tracking: -0.03em;
@@ -272,7 +338,7 @@ function guideThemeCSS(brand) {
   --guide-radius: 12px;
   --guide-font-ui: 'Red Hat Display', 'Helvetica Neue', system-ui, sans-serif;
   --guide-font-display: 'Belwe', 'Georgia', serif;
-  --guide-font-mono: 'SFMono-Regular', 'Consolas', monospace;
+  --guide-font-mono: 'SFMono-Regular', ui-monospace, 'Consolas', monospace;
   --guide-page-title-size: clamp(48px, 6vw, ${Math.min(displayStep.size, 92)}px);
   --guide-page-title-weight: ${displayStep.weight || 400};
   --guide-page-title-tracking: -0.02em;
@@ -322,8 +388,7 @@ ${guideThemeCSS(brand)}
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
-html { font-size: 16px; }
+html { font-size: 16px; scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -341,7 +406,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .guide-layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 220px 1fr;
   grid-template-rows: 48px 1fr;
   min-height: 100vh;
 }
@@ -356,186 +421,199 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   border-bottom: 1px solid var(--guide-sidebar-border);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 200;
 }
 
 .guide-topbar .brand-name {
-  font-family: var(--guide-font-display);
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
+  font-weight: 700;
   color: var(--guide-text);
-  letter-spacing: -0.01em;
-}
-
-.guide-topbar .brand-sep {
-  color: var(--guide-text-muted);
-  font-size: 13px;
-}
-
-.guide-topbar .guide-label {
-  color: var(--guide-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
-
-.guide-topbar .topbar-logo {
-  height: 22px;
-  width: auto;
-  display: block;
+.guide-topbar .brand-sep { color: var(--guide-text-muted); font-size: 11px; margin: 0 2px; }
+.guide-topbar .guide-label {
+  color: var(--guide-text-muted);
+  font-family: var(--guide-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
+.guide-topbar .topbar-logo { height: 20px; width: auto; display: block; }
 
+/* Sidebar — full height column, nav sticks inside it */
 .guide-sidebar {
   grid-column: 1;
   grid-row: 2;
   background: var(--guide-sidebar-bg);
   border-right: 1px solid var(--guide-sidebar-border);
-  padding: 20px 0 40px;
-  overflow-y: auto;
+  position: relative; /* bg stretches with page */
+}
+
+.guide-sidebar-inner {
   position: sticky;
   top: 48px;
-  height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 24px 0 48px;
 }
 
 .guide-main {
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  grid-template-columns: 1fr 220px;
-  gap: 0;
+  grid-template-columns: 1fr 200px;
   min-width: 0;
 }
 
+/* Content: no max-width — hero/bands are full-bleed to right edge of column */
 .guide-content {
-  --cp: 56px; /* content padding — shared with hero/band negative margins */
-  padding: 0 var(--cp) 48px;
+  --cp: 48px;
+  padding: 0;
   min-width: 0;
-  max-width: 860px;
+  /* Framed with hairline borders */
+  border-right: 1px solid var(--guide-border);
 }
+
+.guide-content-body {
+  padding: 48px var(--cp) 64px;
+  max-width: calc(800px + 2 * var(--cp));
+}
+
+/* Hide in-content h1 when hero provides the title */
+.has-hero .guide-content-body .page-title { display: none; }
+/* Hide old page-intro when section-opener provides it */
+.has-section-opener .page-intro { display: none; }
 
 .guide-toc {
-  padding: 48px 24px 48px 16px;
+  padding: 48px 20px 48px 16px;
   position: sticky;
   top: 48px;
   height: calc(100vh - 48px);
   overflow-y: auto;
 }
 
-/* ─── Sidebar navigation ─────────────────────────────────────────── */
+/* ─── Sticky section nav (RKD-style horizontal mono tabs) ─────────── */
 
-.nav-section {
-  margin-bottom: 24px;
-  padding: 0 12px;
+.section-nav {
+  position: sticky;
+  top: 48px;
+  z-index: 150;
+  background: var(--guide-sidebar-bg);
+  border-bottom: 1px solid var(--guide-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* span full content column width */
+  margin: 0;
 }
+.section-nav::-webkit-scrollbar { display: none; }
 
-.nav-section-title {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--guide-text-muted);
-  padding: 0 8px;
-  margin: 0 0 6px;
-}
-
-.nav-link {
+.section-nav-inner {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 4px;
-  font-size: 12.5px;
-  color: var(--guide-text-secondary);
-  text-decoration: none;
-  transition: background 0.1s, color 0.1s;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
+  gap: 0;
+  padding: 0 var(--cp, 48px);
 }
 
-.nav-link:hover {
-  background: var(--guide-nav-hover-bg);
-  color: var(--guide-text);
-  text-decoration: none;
-}
-
-.nav-link.active {
-  color: var(--guide-text);
-  font-weight: 600;
-}
-
-.nav-num {
-  font-size: 10px;
-  color: var(--guide-text-muted);
-  min-width: 18px;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
-}
-
-.nav-goto {
-  padding: 16px 16px 0;
-}
-
-.nav-goto a {
+.section-nav-link {
+  font-family: var(--guide-font-mono);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
+  padding: 12px 16px;
   text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.1s, border-color 0.1s;
+  display: block;
+}
+.section-nav-link:hover { color: var(--guide-text); text-decoration: none; }
+.section-nav-link.active { color: var(--guide-text); border-bottom-color: var(--guide-accent); }
+
+/* ─── Section opener (centered kicker + display title + intro) ────── */
+
+.section-opener {
+  text-align: center;
+  padding: 80px var(--cp, 48px) 56px;
+  border-bottom: 1px solid var(--guide-border);
+  margin-bottom: 0;
 }
 
-.nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
-
-/* ─── Table of contents ──────────────────────────────────────────── */
-
-.toc-title {
-  font-size: 10px;
+.section-kicker {
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
-  margin: 0 0 10px;
-}
-
-.toc-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.toc-list a {
-  font-size: 12px;
-  color: var(--guide-text-muted);
+  margin-bottom: 20px;
   display: block;
-  padding: 3px 0;
-  transition: color 0.1s;
 }
 
-.toc-list a:hover {
+.section-display-title {
+  font-family: var(--guide-font-display);
+  font-size: clamp(44px, 6vw, 80px);
+  font-weight: var(--guide-page-title-weight, 800);
+  line-height: 1.0;
+  letter-spacing: var(--guide-page-title-tracking, -0.03em);
   color: var(--guide-text);
-  text-decoration: none;
+  margin: 0 0 24px;
 }
 
-.toc-list .toc-h3 { padding-left: 12px; }
-
-/* ─── Content body (below hero) ─────────────────────────────────── */
-
-.guide-content-body {
-  padding: 40px 0 0;
+.section-intro {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--guide-text-secondary);
+  max-width: 540px;
+  margin: 0 auto;
 }
 
-/* Hide in-content h1 when hero provides the title */
-.has-hero .guide-content-body .page-title { display: none; }
+/* ─── Hairline labeled rules ─────────────────────────────────────── */
+
+.hairline-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 40px 0 20px;
+}
+
+.hairline-label {
+  font-family: var(--guide-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hairline-line {
+  flex: 1;
+  height: 1px;
+  background: var(--guide-border);
+}
+
+/* ─── Tile-grid texture (Tiles' signature device) ─────────────────── */
+/* A faint 12×12 grid of dots at tile radius spacing — echoes the app grid */
+
+.tile-texture {
+  background-image:
+    radial-gradient(circle, var(--guide-accent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.08;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
 
 /* ─── Page hero band ─────────────────────────────────────────────── */
 
 .page-hero {
-  margin: 0 calc(-1 * var(--cp, 56px)) 0;
+  margin: 0 0 0;
   position: relative;
   overflow: hidden;
   min-height: 300px;
@@ -550,37 +628,47 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
-  opacity: 0.45;
-  /* multiply works for light-bg brands; screen works for dark-bg brands.
-     Use luminosity so it reads on both without hardcoding per-brand. */
-  mix-blend-mode: luminosity;
+  object-position: center 35%;
+  opacity: 0.55;
+  mix-blend-mode: normal;
+}
+
+.page-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.9) 0%,
+    rgba(0,0,0,0.4) 45%,
+    rgba(0,0,0,0.1) 100%);
+  pointer-events: none;
 }
 
 .page-hero-hatch {
   position: absolute;
   inset: 0;
-  /* hatch SVG injected by globalCSS with the brand accent color */
   background-image: var(--guide-hatch-url);
   background-size: 200px 200px;
   pointer-events: none;
+  opacity: 0.6;
 }
 
 .page-hero-inner {
   position: relative;
   z-index: 1;
-  padding: 32px 56px 32px;
+  padding: 0 var(--cp, 48px) 36px;
   width: 100%;
 }
 
 .page-hero-num {
+  font-family: var(--guide-font-mono);
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--guide-hero-accent);
-  opacity: 0.6;
-  margin-bottom: 8px;
+  color: var(--guide-accent);
+  opacity: 0.8;
+  margin-bottom: 10px;
+  display: block;
 }
 
 .page-hero-title {
@@ -596,10 +684,11 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 /* ─── Full-bleed photo band ──────────────────────────────────────── */
 
 .photo-band {
-  margin: 48px calc(-1 * var(--cp, 56px));
   position: relative;
   overflow: hidden;
-  height: 320px;
+  height: 280px;
+  margin: 48px 0;
+  /* full bleed — no side margins, extends to column edge */
 }
 
 .photo-band img {
@@ -610,28 +699,143 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   display: block;
 }
 
-.photo-band-caption {
-  position: absolute;
-  bottom: 16px;
-  left: 56px;
+/* ─── Big edge-to-edge swatch blocks ─────────────────────────────── */
+
+.swatch-block-row {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin: 0 0 2px;
+}
+
+.swatch-block {
+  min-height: 120px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.swatch-block:hover { filter: brightness(1.08); }
+
+.swatch-block-hex {
+  font-family: var(--guide-font-mono);
   font-size: 11px;
-  color: rgba(255,255,255,0.65);
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.swatch-block-name {
+  font-family: var(--guide-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  opacity: 0.65;
+}
+
+/* ─── Camera slot color row ──────────────────────────────────────── */
+
+.slot-block-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 0 0 2px;
+}
+
+.slot-block {
+  height: 56px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.slot-block-label {
+  font-family: var(--guide-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ─── Big quote blocks ───────────────────────────────────────────── */
+
+.big-quote {
+  margin: 48px 0;
+  padding: 40px var(--cp, 48px);
+  border-top: 1px solid var(--guide-border);
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.big-quote-text {
+  font-family: var(--guide-font-display);
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: var(--guide-page-title-weight, 700);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--guide-text);
+  margin: 0 0 12px;
+}
+
+.big-quote-attr {
+  font-family: var(--guide-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--guide-accent);
+}
+
+/* ─── Mosaic photo grid ──────────────────────────────────────────── */
+
+.photo-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-auto-rows: 200px;
+  gap: 2px;
+  margin: 32px 0;
+}
+
+.photo-mosaic-item {
+  overflow: hidden;
+  background: var(--guide-card-bg);
+}
+
+.photo-mosaic-item.tall { grid-row: span 2; }
+.photo-mosaic-item.wide { grid-column: span 2; }
+
+.photo-mosaic-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.photo-mosaic-item:hover img { transform: scale(1.03); }
+
+.photo-mosaic-caption {
+  font-family: var(--guide-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--guide-text-muted);
+  text-transform: uppercase;
+  margin-top: 8px;
 }
 
 /* ─── Scroll reveal ──────────────────────────────────────────────── */
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(16px);
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
-
-.reveal.visible {
-  opacity: 1;
-  transform: none;
-}
-
+.reveal.visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
@@ -641,714 +845,322 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 #guide-cursor {
   position: fixed;
   top: 0; left: 0;
-  width: 10px; height: 10px;
+  width: 8px; height: 8px;
   border-radius: 50%;
-  background: var(--guide-cursor-color, #1B1B1C);
+  background: var(--guide-cursor-color, #F5F5F5);
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
-  transition: width 0.18s ease, height 0.18s ease, opacity 0.18s ease;
+  transition: width 0.15s ease, height 0.15s ease;
   mix-blend-mode: difference;
   will-change: transform;
 }
+#guide-cursor.grow { width: 28px; height: 28px; }
+@media (hover: none), (pointer: coarse) { #guide-cursor { display: none; } }
 
-#guide-cursor.grow {
-  width: 32px;
-  height: 32px;
-}
-
-@media (hover: none), (pointer: coarse) {
-  #guide-cursor { display: none; }
-}
-
-/* ─── Page header ────────────────────────────────────────────────── */
+/* ─── Page header (non-hero fallback) ───────────────────────────── */
 
 .page-breadcrumb {
-  font-size: 12px;
+  font-family: var(--guide-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--guide-text-muted);
-  margin-bottom: 8px;
-  letter-spacing: 0.01em;
+  padding: 20px var(--cp, 48px) 0;
 }
-
-.page-breadcrumb a {
-  color: var(--guide-text-muted);
-}
-
-.page-breadcrumb a:hover {
-  color: var(--guide-text);
-}
-
+.page-breadcrumb a { color: var(--guide-text-muted); }
+.page-breadcrumb a:hover { color: var(--guide-text); }
 .page-breadcrumb span { margin: 0 6px; }
 
 .page-title {
   font-family: var(--guide-font-display);
   font-size: var(--guide-page-title-size);
   font-weight: var(--guide-page-title-weight);
-  line-height: 1.05;
+  line-height: 1.0;
   letter-spacing: var(--guide-page-title-tracking);
   margin: 0 0 16px;
   color: var(--guide-text);
+  padding: 0 var(--cp, 48px);
 }
 
 .page-intro {
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--guide-text-secondary);
-  margin: 0 0 48px;
-  max-width: 640px;
+  margin: 0 0 40px;
+  max-width: 580px;
+  padding: 0 var(--cp, 48px);
 }
 
-.section-divider {
-  border: none;
-  border-top: 1px solid var(--guide-border);
-  margin: 48px 0;
+/* ─── Section headings ───────────────────────────────────────────── */
+
+h2.section-heading {
+  font-family: var(--guide-font-display);
+  font-size: 22px;
+  font-weight: var(--guide-page-title-weight, 700);
+  letter-spacing: -0.01em;
+  margin: 48px 0 16px;
+  color: var(--guide-text);
+  line-height: 1.2;
 }
+h2.section-heading:first-of-type { margin-top: 0; }
 
-/* ─── Swatch cards ───────────────────────────────────────────────── */
-
-.swatch-section { margin-bottom: 48px; }
-
-.swatch-section-title {
-  font-size: 11px;
+h3.subsection-heading {
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--guide-text-muted);
-  margin: 0 0 16px;
+  margin: 28px 0 8px;
+  color: var(--guide-text);
+  font-family: var(--guide-font-mono);
+}
+
+/* ─── Swatch cards (small inline) ───────────────────────────────── */
+
+.swatch-section { margin-bottom: 40px; }
+.swatch-section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 12px;
+  font-family: var(--guide-font-mono);
 }
 
 .swatch-hero {
-  display: flex;
-  align-items: flex-end;
-  padding: 32px;
-  border-radius: var(--guide-swatch-radius);
-  margin-bottom: 16px;
-  min-height: 160px;
-  cursor: pointer;
-  position: relative;
-  transition: opacity 0.15s;
+  display: flex; align-items: flex-end; padding: 24px;
+  border-radius: 4px; margin-bottom: 2px; min-height: 120px;
+  cursor: pointer; position: relative;
 }
-
-.swatch-hero:hover { opacity: 0.92; }
-
 .swatch-hero .swatch-info { flex: 1; }
+.swatch-hero .swatch-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.swatch-hero .swatch-hex { font-family: var(--guide-font-mono); font-size: 12px; opacity: 0.75; }
+.swatch-hero .swatch-role { font-size: 11px; opacity: 0.6; margin-top: 4px; max-width: 320px; line-height: 1.4; }
 
-.swatch-hero .swatch-name {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  margin-bottom: 4px;
-}
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px; }
 
-.swatch-hero .swatch-hex {
-  font-family: var(--guide-font-mono);
-  font-size: 13px;
-  opacity: 0.75;
-}
-
-.swatch-hero .swatch-role {
-  font-size: 12px;
-  opacity: 0.65;
-  margin-top: 4px;
-  max-width: 320px;
-  line-height: 1.4;
-}
-
-.swatch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 12px;
-}
-
-.swatch-card {
-  border-radius: var(--guide-swatch-radius);
-  overflow: hidden;
-  border: 1px solid var(--guide-card-border);
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.swatch-card:hover { transform: translateY(-2px); }
-
-.swatch-card .swatch-color {
-  height: 80px;
-  position: relative;
-}
-
+.swatch-card { overflow: hidden; cursor: pointer; border-radius: 0; }
+.swatch-card .swatch-color { height: 72px; position: relative; }
 .swatch-card .swatch-copy-hint {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  opacity: 0;
-  transition: opacity 0.15s;
-  text-transform: uppercase;
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; transition: opacity 0.15s;
 }
-
 .swatch-card:hover .swatch-copy-hint { opacity: 0.7; }
+.swatch-card .swatch-meta { padding: 8px 10px; background: var(--guide-card-bg); }
+.swatch-card .swatch-meta .swatch-name { font-size: 11px; font-weight: 600; color: var(--guide-text); margin-bottom: 2px; }
+.swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
+.swatch-card .swatch-meta .swatch-rgb { font-size: 9px; color: var(--guide-text-muted); margin-top: 1px; }
 
-.swatch-card .swatch-meta {
-  padding: 10px 12px;
-  background: var(--guide-card-bg);
-}
+/* ─── Camera slot colors ─────────────────────────────────────────── */
 
-.swatch-card .swatch-meta .swatch-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--guide-text);
-  margin-bottom: 2px;
-}
-
-.swatch-card .swatch-meta .swatch-hex {
-  font-family: var(--guide-font-mono);
-  font-size: 11px;
-  color: var(--guide-text-secondary);
-}
-
-.swatch-card .swatch-meta .swatch-rgb {
-  font-size: 10px;
-  color: var(--guide-text-muted);
-  margin-top: 1px;
-}
-
-.copy-toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%) translateY(12px);
-  background: var(--guide-text);
-  color: var(--guide-bg);
-  padding: 8px 18px;
-  border-radius: 100px;
-  font-size: 13px;
-  font-weight: 500;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s, transform 0.2s;
-  z-index: 1000;
-}
-
-.copy-toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* ─── Camera slot colors (Tiles) ─────────────────────────────────── */
-
-.slot-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 32px;
-}
-
-.slot-card {
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--guide-card-border);
-}
-
-.slot-swatch {
-  height: 56px;
-}
-
-.slot-meta {
-  padding: 8px 10px;
-  background: var(--guide-card-bg);
-}
-
-.slot-name {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--guide-text);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.slot-hex {
-  font-family: var(--guide-font-mono);
-  font-size: 10px;
-  color: var(--guide-text-secondary);
-}
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 24px; }
+.slot-card { overflow: hidden; }
+.slot-swatch { height: 48px; }
+.slot-meta { padding: 6px 8px; background: var(--guide-card-bg); }
+.slot-name { font-size: 10px; font-weight: 700; color: var(--guide-text); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--guide-font-mono); }
+.slot-hex { font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); }
 
 /* ─── Type specimens ─────────────────────────────────────────────── */
 
-.type-specimens { display: flex; flex-direction: column; gap: 32px; }
-
-.type-specimen {
-  border-bottom: 1px solid var(--guide-border);
-  padding-bottom: 24px;
-}
-
+.type-specimens { display: flex; flex-direction: column; gap: 0; }
+.type-specimen { border-bottom: 1px solid var(--guide-border); padding: 24px 0; }
 .type-specimen:last-child { border-bottom: none; }
-
 .type-specimen-meta {
-  display: flex;
-  gap: 24px;
-  align-items: baseline;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
+  display: flex; gap: 20px; align-items: baseline; margin-bottom: 10px; flex-wrap: wrap;
 }
-
 .type-specimen-name {
-  font-family: var(--guide-font-mono);
-  font-size: 11px;
-  color: var(--guide-text-muted);
-  background: var(--guide-code-bg);
-  padding: 2px 8px;
-  border-radius: 4px;
+  font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted);
+  background: var(--guide-code-bg); padding: 2px 6px; border-radius: 2px; letter-spacing: 0.08em;
 }
+.type-specimen-props { font-size: 10px; color: var(--guide-text-muted); font-family: var(--guide-font-mono); }
+.type-specimen-use { font-size: 11px; color: var(--guide-text-secondary); margin-left: auto; }
+.type-specimen-text { color: var(--guide-text); line-height: 1.1; }
 
-.type-specimen-props {
-  font-size: 11px;
-  color: var(--guide-text-muted);
-}
-
-.type-specimen-use {
-  font-size: 11px;
-  color: var(--guide-text-secondary);
-  margin-left: auto;
-}
-
-.type-specimen-text {
-  color: var(--guide-text);
-  line-height: 1.1;
-}
-
-/* ─── Tile states (Tiles) ────────────────────────────────────────── */
+/* ─── Tile states ────────────────────────────────────────────────── */
 
 .tile-states-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 32px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 24px;
 }
-
 .tile-demo {
-  border-radius: 12px;
-  padding: 12px 10px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 80px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  border-radius: 12px; padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 4px;
+  min-height: 76px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 }
+.tile-demo-caption { font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; }
+.tile-demo-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; flex: 1; display: flex; align-items: center; }
+.tile-demo-state { font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.55; }
 
-.tile-demo-caption {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.tile-demo-value {
-  font-size: 20px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-
-.tile-demo-state {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-/* ─── Component tokens ───────────────────────────────────────────── */
+/* ─── Components ─────────────────────────────────────────────────── */
 
 .component-section { margin-bottom: 40px; }
-
 .component-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--guide-text-muted);
-  margin: 0 0 16px;
+  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 14px;
 }
-
 .component-demos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  padding: 24px;
-  background: var(--guide-card-bg);
-  border-radius: var(--guide-radius);
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 20px;
+  background: var(--guide-card-bg); border-radius: 8px; margin-bottom: 12px;
   border: 1px solid var(--guide-card-border);
-  margin-bottom: 16px;
-}
-
-.component-token-table {
-  font-size: 12px;
-}
-
-/* ─── Shape viz ──────────────────────────────────────────────────── */
-
-.shape-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-end;
-  margin-bottom: 32px;
-}
-
-.shape-item { text-align: center; }
-
-.shape-box {
-  background: var(--guide-card-bg);
-  border: 1px solid var(--guide-card-border);
-  margin: 0 auto 8px;
-}
-
-.shape-label {
-  font-family: var(--guide-font-mono);
-  font-size: 11px;
-  color: var(--guide-text-secondary);
-}
-
-.shape-name {
-  font-size: 12px;
-  color: var(--guide-text);
-  margin-bottom: 2px;
-  font-weight: 500;
-}
-
-/* ─── Spacing viz ────────────────────────────────────────────────── */
-
-.spacing-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.spacing-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.spacing-bar-wrap { width: 320px; flex-shrink: 0; }
-
-.spacing-bar {
-  background: var(--guide-accent);
-  height: 16px;
-  border-radius: 2px;
-  opacity: 0.6;
-}
-
-.spacing-bar.large { opacity: 0.8; }
-
-.spacing-token {
-  font-family: var(--guide-font-mono);
-  font-size: 11px;
-  color: var(--guide-text-secondary);
-  width: 80px;
-  flex-shrink: 0;
-}
-
-.spacing-value {
-  font-size: 12px;
-  color: var(--guide-text-muted);
-}
-
-/* ─── Do / Don't ─────────────────────────────────────────────────── */
-
-.dos-donts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-
-.dos-donts-col {
-  border-radius: var(--guide-radius);
-  overflow: hidden;
-  border: 1px solid var(--guide-card-border);
-}
-
-.dos-donts-header {
-  padding: 10px 16px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.dos-donts-header.do { background: rgba(61,138,95,0.15); color: #3D8A5F; }
-.dos-donts-header.dont { background: rgba(181,69,58,0.12); color: #B5453A; }
-
-/* Dark overrides */
-${isTiles ? `.dos-donts-header.do { background: rgba(61,204,87,0.12); color: #3DCC57; }
-.dos-donts-header.dont { background: rgba(255,69,64,0.15); color: #FF4540; }` : ''}
-
-.dos-donts-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.dos-donts-list li {
-  padding: 10px 16px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  border-top: 1px solid var(--guide-border);
-  display: flex;
-  gap: 10px;
-}
-
-.dos-donts-list li::before {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.dos-donts-col.do .dos-donts-list li::before { content: "✓"; color: #3D8A5F; font-weight: 700; }
-.dos-donts-col.dont .dos-donts-list li::before { content: "×"; color: #B5453A; font-weight: 700; }
-
-${isTiles ? `.dos-donts-col.do .dos-donts-list li::before { color: #3DCC57; }
-.dos-donts-col.dont .dos-donts-list li::before { color: #FF4540; }` : ''}
-
-/* ─── Image grid ─────────────────────────────────────────────────── */
-
-.image-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-.image-grid-item {
-  border-radius: var(--guide-radius);
-  overflow: hidden;
-  background: var(--guide-card-bg);
-  border: 1px solid var(--guide-card-border);
-}
-
-.image-grid-item img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  display: block;
-}
-
-.image-grid-item .image-caption {
-  padding: 8px 12px;
-  font-size: 11px;
-  color: var(--guide-text-secondary);
-  line-height: 1.4;
-}
-
-/* ─── Logo section ───────────────────────────────────────────────── */
-
-.logo-display {
-  padding: 48px;
-  border-radius: var(--guide-radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 24px;
-  min-height: 180px;
-}
-
-.logo-display.light { background: #FFFFFF; border: 1px solid var(--guide-border); }
-.logo-display.dark { background: #1B1B1C; }
-
-.logo-display img { max-height: 64px; max-width: 320px; }
-
-/* ─── Code blocks ────────────────────────────────────────────────── */
-
-pre, code {
-  font-family: var(--guide-font-mono);
-  font-size: 12.5px;
-}
-
-pre {
-  background: var(--guide-code-bg);
-  border: 1px solid var(--guide-border);
-  border-radius: 8px;
-  padding: 20px 24px;
-  overflow-x: auto;
-  line-height: 1.6;
-  color: var(--guide-text);
-  margin: 0 0 24px;
-}
-
-code {
-  background: var(--guide-code-bg);
-  border-radius: 4px;
-  padding: 1px 6px;
-  font-size: 12px;
-  color: var(--guide-text);
 }
 
 /* ─── Tables ─────────────────────────────────────────────────────── */
 
-.guide-table-wrap { overflow-x: auto; margin-bottom: 32px; }
-
-.guide-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
+.guide-table-wrap { overflow-x: auto; margin-bottom: 24px; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .guide-table th {
-  text-align: left;
-  padding: 8px 12px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--guide-text-muted);
-  border-bottom: 1px solid var(--guide-border);
+  text-align: left; padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--guide-text-muted); border-bottom: 1px solid var(--guide-border);
 }
-
-.guide-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--guide-border);
-  color: var(--guide-text);
-  line-height: 1.4;
-  vertical-align: top;
-}
-
+.guide-table td { padding: 9px 10px; border-bottom: 1px solid var(--guide-border); color: var(--guide-text); line-height: 1.4; vertical-align: top; }
 .guide-table tr:last-child td { border-bottom: none; }
 
 /* ─── Generic content ────────────────────────────────────────────── */
 
-.guide-list {
-  margin: 0 0 24px;
-  padding: 0 0 0 20px;
-  color: var(--guide-text);
-  font-size: 14px;
-  line-height: 1.65;
-}
+.guide-list { margin: 0 0 20px; padding: 0 0 0 18px; color: var(--guide-text); font-size: 14px; line-height: 1.65; }
+.guide-list li { margin-bottom: 5px; }
 
-.guide-list li { margin-bottom: 6px; }
-
-.guide-dl {
-  margin: 0 0 24px;
-  font-size: 14px;
-}
-
-.guide-dl dt {
-  font-weight: 600;
-  color: var(--guide-text);
-  margin-top: 12px;
-  margin-bottom: 2px;
-}
-
-.guide-dl dd {
-  margin: 0;
-  color: var(--guide-text-secondary);
-  line-height: 1.6;
-}
-
-h2.section-heading {
-  font-family: var(--guide-font-display);
-  font-size: 24px;
-  font-weight: ${isTiles ? '700' : '400'};
-  letter-spacing: -0.01em;
-  margin: 48px 0 20px;
-  color: var(--guide-text);
-  line-height: 1.2;
-}
-
-h2.section-heading:first-of-type { margin-top: 0; }
-
-h3.subsection-heading {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  margin: 32px 0 12px;
-  color: var(--guide-text);
-}
+.guide-dl { margin: 0 0 20px; font-size: 14px; }
+.guide-dl dt { font-weight: 700; color: var(--guide-text); margin-top: 10px; margin-bottom: 2px; font-family: var(--guide-font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.guide-dl dd { margin: 0; color: var(--guide-text-secondary); line-height: 1.6; font-size: 14px; }
 
 .callout {
-  padding: 16px 20px;
-  border-left: 3px solid var(--guide-accent);
-  background: var(--guide-accent-subtle);
-  border-radius: 0 8px 8px 0;
-  margin-bottom: 24px;
-  font-size: 13.5px;
-  color: var(--guide-text);
-  line-height: 1.6;
+  padding: 14px 18px; border-left: 2px solid var(--guide-accent);
+  background: var(--guide-accent-subtle); border-radius: 0 6px 6px 0; margin-bottom: 20px;
+  font-size: 13px; color: var(--guide-text); line-height: 1.6;
 }
 
-.download-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-  margin-bottom: 32px;
-}
+/* ─── Shape viz ──────────────────────────────────────────────────── */
 
-.download-card {
-  border: 1px solid var(--guide-card-border);
-  border-radius: var(--guide-radius);
-  padding: 20px;
-  background: var(--guide-card-bg);
-  text-decoration: none;
-  display: block;
-  transition: border-color 0.15s;
-}
+.shape-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
+.shape-item { text-align: center; }
+.shape-box { background: var(--guide-card-bg); border: 1px solid var(--guide-card-border); margin: 0 auto 6px; }
+.shape-label { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
+.shape-name { font-size: 11px; color: var(--guide-text); margin-bottom: 2px; font-weight: 500; }
 
-.download-card:hover {
-  border-color: var(--guide-accent);
-  text-decoration: none;
-}
+/* ─── Spacing viz ────────────────────────────────────────────────── */
 
-.download-card .dl-icon {
-  font-size: 24px;
-  margin-bottom: 10px;
-}
+.spacing-list { display: flex; flex-direction: column; gap: 8px; }
+.spacing-item { display: flex; align-items: center; gap: 12px; }
+.spacing-bar-wrap { width: 280px; flex-shrink: 0; }
+.spacing-bar { background: var(--guide-accent); height: 14px; border-radius: 2px; opacity: 0.5; }
+.spacing-token { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
+.spacing-value { font-size: 11px; color: var(--guide-text-muted); }
 
-.download-card .dl-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--guide-text);
-  margin-bottom: 4px;
-}
+/* ─── Do/Don't ───────────────────────────────────────────────────── */
 
-.download-card .dl-desc {
-  font-size: 11px;
-  color: var(--guide-text-muted);
-  line-height: 1.4;
+.dos-donts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 24px; }
+.dos-donts-col { overflow: hidden; }
+.dos-donts-header { padding: 8px 14px; font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.dos-donts-header.do { background: rgba(61,204,87,0.1); color: #3DCC57; }
+.dos-donts-header.dont { background: rgba(255,69,64,0.12); color: #FF4540; }
+.dos-donts-list { list-style: none; margin: 0; padding: 0; }
+.dos-donts-list li { padding: 9px 14px; font-size: 13px; line-height: 1.5; border-top: 1px solid var(--guide-border); display: flex; gap: 8px; }
+.dos-donts-list li::before { flex-shrink: 0; margin-top: 1px; }
+.dos-donts-col.do .dos-donts-list li::before { content: "✓"; color: #3DCC57; font-weight: 700; }
+.dos-donts-col.dont .dos-donts-list li::before { content: "×"; color: #FF4540; font-weight: 700; }
+
+/* ─── Image grid (imagery page) ──────────────────────────────────── */
+
+.image-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px; margin-bottom: 24px;
 }
+.image-grid-item { overflow: hidden; background: var(--guide-card-bg); }
+.image-grid-item img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform 0.3s; }
+.image-grid-item:hover img { transform: scale(1.04); }
+.image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ─── Logo ───────────────────────────────────────────────────────── */
+
+.logo-display { padding: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; min-height: 160px; }
+.logo-display.light { background: #F5F5F5; }
+.logo-display.dark { background: #000000; }
+.logo-display img { max-height: 56px; max-width: 280px; }
+
+/* ─── Code ───────────────────────────────────────────────────────── */
+
+pre, code { font-family: var(--guide-font-mono); font-size: 12px; }
+pre { background: var(--guide-code-bg); border: 1px solid var(--guide-border); border-radius: 6px; padding: 16px 20px; overflow-x: auto; line-height: 1.6; color: var(--guide-text); margin: 0 0 20px; }
+code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
+
+/* ─── Download grid ──────────────────────────────────────────────── */
+
+.download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; margin-bottom: 24px; }
+.download-card { border: 1px solid var(--guide-card-border); padding: 18px; background: var(--guide-card-bg); text-decoration: none; display: block; transition: border-color 0.15s; border-radius: 0; }
+.download-card:hover { border-color: var(--guide-accent); text-decoration: none; }
+.download-card .dl-icon { font-size: 20px; margin-bottom: 8px; }
+.download-card .dl-name { font-size: 13px; font-weight: 700; color: var(--guide-text); margin-bottom: 4px; font-family: var(--guide-font-mono); letter-spacing: 0.04em; }
+.download-card .dl-desc { font-size: 11px; color: var(--guide-text-muted); line-height: 1.4; }
+
+/* ─── Copy toast ─────────────────────────────────────────────────── */
+
+.copy-toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--guide-text); color: var(--guide-bg); padding: 6px 16px; border-radius: 100px;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 1000;
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── Nav sidebar items ──────────────────────────────────────────── */
+
+.nav-section { padding: 0 12px; }
+.nav-link {
+  display: flex; align-items: baseline; gap: 8px; padding: 5px 8px; border-radius: 3px;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--guide-text-muted); text-decoration: none;
+  transition: color 0.1s; line-height: 1.4;
+}
+.nav-link:hover { color: var(--guide-text); text-decoration: none; }
+.nav-link.active { color: var(--guide-accent); }
+.nav-num { font-size: 10px; color: var(--guide-text-muted); min-width: 18px; flex-shrink: 0; }
+.nav-link.active .nav-num { color: var(--guide-accent); opacity: 0.7; }
+
+.nav-goto { padding: 20px 20px 0; }
+.nav-goto a {
+  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--guide-text-muted); text-decoration: none;
+}
+.nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
+
+/* ─── TOC ────────────────────────────────────────────────────────── */
+
+.toc-title { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 10px; }
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-list a { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted); display: block; padding: 3px 0; letter-spacing: 0.04em; }
+.toc-list a:hover { color: var(--guide-text); text-decoration: none; }
+.toc-list .toc-h3 { padding-left: 10px; }
 
 /* ─── Responsive ─────────────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
   .guide-main { grid-template-columns: 1fr; }
   .guide-toc { display: none; }
-  .guide-content { --cp: 32px; padding: 0 var(--cp) 48px; max-width: none; }
+  .guide-content { --cp: 32px; border-right: none; }
 }
 
 @media (max-width: 768px) {
   .guide-layout { grid-template-columns: 1fr; }
   .guide-sidebar { display: none; }
   .guide-main { grid-column: 1; grid-row: 2; }
-  .guide-content { --cp: 20px; padding: 0 var(--cp) 32px; }
+  .guide-content { --cp: 20px; }
   .dos-donts { grid-template-columns: 1fr; }
-  .slot-grid { grid-template-columns: repeat(2, 1fr); }
+  .slot-grid { grid-template-columns: repeat(4, 1fr); }
   .swatch-grid { grid-template-columns: repeat(2, 1fr); }
   .image-grid { grid-template-columns: 1fr 1fr; }
   .type-specimen-use { margin-left: 0; }
+  .photo-mosaic { grid-template-columns: 1fr 1fr; }
+  .slot-block-row { grid-template-columns: repeat(4, 1fr); }
+  .swatch-block-row { grid-auto-flow: row; grid-auto-columns: unset; }
+  .section-nav-inner { padding: 0 var(--cp, 20px); }
 }
 
 @media (max-width: 390px) {
-  .guide-content { --cp: 16px; padding: 0 var(--cp) 24px; }
+  .guide-content { --cp: 16px; }
   .image-grid { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
+  .slot-block-row { grid-template-columns: repeat(4, 1fr); }
+  .photo-mosaic { grid-template-columns: 1fr; }
 }
 `;
+
 
   // Append Google Fonts import for web fonts (must be at top — prepend)
   const googleFamilies = Object.values(brand.typography?.fonts || {})
@@ -1420,12 +1232,15 @@ function pageShell(brand, opts) {
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
-    ${nav}
+    <div class="guide-sidebar-inner">${nav}</div>
   </nav>
 
   <main class="guide-main">
-    <article class="guide-content has-hero" id="main">
+    <article class="guide-content has-hero has-section-opener" id="main">
       ${heroBlock}
+      <div class="section-nav" role="navigation" aria-label="Sections">
+        <div class="section-nav-inner">${opts.sectionNav || ''}</div>
+      </div>
       <div class="guide-content-body">
         ${content}
       </div>
@@ -1543,8 +1358,9 @@ function buildOverviewPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">${esc(m.name || 'Brand')}</h1>
-  <p class="page-intro">${esc(m.sub_tagline || m.description || '')}</p>`;
+  const overviewIntro = m.sub_tagline || m.description || '';
+  let html = sectionOpenerHTML(brand, 'overview', '', "The camera\u2019s own controls.", overviewIntro);
+  html += `<h1 class="page-title">${esc(m.name || 'Brand')}</h1>`;
   if (a.one_liner) {
     html += `<div class="callout">${esc(a.one_liner)}</div>`;
   }
@@ -1556,23 +1372,30 @@ function buildOverviewPage(brand) {
 
   if (narrative && Object.keys(narrative).length > 0) {
     html += h(2, 'Narrative');
-    const nKeys = { what_we_are: 'What We Are', what_we_do: 'What We Do', what_it_is: 'What It Is',
-      what_it_does: 'What It Does', what_we_reject: 'What We Reject', what_it_never_does: 'What It Never Does',
-      belief: 'Belief', promise: 'Our Promise', audience: 'Audience', parent_brand_connection: 'Parent Brand' };
+    // Belief and promise as large display quotes
+    if (narrative.belief) html += bigQuoteHTML(narrative.belief, 'BELIEF');
+    if (narrative.promise) html += bigQuoteHTML(narrative.promise, 'PROMISE');
+    // Lead sentence
+    const lead = narrative.what_it_is || narrative.what_we_are;
+    if (lead) html += `<p style="font-size:16px;line-height:1.7;color:var(--guide-text);max-width:600px;margin:24px 0;">${esc(lead)}</p>`;
+
+    const skipKeys = new Set(['belief', 'promise', 'what_it_is', 'what_we_are']);
+    const nKeys = { what_we_do: 'What We Do', what_it_does: 'What It Does',
+      what_we_reject: 'What We Reject', what_it_never_does: 'What It Never Does',
+      audience: 'Audience', parent_brand_connection: 'Parent Brand' };
     for (const [k, label] of Object.entries(nKeys)) {
       if (!narrative[k]) continue;
       const val = narrative[k];
       if (typeof val === 'object' && !Array.isArray(val)) {
-        html += `<h3 class="subsection-heading">${esc(label)}</h3>`;
-        html += renderDefList(val);
+        html += h(3, label); html += renderDefList(val);
       } else {
-        html += `<h3 class="subsection-heading">${esc(label)}</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">${esc(Array.isArray(val) ? val.join(', ') : val)}</p>`;
+        html += h(3, label);
+        html += `<p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:580px;">${esc(Array.isArray(val) ? val.join(', ') : val)}</p>`;
       }
     }
-    // remaining keys
     for (const [k, v] of Object.entries(narrative)) {
-      if (Object.keys(nKeys).includes(k)) continue;
-      html += `<h3 class="subsection-heading">${esc(prettyKey(k))}</h3>`;
+      if ([...Object.keys(nKeys), ...skipKeys].includes(k)) continue;
+      html += h(3, prettyKey(k));
       html += typeof v === 'object' ? renderDefList(v) : `<p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;">${esc(String(v))}</p>`;
     }
   }
@@ -1613,7 +1436,7 @@ function buildOverviewPage(brand) {
   const knownKeys = new Set(['meta', 'atmosphere', 'colors', 'surfaces', 'typography', 'components',
     'layout', 'depth', 'guidelines', 'responsive', 'agent', 'voice', 'narrative', 'principles',
     'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance', 'services',
-    'process', 'clients', 'endorsements']);
+    'process', 'clients', 'endorsements', 'guide']);
 
   const extra = Object.entries(brand).filter(([k]) => !knownKeys.has(k));
   for (const [k, v] of extra) {
@@ -1634,8 +1457,8 @@ function buildVoicePage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Voice &amp; Tone</h1>
-  <p class="page-intro">How ${esc(brand.meta.name)} communicates — personality, tone, and the words we choose.</p>`;
+  let html = sectionOpenerHTML(brand, 'voice', '', 'On set, direct, earned.', '') + `<h1 class="page-title">Voice &amp; Tone</h1>`;
+  html += `<p class="page-intro">How ${esc(brand.meta.name)} communicates — personality, tone, and the words we choose.</p>`;
 
   html += h(2, 'Personality');
   html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
@@ -1706,8 +1529,8 @@ function buildPrinciplesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Principles</h1>
-  <p class="page-intro">The design and creative rules that guide every decision.</p>`;
+  let html = sectionOpenerHTML(brand, 'principles', '', 'Every decision has a rule.', '') + `<h1 class="page-title">Principles</h1>`;
+  html += `<p class="page-intro">The design and creative rules that guide every decision.</p>`;
 
   html += h(2, 'Design Principles');
   html += `<div style="display:flex;flex-direction:column;gap:0;">`;
@@ -1739,8 +1562,8 @@ function buildColorPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Color</h1>
-  <p class="page-intro">The complete color system — palette groups, semantic surfaces, and role aliases.</p>`;
+  let html = sectionOpenerHTML(brand, 'color', '', 'True black. One red.', '') + `<h1 class="page-title">Color</h1>`;
+  html += `<p class="page-intro">The complete color system — palette groups, semantic surfaces, and role aliases.</p>`;
 
   for (const group of groups) {
     const groupColors = brand.colors[group];
@@ -1780,41 +1603,16 @@ function buildColorPage(brand) {
     }
 
     // Hero swatch = first color in group
-    if (entries.length > 0) {
-      const [firstName, firstDef] = entries[0];
-      const on = textOnBg(firstDef.hex);
-      // Add a subtle border for very dark swatches so they're visible on dark guide backgrounds
-      const needsBorder = parseInt(firstDef.hex.replace('#','').slice(0,2), 16) < 30;
-      const borderStyle = needsBorder ? 'border:1px solid #333;' : '';
-      html += `<div class="swatch-hero" data-copy="${esc(firstDef.hex)}" style="background:${esc(firstDef.hex)};cursor:pointer;${borderStyle}" title="Click to copy">
-        <div class="swatch-info">
-          <div class="swatch-name" style="color:${on === 'dark' ? '#000' : '#fff'};">${esc(firstName)}</div>
-          <div class="swatch-hex" style="color:${on === 'dark' ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.65)'};">${esc(firstDef.hex)}</div>
-          ${firstDef.role ? `<div class="swatch-role" style="color:${on === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)'};">${esc(firstDef.role)}</div>` : ''}
-        </div>
-        <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
-      </div>`;
-    }
-
-    if (entries.length > 1) {
-      html += `<div class="swatch-grid">`;
-      entries.slice(1).forEach(([name, def]) => {
-        const on = textOnBg(def.hex);
-        const rgb = hexToRgb(def.hex);
-        const needsBorder2 = parseInt((def.hex || '').replace('#','').slice(0,2)||'ff', 16) < 30;
-        html += `<div class="swatch-card" data-copy="${esc(def.hex)}" title="Click to copy ${esc(def.hex)}">
-          <div class="swatch-color" style="background:${esc(def.hex)};${needsBorder2 ? 'border-bottom:1px solid #333;' : ''}">
-            <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
-          </div>
-          <div class="swatch-meta">
-            <div class="swatch-name">${esc(name)}</div>
-            <div class="swatch-hex">${esc(def.hex)}</div>
-            ${rgb ? `<div class="swatch-rgb">RGB ${rgb}</div>` : ''}
-          </div>
-        </div>`;
-      });
-      html += `</div>`;
-    }
+    // Edge-to-edge swatch block row for all entries, then a small hex table
+    html += swatchBlockRowHTML(entries.map(([name, def]) => ({hex: def.hex, name, role: def.role || ''})));
+    html += `<div class="guide-table-wrap" style="margin-top:8px;"><table class="guide-table">
+      <thead><tr><th>Name</th><th>Hex</th><th>RGB</th><th>Role</th></tr></thead>
+      <tbody>${entries.map(([name, def]) => `<tr>
+        <td><strong>${esc(name)}</strong></td>
+        <td><code>${esc(def.hex)}</code></td>
+        <td style="font-family:var(--guide-font-mono);font-size:10px;color:var(--guide-text-secondary);">${hexToRgb(def.hex)||''}</td>
+        <td style="font-size:12px;color:var(--guide-text-secondary);">${esc(def.role||'')}</td>
+      </tr>`).join('')}</tbody></table></div>`;
 
   }
 
@@ -1875,8 +1673,8 @@ function buildTypographyPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Typography</h1>
-  <p class="page-intro">Typefaces, scale, and the rules that make text feel like the brand.</p>`;
+  let html = sectionOpenerHTML(brand, 'typography', '', 'SF Pro, tabular, tight.', '') + `<h1 class="page-title">Typography</h1>`;
+  html += `<p class="page-intro">Typefaces, scale, and the rules that make text feel like the brand.</p>`;
 
   // Font families
   html += h(2, 'Typefaces');
@@ -1980,8 +1778,8 @@ function buildShapePage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Shape &amp; Spacing</h1>
-  <p class="page-intro">Corner radii, spacing scale, and elevation.</p>`;
+  let html = sectionOpenerHTML(brand, 'shape', '', '12 pt continuous.', '') + `<h1 class="page-title">Shape &amp; Spacing</h1>`;
+  html += `<p class="page-intro">Corner radii, spacing scale, and elevation.</p>`;
 
   html += `<div class="callout">${esc(brand.atmosphere?.shape_language || '')}</div>`;
 
@@ -2074,8 +1872,8 @@ function buildComponentsPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Components</h1>
-  <p class="page-intro">Token-driven component specifications with live examples.</p>`;
+  let html = sectionOpenerHTML(brand, 'components', '', 'Tiles in every state.', '') + `<h1 class="page-title">Components</h1>`;
+  html += `<p class="page-intro">Token-driven component specifications with live examples.</p>`;
 
   for (const [group, body] of Object.entries(brand.components)) {
     html += h(2, prettyKey(group));
@@ -2240,8 +2038,8 @@ function buildLogoPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Logo &amp; Icon</h1>
-  <p class="page-intro">The brand mark — usage, clearance, and what not to do.</p>`;
+  let html = sectionOpenerHTML(brand, 'logo', '', 'Four tiles. One rolls.', '') + `<h1 class="page-title">Logo &amp; Icon</h1>`;
+  html += `<p class="page-intro">The brand mark — usage, clearance, and what not to do.</p>`;
 
   if (logo) {
     const logoFile = logo.primary_svg || logo.primary;
@@ -2313,8 +2111,8 @@ function buildTileStatesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Tile States</h1>
-  <p class="page-intro">Every visual state a tile can be in — and what it means.</p>`;
+  let html = sectionOpenerHTML(brand, 'components', '', 'Tiles in every state.', 'Every visual state a tile can be in — and what it means.') + `<h1 class="page-title">Tile States</h1>`;
+  html += `<p class="page-intro">Every visual state a tile can be in — and what it means.</p>`;
 
   // Sample caption labels and values per state — drawn from yaml where available,
   // otherwise a neutral generic that doesn't imply a real camera value.
@@ -2410,29 +2208,28 @@ function buildImageryPage(brand, assetsDir) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Imagery</h1>
-  <p class="page-intro">Photography and screenshots that represent the brand in context.</p>`;
+  let html = sectionOpenerHTML(brand, 'imagery', '', 'On set, in the work.', '') + `<h1 class="page-title">Imagery</h1>`;
+  html += `<p class="page-intro">Photography and screenshots that represent the brand in context.</p>`;
 
   if (photos.length > 0) {
     html += h(2, 'Photography');
-    html += `<div class="image-grid">`;
-    for (const f of photos) {
-      const caption = f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ');
-      html += `<div class="image-grid-item">
-        <img src="assets/photos/${esc(f)}" alt="${esc(caption)}" loading="lazy">
-        <div class="image-caption">${esc(caption)}</div>
-      </div>`;
-    }
-    html += `</div>`;
+    // Mosaic: first item tall, every 4th wide, rest normal
+    const mosaicItems = photos.map((f, i) => ({
+      file: f, dir: 'photos',
+      tall: i === 0,
+      wide: i > 0 && (i % 4 === 1),
+    }));
+    html += photoMosaicHTML(mosaicItems);
   }
 
   if (screens.length > 0) {
     html += h(2, 'App Screenshots');
-    html += `<div class="image-grid">`;
+    // Screenshots shown whole (they carry their own marketing text — never crop behind a hero)
+    html += `<div class="image-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">`;
     for (const f of screens) {
       const caption = f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ').replace(/^\d+-/, '');
       html += `<div class="image-grid-item">
-        <img src="assets/screens/${esc(f)}" alt="${esc(caption)}" loading="lazy">
+        <img src="assets/screens/${esc(f)}" alt="${esc(caption)}" loading="lazy" style="height:220px;object-fit:contain;background:#111;padding:8px;">
         <div class="image-caption">${esc(caption)}</div>
       </div>`;
     }
@@ -2452,8 +2249,8 @@ function buildGuidelinesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Do's &amp; Don'ts</h1>
-  <p class="page-intro">The rules — what to do and what to avoid.</p>`;
+  let html = sectionOpenerHTML(brand, 'guidelines', '', "What goes. What doesn\u2019t.", '') + `<h1 class="page-title">Do's &amp; Don'ts</h1>`;
+  html += `<p class="page-intro">The rules — what to do and what to avoid.</p>`;
 
   html += `<div class="dos-donts">
     <div class="dos-donts-col do">
@@ -2479,8 +2276,8 @@ function buildAgentsPage(brand, opts) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">For Agents</h1>
-  <p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p>`;
+  let html = sectionOpenerHTML(brand, 'agents', '', 'Tokens for machines.', '') + `<h1 class="page-title">For Agents</h1>`;
+  html += `<p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p>`;
 
   if (agent.quick_reference) {
     html += h(2, 'Quick Reference');
@@ -2514,8 +2311,8 @@ function buildResourcesPage(brand, opts) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = `<h1 class="page-title">Resources</h1>
-  <p class="page-intro">Download brand assets, tokens, and design files.</p>`;
+  let html = sectionOpenerHTML(brand, 'resources', '', 'Take what you need.', '') + `<h1 class="page-title">Resources</h1>`;
+  html += `<p class="page-intro">Download brand assets, tokens, and design files.</p>`;
 
   html += h(2, 'Design Tokens');
   html += `<div class="download-grid">
@@ -2576,8 +2373,8 @@ function buildServicesPage(brand) {
     headings.push({ level, id, text });
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
-  let html = `<h1 class="page-title">Services</h1>
-  <p class="page-intro">The types of work Toldwell creates.</p>`;
+  let html = sectionOpenerHTML(brand, 'services', '', 'Stories that stick.', 'The types of work Toldwell creates.') + `<h1 class="page-title">Services</h1>`;
+  html += `<p class="page-intro">The types of work Toldwell creates.</p>`;
   html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px;">`;
   for (const [key, s] of Object.entries(brand.services)) {
     html += `<div style="padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
@@ -2623,8 +2420,8 @@ function buildCamerasPage(brand) {
     headings.push({ level, id, text });
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
-  let html = `<h1 class="page-title">Camera Support &amp; Platforms</h1>
-  <p class="page-intro">Supported cameras, protocols, and platform details.</p>`;
+  let html = sectionOpenerHTML(brand, 'cameras', '', 'Every camera, one page.', 'Supported cameras, protocols, and platform details.') + `<h1 class="page-title">Camera Support &amp; Platforms</h1>`;
+  html += `<p class="page-intro">Supported cameras, protocols, and platform details.</p>`;
 
   if (brand.cameras) {
     html += h(2, 'Supported Cameras');
@@ -2662,20 +2459,21 @@ function buildIndex(brand, pages, opts) {
     : '';
 
   // Pick a hero image for the index (last in pool for variety)
-  const heroPool = isTiles
-    ? listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'screens') : null, ['.png', '.jpg'])
-    : listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
+  // Index hero always uses BTS photos for a clean dark-background portrait
+  const heroPool = listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
   const heroPhoto = heroPool.length ? heroPool[heroPool.length - 1] : null;
-  const heroImgSrc = heroPhoto
-    ? `assets/${opts.indexHeroDir || (isTiles ? 'screens' : 'photos')}/${esc(heroPhoto)}`
-    : null;
+  const heroImgSrc = heroPhoto ? `assets/photos/${esc(heroPhoto)}` : null;
 
-  const heroBlock = `<div class="page-hero" style="min-height:340px;">
-    ${heroImgSrc ? `<img class="page-hero-img" src="${heroImgSrc}" alt="" onerror="this.style.display='none'">` : ''}
+  const brandNameUpper = (brand.meta.name || '').toUpperCase();
+  const indexKicker = `${brandNameUpper} // BRAND GUIDE // V1.0`;
+  const heroBlock = `<div class="page-hero" style="min-height:420px;">
+    ${heroImgSrc ? `<img class="page-hero-img" src="${heroImgSrc}" alt="" onerror="this.style.display='none'"><div class="page-hero-scrim"></div>` : ''}
     <div class="page-hero-hatch"></div>
-    <div class="page-hero-inner" style="padding-bottom:40px;">
-      <h1 class="page-hero-title" style="font-size:clamp(56px,8vw,110px);">${name}</h1>
-      <p style="margin:12px 0 0;font-size:16px;color:var(--guide-hero-text);opacity:0.7;">${tagline}</p>
+    <div class="tile-texture"></div>
+    <div class="page-hero-inner" style="padding-bottom:56px;">
+      <span class="page-hero-num" style="letter-spacing:0.2em;">${esc(indexKicker)}</span>
+      <h1 class="page-hero-title" style="font-size:clamp(64px,10vw,140px);margin-top:16px;">${name}</h1>
+      <p style="margin:16px 0 0;font-family:var(--guide-font-mono);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--guide-hero-text);opacity:0.55;">${tagline}</p>
     </div>
   </div>`;
 
@@ -2698,7 +2496,7 @@ function buildIndex(brand, pages, opts) {
     <span class="guide-label">Brand Guide</span>
   </header>
   <nav class="guide-sidebar">
-    ${buildNav(brand, pages).replace(/\.\.\/([^"]+)/g, '$1')}
+    <div class="guide-sidebar-inner">${buildNav(brand, pages).replace(/\.\.\/([^"]+)/g, '$1')}
   </nav>
   <main class="guide-main">
     <article class="guide-content has-hero" id="main">
@@ -2894,13 +2692,11 @@ function buildGuide(brand, opts) {
 
   // ─── Assign photos deterministically to pages ───────────────────────────────
   // For Tiles use screens for hero, BTS photos for bands
-  // For Tiles: interleave BTS photos and app screens so every page has real imagery
+  // Hero pool: BTS photos only. Screens are shown whole in imagery/showcase blocks, never cropped behind text.
   const screens = listFiles(path.join(guideAssets, 'screens'), ['.png', '.jpg']);
   const btsPhotos = listFiles(path.join(guideAssets, 'photos'), ['.jpg', '.jpeg', '.png', '.webp']);
-  const heroPool = isTiles
-    ? [...screens, ...btsPhotos]  // screens first (more graphic), then BTS
-    : btsPhotos;
-  const bandPool = isTiles ? btsPhotos : btsPhotos;
+  const heroPool = btsPhotos; // always photos for heroes — good dark backgrounds
+  const bandPool = btsPhotos;
 
   // ─── Write pages ────────────────────────────────────────────────────────────
   for (const [idx, page] of pages.entries()) {
@@ -2911,7 +2707,7 @@ function buildGuide(brand, opts) {
     const heroPoolIdx = idx % (heroPool.length || 1);
     const heroPhoto = heroPool.length ? heroPool[heroPoolIdx] : null;
     // Determine which subdir the photo lives in
-    const heroDir = (isTiles && heroPoolIdx < screens.length) ? 'screens' : 'photos';
+    const heroDir = 'photos'; // heroes always use BTS photos, never screens
     const bandPhoto = bandPool.length ? bandPool[(idx + 2) % bandPool.length] : null;
     // Inject photo band into page html after first major section break
     let contentHtml = page.html;
@@ -2922,6 +2718,10 @@ function buildGuide(brand, opts) {
         contentHtml = contentHtml.replace(insertAfter, `</div>${bandTag}\n$1`);
       }
     }
+    const sectionNav = page.headings
+      .filter((hh) => hh.level === 2)
+      .map((hh) => `<a class="section-nav-link" href="#${esc(hh.id)}">${esc(hh.text)}</a>`)
+      .join('');
     const html = pageShell(brand, {
       title: page.title,
       slug: page.slug,
@@ -2933,6 +2733,7 @@ function buildGuide(brand, opts) {
       heroPhoto,
       heroDir,
       pageNum,
+      sectionNav,
     });
     fs.writeFileSync(path.join(guideDir, `${page.slug}.html`), html);
   }
@@ -2940,7 +2741,7 @@ function buildGuide(brand, opts) {
   // ─── Write index ─────────────────────────────────────────────────────────
   // Index lives at guide/index.html; nav links from index to pages/xxx.html
   // Index hero: use last screen for Tiles (most graphic), last photo for others
-  const indexHeroDir = isTiles && screens.length ? 'screens' : 'photos';
+  const indexHeroDir = 'photos';
   const indexHtml = buildIndex(brand, pages, { logoSrc, guideAssets, indexHeroDir });
   fs.writeFileSync(path.join(guideDir, 'index.html'), indexHtml);
 
