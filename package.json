@@ -9,7 +9,8 @@
     "lint": "for f in DESIGN.md brands/*/DESIGN.md; do [ -e \"$f\" ] || continue; design.md lint \"$f\" > /dev/null || { echo \"DESIGN.md lint failed: $f\"; design.md lint \"$f\"; exit 1; }; done; echo \"DESIGN.md lint: OK\"",
     "build:all": "node build.js --all",
     "guide": "node build.js --all",
-    "detect": "node build.js --all && npx impeccable detect --config .impeccable.json --json brands/tiles/guide/ guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py"
+    "detect": "node build.js --all && npx impeccable detect --config .impeccable.json --json brands/tiles/guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py",
+    "detect:toldwell": "npx impeccable detect --config .impeccable.json --json guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py"
   },
   "keywords": [
     "brand",
