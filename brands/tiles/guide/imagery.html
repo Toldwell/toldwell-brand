@@ -131,20 +131,20 @@
   var coarse   = mq && mq('(pointer: coarse)').matches;
   var cursor   = document.getElementById('guide-cursor');
   if (cursor && !noMotion && !coarse) {
-    document.body.style.cursor = 'none';
-    var cx = -100, cy = -100, raf;
+    var raf, cx = 0, cy = 0;
     document.addEventListener('mousemove', function(e) {
       cx = e.clientX; cy = e.clientY;
       if (!raf) raf = requestAnimationFrame(function() {
-        cursor.style.transform = 'translate(calc(' + cx + 'px - 50%), calc(' + cy + 'px - 50%))';
+        cursor.style.setProperty('--cx', cx + 'px');
+        cursor.style.setProperty('--cy', cy + 'px');
+        cursor.classList.add('on');
         raf = null;
       });
     });
-    document.addEventListener('mouseleave', function() { cursor.style.opacity = '0'; });
-    document.addEventListener('mouseenter', function() { cursor.style.opacity = '1'; });
+    document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
     var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
     document.querySelectorAll(growSels).forEach(function(el) {
-      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); el.style.cursor='none'; });
+      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });
     });
   }

@@ -921,6 +921,8 @@ a:active { opacity: 0.75; }
 /* ─── Custom dot cursor ──────────────────────────────────────────── */
 
 #guide-cursor {
+  /* Trailing accent dot that follows the native cursor (Will, 2026-12-19:
+     keep the normal pointer visible — never set cursor: none). */
   position: fixed;
   top: 0; left: 0;
   width: 8px; height: 8px;
@@ -928,12 +930,14 @@ a:active { opacity: 0.75; }
   background: var(--guide-cursor-color, #F5F5F5);
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%, -50%) scale(1);
-  transition: transform 0.15s ease;
+  opacity: 0;
+  transform: translate(var(--cx, -100px), var(--cy, -100px)) translate(-50%, -50%) scale(var(--cs, 1));
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
   mix-blend-mode: difference;
   will-change: transform;
 }
-#guide-cursor.grow { transform: translate(-50%, -50%) scale(3.5); }
+#guide-cursor.on { opacity: 1; }
+#guide-cursor.grow { --cs: 3.5; }
 @media (hover: none), (pointer: coarse) { #guide-cursor { display: none; } }
 
 /* ─── Page header (non-hero fallback) ───────────────────────────── */
@@ -1419,20 +1423,20 @@ function pageShell(brand, opts) {
   var coarse   = mq && mq('(pointer: coarse)').matches;
   var cursor   = document.getElementById('guide-cursor');
   if (cursor && !noMotion && !coarse) {
-    document.body.style.cursor = 'none';
-    var cx = -100, cy = -100, raf;
+    var raf, cx = 0, cy = 0;
     document.addEventListener('mousemove', function(e) {
       cx = e.clientX; cy = e.clientY;
       if (!raf) raf = requestAnimationFrame(function() {
-        cursor.style.transform = 'translate(calc(' + cx + 'px - 50%), calc(' + cy + 'px - 50%))';
+        cursor.style.setProperty('--cx', cx + 'px');
+        cursor.style.setProperty('--cy', cy + 'px');
+        cursor.classList.add('on');
         raf = null;
       });
     });
-    document.addEventListener('mouseleave', function() { cursor.style.opacity = '0'; });
-    document.addEventListener('mouseenter', function() { cursor.style.opacity = '1'; });
+    document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
     var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
     document.querySelectorAll(growSels).forEach(function(el) {
-      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); el.style.cursor='none'; });
+      el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });
     });
   }
@@ -2720,10 +2724,10 @@ function buildIndex(brand, pages, opts) {
   var mq=window.matchMedia,noMotion=mq&&mq('(prefers-reduced-motion: reduce)').matches,coarse=mq&&mq('(pointer: coarse)').matches;
   var cursor=document.getElementById('guide-cursor');
   if(cursor&&!noMotion&&!coarse){
-    document.body.style.cursor='none';
-    var cx=-100,cy=-100,raf;
-    document.addEventListener('mousemove',function(e){cx=e.clientX;cy=e.clientY;if(!raf)raf=requestAnimationFrame(function(){cursor.style.transform='translate(calc('+cx+'px - 50%), calc('+cy+'px - 50%))';raf=null;});});
-    document.querySelectorAll('a,.download-card').forEach(function(el){el.addEventListener('mouseenter',function(){cursor.classList.add('grow');el.style.cursor='none';});el.addEventListener('mouseleave',function(){cursor.classList.remove('grow');});});
+    var cx=0,cy=0,raf;
+    document.addEventListener('mousemove',function(e){cx=e.clientX;cy=e.clientY;if(!raf)raf=requestAnimationFrame(function(){cursor.style.setProperty('--cx',cx+'px');cursor.style.setProperty('--cy',cy+'px');cursor.classList.add('on');raf=null;});});
+    document.addEventListener('mouseleave',function(){cursor.classList.remove('on');});
+    document.querySelectorAll('a,.download-card').forEach(function(el){el.addEventListener('mouseenter',function(){cursor.classList.add('grow');});el.addEventListener('mouseleave',function(){cursor.classList.remove('grow');});});
   }
   var slug=location.pathname.replace(/\\/$/,'').split('/').pop().replace('.html','');
   document.querySelectorAll('.nav-link').forEach(function(a){var h=a.getAttribute('href').replace(/\\/$/,'').split('/').pop().replace('.html','');if(h===slug)a.classList.add('active');});
