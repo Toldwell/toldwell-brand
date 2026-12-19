@@ -70,7 +70,7 @@
       <div style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:4px;">Headings, subheadings, body text, UI elements. The clean sans-serif partner — modern, readable, gets out of the way.</div>
       <div style="font-size:11px;color:var(--guide-text-muted);">Weights: 400, 500, 600, 700, 900</div>
       <div style="font-size:11px;color:var(--guide-text-muted);margin-top:4px;">Source: Google Fonts</div>
-    </div><div class="photo-band reveal"><img src="assets/photos/DSCF7430.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+    </div><div class="photo-band"><img src="assets/photos/DSCF7430.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="type-scale">Type Scale</h2><p style="font-size:12px;color:var(--guide-text-muted);margin-bottom:16px;"><strong>Body:</strong> Major Third (1.25) from 12px base</p><p style="font-size:12px;color:var(--guide-text-muted);margin-bottom:16px;"><strong>Display:</strong> Editorial — Belwe sizes are chosen for cinematic impact, not a ratio</p><style>@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap');</style><div class="type-specimens"><div class="type-specimen">
         <div class="type-specimen-meta">
           <span class="type-specimen-name">display-xxl</span>
@@ -212,14 +212,7 @@
       </tbody></table></div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#typefaces">Typefaces</a></li>
-  <li class=""><a href="#type-scale">Type Scale</a></li>
-  <li class=""><a href="#letter-spacing">Letter Spacing</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -275,7 +268,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

@@ -54,7 +54,7 @@
     <p class="section-intro">On-set fluent. Never salesy. The app speaks camera vocabulary — exposure, REC, codec — not consumer language.</p>
   </div><h1 class="page-title">Voice &amp; Tone</h1><p class="page-intro">How Tiles communicates — personality, tone, and the words we choose.</p><h2 class="section-heading" id="personality">Personality</h2><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
     <span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">Precise</span><span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">Tool-first</span><span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">On-set fluent</span><span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">Reliable</span><span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">Unobtrusive</span>
-  </div><div class="photo-band reveal"><img src="assets/photos/bts-pyxis-cart.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+  </div><div class="photo-band"><img src="assets/photos/bts-pyxis-cart.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="tone-spectrum">Tone Spectrum</h2><div class="guide-table-wrap"><table class="guide-table"><tbody><tr>
         <td style="width:120px;font-weight:600;">Formal</td>
         <td style="width:200px;">
@@ -90,16 +90,7 @@
       </tr></tbody></table></div><h2 class="section-heading" id="microcopy-style">Microcopy Style</h2><dl class="guide-dl"><dt>Cta Style</dt><dd>Imperative, specific, camera-vocabulary. 'Add Camera', 'Record All', 'Copy Activity Log'. Never salesy.</dd><dt>Value Style</dt><dd>Show exactly what the camera reports. '—' when unknown. Units are the camera's own (°, mm, dB, EI).</dd><dt>Error Style</dt><dd>Direct, never alarming. 'No cameras found' not 'Error connecting'. Paste the activity log.</dd><dt>Confirmation Style</dt><dd>One dialog for frame-rate changes that restart the camera. Everything else: immediate.</dd></dl><h2 class="section-heading" id="example-copy">Example Copy</h2><ul class="guide-list"><li>EVERY CAMERA ON ONE PAGE</li><li>LAID OUT YOUR WAY</li><li>MADE FOR LONG LINKS</li><li>Tiles never formats, erases or initializes a camera's media.</li><li>REC: a tile shows the camera rolling only once the camera says it is.</li></ul><h2 class="section-heading" id="avoid">Avoid</h2><ul class="guide-list"><li>Consumer camera vocabulary (not 'your camera', but specific model names)</li><li>Optimistic UI language ('Connecting...' — Tiles dims and waits)</li><li>Jargon that obscures what a tile does</li><li>Any language that sounds like a consumer photo app</li></ul><div class="callout">Toldwell's signature phrases ('Good stories, told well.', 'Stories that inspire.') do not appear in Tiles UI or marketing. Tiles has its own utilitarian voice on set; the Toldwell brand connection is 'made by Toldwell' attribution.</div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#personality">Personality</a></li>
-  <li class=""><a href="#tone-spectrum">Tone Spectrum</a></li>
-  <li class=""><a href="#microcopy-style">Microcopy Style</a></li>
-  <li class=""><a href="#example-copy">Example Copy</a></li>
-  <li class=""><a href="#avoid">Avoid</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -155,7 +146,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

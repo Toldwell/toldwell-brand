@@ -85,20 +85,11 @@
           <td style="font-size:12px;color:var(--guide-text-secondary);">Web Remote + CAP</td>
           <td style="font-size:12px;">ALEXA Mini, ALEXA Mini LF</td>
         </tr></tbody>
-      </table></div><div class="photo-band reveal"><img src="assets/photos/bts-camera-cart.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+      </table></div><div class="photo-band"><img src="assets/photos/bts-camera-cart.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="platforms">Platforms</h2><dl class="guide-dl"><dt>Ios Ipados</dt><dd><dl class="guide-dl"><dt>Min Version</dt><dd>17</dd><dt>Ui Framework</dt><dd>SwiftUI</dd><dt>Xcode</dt><dd>26</dd></dl></dd><dt>Macos</dt><dd><dl class="guide-dl"><dt>Min Version</dt><dd>14</dd><dt>Catalyst</dt><dd>No</dd></dl></dd><dt>Integrations</dt><dd><ul class="guide-list"><li><dl class="guide-dl"><dt>Name</dt><dd>Stream Deck plugin</dd><dt>Path</dt><dd>integrations/streamdeck/</dd><dt>Ports</dt><dd><ul class="guide-list"><li>51800</li><li>51801</li></ul></dd></dl></li><li><dl class="guide-dl"><dt>Name</dt><dd>Bitfocus Companion module</dd><dt>Path</dt><dd>integrations/companion-module/</dd></dl></li><li><dl class="guide-dl"><dt>Name</dt><dd>Control API (WebSocket + HTTP)</dd><dt>Discovery</dt><dd>Bonjour</dd><dt>Header</dt><dd>X-TWCC-Token</dd></dl></li></ul></dd></dl>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#supported-cameras">Supported Cameras</a></li>
-  <li class="toc-h3"><a href="#sony">Sony</a></li>
-  <li class="toc-h3"><a href="#blackmagic">Blackmagic</a></li>
-  <li class="toc-h3"><a href="#arri">Arri</a></li>
-  <li class=""><a href="#platforms">Platforms</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -154,7 +145,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

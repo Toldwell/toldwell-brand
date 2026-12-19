@@ -74,7 +74,7 @@
       <img src="assets/photos/iphone-fx3.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
     </div><div class="photo-mosaic-item">
       <img src="assets/photos/iphone-two-cameras.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
-    </div></div><div class="photo-band reveal"><img src="assets/photos/iphone-two-cameras.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+    </div></div><div class="photo-band"><img src="assets/photos/iphone-two-cameras.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="app-screenshots">App Screenshots</h2><div class="image-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));"><div class="image-grid-item">
         <img src="assets/screens/1-cameras.png" alt="1 cameras" loading="lazy" style="height:220px;object-fit:contain;background:#111;padding:8px;">
         <div class="image-caption">1 cameras</div>
@@ -93,13 +93,7 @@
       </div></div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#photography">Photography</a></li>
-  <li class=""><a href="#app-screenshots">App Screenshots</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -155,7 +149,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

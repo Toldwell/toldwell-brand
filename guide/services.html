@@ -88,7 +88,7 @@
       <ul style="margin:0;padding:0 0 0 16px;font-size:12px;color:var(--guide-text-secondary);line-height:1.6;">
         <li>Cosmo Jr Track 5 Overview</li><li>Ministry Brands — Amplify Platform</li><li>Protect My Ministry — Integrations</li><li>Finance Solutions — Elevate Your Financing Game</li>
       </ul>
-    </div></div><div class="photo-band reveal"><img src="assets/photos/DSCF7330.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+    </div></div><div class="photo-band"><img src="assets/photos/DSCF7330.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="notable-clients">Notable Clients</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;"><div><div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:8px;">Enterprise</div>
         <ul style="margin:0;padding:0;list-style:none;">
           <li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">Chick-fil-A Leader Academy</li><li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">The Coca-Cola Company</li><li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">Spotify</li><li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">Slack</li><li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">YouVersion</li><li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">Hyatt Grand Regency</li>
@@ -123,13 +123,7 @@
       </blockquote></div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#notable-clients">Notable Clients</a></li>
-  <li class=""><a href="#endorsements">Endorsements</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -185,7 +179,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

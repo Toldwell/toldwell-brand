@@ -52,7 +52,7 @@
     <span class="section-kicker">THE CAMERA’S OWN CONTROLS.</span>
     <h1 class="section-display-title">The camera’s own controls.</h1>
     <p class="section-intro">We are a video studio partnering with agencies, brands, and leaders to create films and narratives that stick.</p>
-  </div><h1 class="page-title">Toldwell</h1><div class="callout">Nearly achromatic. Gold held in reserve. Story before style.</div><div class="photo-band reveal"><img src="assets/photos/DSC03058.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+  </div><h1 class="page-title">Toldwell</h1><div class="callout">Nearly achromatic. Gold held in reserve. Story before style.</div><div class="photo-band"><img src="assets/photos/DSC03058.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="philosophy">Philosophy</h2><p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">Toldwell makes work that lasts. The design should feel the same — calm where others are loud, considered where others are fast, durable where others are disposable.</p><h2 class="section-heading" id="narrative">Narrative</h2><div class="big-quote">
     <div class="big-quote-text">Every brand and leader has a story worth telling well. We long to create meaningful work that outlasts all those involved in its creation.</div>
     <div class="big-quote-attr">BELIEF</div>
@@ -64,19 +64,7 @@
     </tbody></table></div><h3 class="subsection-heading" id="founders">Founders</h3><ul class="guide-list"><li><strong>Jon Bouvier</strong> — Director, Co-Owner</li><li><strong>William Vest</strong> — Producer, Co-Owner</li></ul>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#philosophy">Philosophy</a></li>
-  <li class=""><a href="#narrative">Narrative</a></li>
-  <li class="toc-h3"><a href="#what-we-do">What We Do</a></li>
-  <li class="toc-h3"><a href="#what-we-reject">What We Reject</a></li>
-  <li class="toc-h3"><a href="#audience">Audience</a></li>
-  <li class=""><a href="#atmosphere">Atmosphere</a></li>
-  <li class=""><a href="#brand-info">Brand Info</a></li>
-  <li class="toc-h3"><a href="#founders">Founders</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -132,7 +120,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

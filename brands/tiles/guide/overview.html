@@ -52,7 +52,7 @@
     <span class="section-kicker">THE CAMERA’S OWN CONTROLS.</span>
     <h1 class="section-display-title">The camera's own controls.</h1>
     <p class="section-intro">Tiles puts a cinema camera's controls on a page of tiles you lay out yourself, on iPad, iPhone and Mac.</p>
-  </div><h1 class="page-title">Tiles</h1><div class="callout">True black. Camera-colored captions. Monospaced numbers. Controls only.</div><div class="photo-band reveal"><img src="assets/photos/bts-car-rig.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+  </div><h1 class="page-title">Tiles</h1><div class="callout">True black. Camera-colored captions. Monospaced numbers. Controls only.</div><div class="photo-band"><img src="assets/photos/bts-car-rig.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="philosophy">Philosophy</h2><p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">Every tile represents something the connected camera actually reports. No decorative tiles. No invented values. Confirmation before destructive actions. Controls lock as a safety mode — gray but legible, never invisible.</p><h2 class="section-heading" id="narrative">Narrative</h2><div class="big-quote">
     <div class="big-quote-text">A connected camera should behave exactly as a camera at arm's reach does. No invented values. No lag-induced mistakes.</div>
     <div class="big-quote-attr">BELIEF</div>
@@ -64,20 +64,7 @@
     </tbody></table></div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#philosophy">Philosophy</a></li>
-  <li class=""><a href="#narrative">Narrative</a></li>
-  <li class="toc-h3"><a href="#what-it-does">What It Does</a></li>
-  <li class="toc-h3"><a href="#what-it-never-does">What It Never Does</a></li>
-  <li class="toc-h3"><a href="#audience">Audience</a></li>
-  <li class="toc-h3"><a href="#parent-brand">Parent Brand</a></li>
-  <li class="toc-h3"><a href="#who-uses-it">Who Uses It</a></li>
-  <li class=""><a href="#atmosphere">Atmosphere</a></li>
-  <li class=""><a href="#brand-info">Brand Info</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -133,7 +120,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }

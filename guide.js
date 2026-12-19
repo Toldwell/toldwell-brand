@@ -473,13 +473,14 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   --cp: 48px;
   padding: 0;
   min-width: 0;
-  /* Framed with hairline borders */
-  border-right: 1px solid var(--guide-border);
+  /* Hairline right border on content body, not the outer column */
+  border-right: none;
 }
 
 .guide-content-body {
   padding: 48px var(--cp) 64px;
   max-width: calc(800px + 2 * var(--cp));
+  border-right: 1px solid var(--guide-border);
 }
 
 /* Hide in-content h1 when hero provides the title */
@@ -839,6 +840,9 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
 
 /* ─── Custom dot cursor ──────────────────────────────────────────── */
 
@@ -1080,6 +1084,52 @@ pre, code { font-family: var(--guide-font-mono); font-size: 12px; }
 pre { background: var(--guide-code-bg); border: 1px solid var(--guide-border); border-radius: 6px; padding: 16px 20px; overflow-x: auto; line-height: 1.6; color: var(--guide-text); margin: 0 0 20px; }
 code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 
+/* ─── Index grid ────────────────────────────────────────────────── */
+
+.index-grid { display: flex; flex-direction: column; gap: 2px; }
+
+.index-feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+.index-feature-card {
+  display: block; text-decoration: none; background: var(--guide-card-bg);
+  overflow: hidden; position: relative;
+  transition: background 0.15s;
+}
+.index-feature-card:hover { background: #1a1a1a; text-decoration: none; }
+
+.index-card-img { height: 180px; overflow: hidden; background: #0a0a0a; }
+.index-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.3s; }
+.index-feature-card:hover .index-card-img img { transform: scale(1.04); }
+
+.index-card-body { padding: 20px; }
+.index-card-num { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent); margin-bottom: 6px; }
+.index-card-title { font-family: var(--guide-font-display); font-size: 20px; font-weight: 700; color: var(--guide-text); margin-bottom: 6px; letter-spacing: -0.01em; }
+.index-card-desc { font-size: 12px; color: var(--guide-text-secondary); line-height: 1.5; }
+
+.index-rest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+
+.index-rest-card {
+  display: block; text-decoration: none; background: var(--guide-card-bg);
+  overflow: hidden; transition: background 0.15s;
+}
+.index-rest-card:hover { background: #1a1a1a; text-decoration: none; }
+
+.index-rest-thumb { height: 90px; overflow: hidden; background: #0a0a0a; }
+.index-rest-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
+.index-rest-card:hover .index-rest-thumb img { transform: scale(1.05); }
+
+.index-rest-body { padding: 12px 14px; }
+.index-rest-body .index-card-title { font-size: 13px; font-weight: 700; font-family: var(--guide-font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.index-rest-body .index-card-desc { font-size: 11px; margin-top: 2px; }
+
+@media (max-width: 768px) {
+  .index-feature-row { grid-template-columns: 1fr; }
+  .index-rest-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 390px) {
+  .index-rest-grid { grid-template-columns: 1fr 1fr; }
+}
+
 /* ─── Download grid ──────────────────────────────────────────────── */
 
 .download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; margin-bottom: 24px; }
@@ -1245,9 +1295,7 @@ function pageShell(brand, opts) {
         ${content}
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      ${toc}
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -1303,7 +1351,8 @@ function pageShell(brand, opts) {
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
@@ -1619,23 +1668,16 @@ function buildColorPage(brand) {
   // Surfaces
   if (brand.surfaces) {
     html += h(2, 'Surfaces');
-    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">Semantic surface tokens — the name describes the role, not the appearance.</p>`;
-    html += `<div class="swatch-grid">`;
-    for (const [name, def] of Object.entries(brand.surfaces)) {
-      const on = textOnBg(def.value);
-      const rgb = hexToRgb(def.value);
-      html += `<div class="swatch-card" data-copy="${esc(def.value)}" title="Click to copy ${esc(def.value)}">
-        <div class="swatch-color" style="background:${esc(def.value)};border-bottom:1px solid var(--guide-card-border);">
-          <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
-        </div>
-        <div class="swatch-meta">
-          <div class="swatch-name">${esc(name)}</div>
-          <div class="swatch-hex">${esc(def.value)}</div>
-          ${rgb ? `<div class="swatch-rgb">${esc(def.role || '')}</div>` : ''}
-        </div>
-      </div>`;
-    }
-    html += `</div>`;
+    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:12px;">Semantic surface tokens — the name describes the role, not the appearance.</p>`;
+    const surfaceEntries = Object.entries(brand.surfaces);
+    html += swatchBlockRowHTML(surfaceEntries.map(([name, def]) => ({hex: def.value, name, role: def.role || ''})));
+    html += `<div class="guide-table-wrap" style="margin-top:8px;"><table class="guide-table">
+      <thead><tr><th>Name</th><th>Hex</th><th>Role</th></tr></thead>
+      <tbody>${surfaceEntries.map(([name, def]) => `<tr>
+        <td><strong>${esc(name)}</strong></td>
+        <td><code>${esc(def.value)}</code></td>
+        <td style="font-size:12px;color:var(--guide-text-secondary);">${esc(def.role||'')}</td>
+      </tr>`).join('')}</tbody></table></div>`;
   }
 
   // Role aliases
@@ -2447,6 +2489,67 @@ function buildCamerasPage(brand) {
   return { html, headings, title: 'Camera Support', slug: 'cameras' , intro: 'Supported cameras, protocols, and platform details.' };
 }
 
+// ─── Index grid with feature card + photo thumbnails ─────────────────────────
+
+function buildIndexGrid(pages, guideAssets, isTiles) {
+  const screens = guideAssets ? listFiles(path.join(guideAssets, 'screens'), ['.png', '.jpg']) : [];
+  const photos  = guideAssets ? listFiles(path.join(guideAssets, 'photos'),  ['.jpg', '.jpeg', '.png', '.webp']) : [];
+
+  // Feature pages get a tall card with photo; rest get smaller cards
+  const featureSlugs = ['overview', 'components', 'color', 'imagery'];
+  const feature = pages.filter(p => featureSlugs.includes(p.slug));
+  const rest = pages.filter(p => !featureSlugs.includes(p.slug));
+
+  // Pick an image for a card deterministically
+  function cardImg(p, idx) {
+    if (isTiles && screens.length) {
+      const f = screens[idx % screens.length];
+      return `<img src="assets/screens/${esc(f)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+    }
+    if (photos.length) {
+      const f = photos[idx % photos.length];
+      return `<img src="assets/photos/${esc(f)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
+    }
+    return '';
+  }
+
+  let html = `<div class="index-grid">`;
+
+  // Feature row: 2-col large cards
+  html += `<div class="index-feature-row">`;
+  feature.forEach((p, i) => {
+    html += `<a class="index-feature-card" href="${esc(p.slug)}.html">
+      <div class="index-card-img">${cardImg(p, i)}</div>
+      <div class="index-card-body">
+        <div class="index-card-num">${String(pages.indexOf(p) + 1).padStart(2, '0')}</div>
+        <div class="index-card-title">${esc(p.title)}</div>
+        ${p.intro ? `<div class="index-card-desc">${esc(p.intro)}</div>` : ''}
+      </div>
+    </a>`;
+  });
+  html += `</div>`;
+
+  // Rest: compact 4-col grid with small thumbnail
+  html += `<div class="index-rest-grid">`;
+  rest.forEach((p, i) => {
+    const thumb = (isTiles && screens.length)
+      ? `<img src="assets/screens/${esc(screens[(i + feature.length) % screens.length])}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      : (photos.length ? `<img src="assets/photos/${esc(photos[(i + feature.length) % photos.length])}" alt="" loading="lazy" onerror="this.style.display='none'">` : '');
+    html += `<a class="index-rest-card" href="${esc(p.slug)}.html">
+      <div class="index-rest-thumb">${thumb}</div>
+      <div class="index-rest-body">
+        <div class="index-card-num">${String(pages.indexOf(p) + 1).padStart(2, '0')}</div>
+        <div class="index-card-title">${esc(p.title)}</div>
+        ${p.intro ? `<div class="index-card-desc">${esc(p.intro)}</div>` : ''}
+      </div>
+    </a>`;
+  });
+  html += `</div>`;
+
+  html += `</div>`;
+  return html;
+}
+
 // ─── Index page (redirects to overview) ──────────────────────────────────────
 
 function buildIndex(brand, pages, opts) {
@@ -2458,10 +2561,10 @@ function buildIndex(brand, pages, opts) {
     ? `<img class="topbar-logo" src="${esc(logoSrc)}" alt="${name} logo">`
     : '';
 
-  // Pick a hero image for the index (last in pool for variety)
-  // Index hero always uses BTS photos for a clean dark-background portrait
-  const heroPool = listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
-  const heroPhoto = heroPool.length ? heroPool[heroPool.length - 1] : null;
+  // Index hero: prefer bts-* landscape photos (clear regions for text)
+  const allPhotos = listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
+  const btsFirst = allPhotos.filter(f => f.startsWith('bts-'));
+  const heroPhoto = (btsFirst.length ? btsFirst : allPhotos)[0] || null;
   const heroImgSrc = heroPhoto ? `assets/photos/${esc(heroPhoto)}` : null;
 
   const brandNameUpper = (brand.meta.name || '').toUpperCase();
@@ -2503,13 +2606,7 @@ function buildIndex(brand, pages, opts) {
       ${heroBlock}
       <div class="guide-content-body">
         ${brand.atmosphere?.one_liner ? `<div class="callout" style="margin-bottom:32px;">${esc(brand.atmosphere.one_liner)}</div>` : ''}
-        <div class="download-grid">
-          ${pages.map((p) => `
-          <a class="download-card" href="${p.slug}.html">
-            <div class="dl-name">${esc(p.title)}</div>
-            ${p.intro ? `<div class="dl-desc" style="margin-top:4px;">${esc(p.intro)}</div>` : ''}
-          </a>`).join('')}
-        </div>
+        ${buildIndexGrid(pages, opts.guideAssets, isTiles)}
       </div>
     </article>
   </main>
@@ -2712,7 +2809,7 @@ function buildGuide(brand, opts) {
     // Inject photo band into page html after first major section break
     let contentHtml = page.html;
     if (bandPhoto && !['resources', 'agents', 'guidelines'].includes(page.slug)) {
-      const bandTag = `<div class="photo-band reveal"><img src="assets/photos/${esc(bandPhoto)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
+      const bandTag = `<div class="photo-band"><img src="assets/photos/${esc(bandPhoto)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
       const insertAfter = /<\/div>\s*(<h2 class="section-heading")/;
       if (insertAfter.test(contentHtml)) {
         contentHtml = contentHtml.replace(insertAfter, `</div>${bandTag}\n$1`);

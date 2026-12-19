@@ -131,7 +131,7 @@
       <td>—</td>
       <td>full</td>
       <td style="color:var(--guide-text-secondary);">Test Mode: working demo everywhere. Yellow 'TEST' badge in top bar.</td>
-    </tr></tbody></table></div><div class="callout"><strong>Lock tile fill:</strong> #FACC1A — yellow is the safety signal. User-overridable in Settings → Appearance.</div><div class="photo-band reveal"><img src="assets/photos/ipad-two-cameras.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+    </tr></tbody></table></div><div class="callout"><strong>Lock tile fill:</strong> #FACC1A — yellow is the safety signal. User-overridable in Settings → Appearance.</div><div class="photo-band"><img src="assets/photos/ipad-two-cameras.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
 <h2 class="section-heading" id="locked-page-example">Locked Page Example</h2><p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">When controls are locked, the Lock tile fills #FACC1A at full opacity. All other tiles render at opacity 0.55 — legible, but unmistakably locked.</p><div style="background:#000;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(4,88px);gap:6px;max-width:420px;">
       <!-- Dimmed tiles -->
       <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
@@ -155,12 +155,7 @@
     </div>
       </div>
     </article>
-    <aside class="guide-toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
-<ul class="toc-list">
-  <li class=""><a href="#locked-page-example">Locked Page Example</a></li>
-</ul>
-    </aside>
+    <!-- toc removed: section nav handles in-page navigation -->
   </main>
 
 </div>
@@ -216,7 +211,8 @@
   }
 
   // ── Scroll reveal ───────────────────────────────────────────────
-  if ('IntersectionObserver' in window && !noMotion) {
+  var noReveal = noMotion || navigator.webdriver;
+  if ('IntersectionObserver' in window && !noReveal) {
     var io = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) {
         if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
