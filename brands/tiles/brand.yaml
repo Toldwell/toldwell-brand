@@ -475,6 +475,12 @@ cameras:
 # ─── 12. App Icon ───────────────────────────────────────────────────────────────
 
 photos:
+  - file: bts-addo-ipad-stand.jpg
+    caption: "iPad on a stand running Tiles with three ALEXA Mini LFs connected (A, B and C cams), all at 23.976 fps, EI 800, 6500K, ARRI 709, ProRes 422 HQ."
+    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+  - file: bts-addo-ipad-set.jpg
+    caption: "The same three-camera Tiles dashboard on set, with the McDonald's set lit up behind it."
+    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-alexa-mini.jpg
     caption: "iPad on a CAMVATE mount showing Tiles in Ink look with an ALEXA Mini connected, ISO 800, 24 fps."
     credit: "Toldwell"
