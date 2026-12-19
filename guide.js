@@ -98,9 +98,19 @@ function prettyKey(k) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+
+/** Convert straight quotes to typographic curly quotes in prose strings */
+function typQuotes(str) {
+  return String(str)
+    .replace(/(\'|')/g, '’')      // contractions and closing single
+    .replace(/(^|[-\u2014\s(\["])'/g, '$1‘')  // opening single
+    .replace(/"/g, '“')            // opening double (heuristic: replace all — good enough for prose)
+    .replace(/"/g, '”');
+}
+
 /** Replace em-dashes in prose body text with colons to avoid density tells */
 function deEmDash(str) {
-  return String(str).replace(/ \u2014 /g, ': ');
+  return String(str).replace(/ \u2014 /g, ': ').replace(/\.\.\.(?!\.)/, '\u2026');
 }
 
 /** Render an arbitrary value as a readable string for a definition list */
@@ -197,7 +207,7 @@ function sectionOpenerHTML(brand, slug, pageNum, defaultTitle, defaultIntro) {
   const title = guideSections && guideSections.headline ? esc(guideSections.headline) : '{{PAGE_TITLE}}';
   const introRaw = (guideSections && guideSections.intro) || defaultIntro || '';
   // Replace em-dashes with commas to reduce cadence density
-  const intro = introRaw.replace(/\u2014/g, ',').replace(/ , /g, ', ');
+  const intro = typQuotes(introRaw.replace(/\u2014/g, ',').replace(/ , /g, ', '));
   return `<div class="section-opener">
     <span class="section-kicker">{{PAGE_KICKER}}</span>
     <h1 class="section-display-title">${title}</h1>
@@ -404,7 +414,7 @@ ${guideThemeCSS(brand)}
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: 16px; scroll-behavior: smooth; }
+html { font-size: 16px; scroll-behavior: smooth; overflow-x: clip; }
 
 body {
   margin: 0;
@@ -413,6 +423,7 @@ body {
   color: var(--guide-text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 a { color: var(--guide-link); text-decoration: none; }
@@ -514,6 +525,12 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   overflow-y: auto;
 }
 
+/* DELIBERATE: mono/tracked-caps label voice (NN // PAGE kickers, nav, hairlines)
+   is the chosen brand-guide design language — Will, 2026-12-19, ref RKD hub.
+   Echoes Tiles' instrument readouts. Do NOT convert to sentence-case or remove tracking.
+   Hallmark rules 64/67 and impeccable hero-eyebrow-chip are waived for this reason.
+   Hold the 11px floor and contrast requirements. */
+
 /* ─── Sticky section nav (RKD-style horizontal mono tabs) ─────────── */
 
 .section-nav {
@@ -521,6 +538,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   top: 48px;
   z-index: 150;
   background: var(--guide-sidebar-bg);
+  color: var(--guide-text);
   border-bottom: 1px solid var(--guide-border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -580,6 +598,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   letter-spacing: var(--guide-page-title-tracking, -0.03em);
   color: var(--guide-text);
   margin: 0 0 24px;
+  text-wrap: balance;
 }
 
 .section-intro {
@@ -639,6 +658,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   display: flex;
   align-items: flex-end;
   background: var(--guide-hero-bg);
+  color: var(--guide-hero-text);
 }
 
 .page-hero-img {
@@ -698,6 +718,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   letter-spacing: var(--guide-page-title-tracking);
   color: var(--guide-hero-text);
   margin: 0;
+  text-wrap: balance;
 }
 
 /* ─── Full-bleed photo band ──────────────────────────────────────── */
@@ -798,6 +819,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   letter-spacing: -0.02em;
   color: var(--guide-text);
   margin: 0 0 12px;
+  text-wrap: balance;
 }
 
 .big-quote-attr {
@@ -832,10 +854,12 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.3s ease;
 }
 
-.photo-mosaic-item:hover img { transform: scale(1.03); }
+.photo-mosaic-item {
+  outline: 1px solid transparent;
+}
+.photo-mosaic-item:hover { outline-color: var(--guide-border); }
 
 .photo-mosaic-caption {
   font-family: var(--guide-font-mono);
@@ -861,6 +885,39 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   .reveal { opacity: 1 !important; transform: none !important; }
 }
 
+
+/* ─── Focus-visible ring (Hallmark 26a — 3:1 minimum, instant) ─── */
+
+:focus-visible {
+  outline: 2px solid var(--guide-accent-text, var(--guide-accent));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Nav and section-nav links need a tighter offset */
+.nav-link:focus-visible,
+.section-nav-link:focus-visible,
+.nav-goto a:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Swatch blocks, download cards, index cards */
+.swatch-block:focus-visible,
+.download-card:focus-visible,
+.index-feature-card:focus-visible,
+.index-rest-card:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Active states */
+.nav-link:active,
+.section-nav-link:active { opacity: 0.7; }
+.swatch-block:active,
+.download-card:active,
+.index-feature-card:active,
+.index-rest-card:active { opacity: 0.85; }
+a:active { opacity: 0.75; }
+
 /* ─── Custom dot cursor ──────────────────────────────────────────── */
 
 #guide-cursor {
@@ -871,12 +928,12 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   background: var(--guide-cursor-color, #F5F5F5);
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%, -50%);
-  transition: width 0.15s ease, height 0.15s ease;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.15s ease;
   mix-blend-mode: difference;
   will-change: transform;
 }
-#guide-cursor.grow { width: 28px; height: 28px; }
+#guide-cursor.grow { transform: translate(-50%, -50%) scale(3.5); }
 @media (hover: none), (pointer: coarse) { #guide-cursor { display: none; } }
 
 /* ─── Page header (non-hero fallback) ───────────────────────────── */
@@ -902,6 +959,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   margin: 0 0 16px;
   color: var(--guide-text);
   padding: 0 var(--cp, 48px);
+  text-wrap: balance;
 }
 
 .page-intro {
@@ -923,6 +981,7 @@ h2.section-heading {
   margin: 48px 0 16px;
   color: var(--guide-text);
   line-height: 1.2;
+  text-wrap: balance;
 }
 h2.section-heading:first-of-type { margin-top: 0; }
 
@@ -966,7 +1025,7 @@ h3.subsection-heading {
   letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; transition: opacity 0.15s;
 }
 .swatch-card:hover .swatch-copy-hint { opacity: 0.7; }
-.swatch-card .swatch-meta { padding: 8px 10px; background: var(--guide-card-bg); }
+.swatch-card .swatch-meta { padding: 8px 10px; background: var(--guide-card-bg); color: var(--guide-text); }
 .swatch-card .swatch-meta .swatch-name { font-size: 11px; font-weight: 600; color: var(--guide-text); margin-bottom: 2px; }
 .swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
 .swatch-card .swatch-meta .swatch-rgb { font-size: 11px; color: var(--guide-text-muted); margin-top: 1px; }
@@ -1088,15 +1147,16 @@ h3.subsection-heading {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px; margin-bottom: 24px;
 }
 .image-grid-item { overflow: hidden; background: var(--guide-card-bg); }
-.image-grid-item img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform 0.3s; }
-.image-grid-item:hover img { transform: scale(1.04); }
+.image-grid-item img { width: 100%; height: 160px; object-fit: cover; display: block; }
+.image-grid-item { outline: 1px solid transparent; }
+.image-grid-item:hover { outline-color: var(--guide-border); }
 .image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* ─── Logo ───────────────────────────────────────────────────────── */
 
 .logo-display { padding: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; min-height: 160px; }
 .logo-display.light { background: #F5F5F5; }
-.logo-display.dark { background: #000000; }
+.logo-display.dark { background: #000000; color: #F5F5F5; }
 .logo-display img { max-height: 56px; max-width: 280px; }
 
 /* ─── Code ───────────────────────────────────────────────────────── */
@@ -1113,14 +1173,15 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 
 .index-feature-card {
   display: block; text-decoration: none; background: var(--guide-card-bg);
+  color: var(--guide-text);
   overflow: hidden; position: relative;
   transition: background 0.15s;
 }
-.index-feature-card:hover { background: #1a1a1a; text-decoration: none; }
+.index-feature-card:hover { text-decoration: none; }
 
-.index-card-img { height: 180px; overflow: hidden; background: #0a0a0a; }
-.index-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.3s; }
-.index-feature-card:hover .index-card-img img { transform: scale(1.04); }
+.index-card-img { height: 180px; overflow: hidden; background: #0a0a0a; color: #F5F5F5; }
+.index-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.index-feature-card:hover { background: #1a1a1a; }
 
 .index-card-body { padding: 20px; }
 .index-card-num { font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent-text, var(--guide-accent)); margin-bottom: 6px; }
@@ -1131,13 +1192,13 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 
 .index-rest-card {
   display: block; text-decoration: none; background: var(--guide-card-bg);
+  color: var(--guide-text);
   overflow: hidden; transition: background 0.15s;
 }
 .index-rest-card:hover { background: #1a1a1a; text-decoration: none; }
 
 .index-rest-thumb { height: 90px; overflow: hidden; background: #0a0a0a; }
-.index-rest-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
-.index-rest-card:hover .index-rest-thumb img { transform: scale(1.05); }
+.index-rest-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .index-rest-body { padding: 12px 14px; }
 .index-rest-body .index-card-title { font-size: 13px; font-weight: 700; font-family: var(--guide-font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -1154,7 +1215,7 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 /* ─── Download grid ──────────────────────────────────────────────── */
 
 .download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; margin-bottom: 24px; }
-.download-card { border: 1px solid var(--guide-card-border); padding: 18px; background: var(--guide-card-bg); text-decoration: none; display: block; transition: border-color 0.15s; border-radius: 0; }
+.download-card { border: 1px solid var(--guide-card-border); padding: 18px; background: var(--guide-card-bg); color: var(--guide-text); text-decoration: none; display: block; transition: border-color 0.15s; border-radius: 0; }
 .download-card:hover { border-color: var(--guide-accent); text-decoration: none; }
 .download-card .dl-icon { font-size: 20px; margin-bottom: 8px; }
 .download-card .dl-name { font-size: 13px; font-weight: 700; color: var(--guide-text); margin-bottom: 4px; font-family: var(--guide-font-mono); letter-spacing: 0.04em; }
@@ -1289,6 +1350,7 @@ function pageShell(brand, opts) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)} — ${name} Brand Guide</title>
   <meta name="robots" content="noindex">
+  ${opts.metaDesc ? `<meta name="description" content="${esc(opts.metaDesc)}">` : ''}
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="_guide.css">
 </head>
@@ -1440,7 +1502,7 @@ function buildOverviewPage(brand) {
     // Join short principle fragments into a list to avoid aphoristic-cadence density
     const philoItems = a.philosophy.split(/\.\s+/).filter(Boolean);
     const philoHtml = philoItems.length > 2
-      ? `<ul class="guide-list" style="font-size:15px;line-height:1.65;max-width:600px;">${philoItems.map((s) => `<li>${esc(deEmDash(s.replace(/\.$/, '')))}</li>`).join('')}</ul>`
+      ? `<ul class="guide-list" style="font-size:15px;line-height:1.65;max-width:600px;">${philoItems.map((s) => `<li>${esc(typQuotes(deEmDash(s.replace(/\.$/, ''))))}</li>`).join('')}</ul>`
       : `<p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">${esc(deEmDash(a.philosophy))}</p>`;
     html += philoHtml;
   }
@@ -1453,12 +1515,12 @@ function buildOverviewPage(brand) {
       const beliefSentences = narrative.belief.split(/\.\s+/).filter(Boolean);
       const beliefHead = beliefSentences[0];
       const beliefRestSentences = beliefSentences.slice(1);
-      html += bigQuoteHTML(beliefHead, 'BELIEF');
+      html += bigQuoteHTML(typQuotes(beliefHead), 'BELIEF');
       if (beliefRestSentences.length) {
         html += `<ul class="guide-list" style="font-size:14px;color:var(--guide-text-secondary);max-width:580px;margin:0 0 24px;">${beliefRestSentences.map((s) => `<li>${esc(s.replace(/\.$/, ''))}</li>`).join('')}</ul>`;
       }
     }
-    if (narrative.promise) html += bigQuoteHTML(narrative.promise, 'PROMISE');
+    if (narrative.promise) html += bigQuoteHTML(typQuotes(narrative.promise), 'PROMISE');
     // Lead sentence
     const lead = narrative.what_it_is || narrative.what_we_are;
     if (lead) html += `<p style="font-size:16px;line-height:1.7;color:var(--guide-text);max-width:600px;margin:24px 0;">${esc(lead)}</p>`;
@@ -1593,7 +1655,7 @@ function buildVoicePage(brand) {
   if (v.avoid) {
     html += h(2, 'Avoid');
     html += `<ul class="guide-list">` +
-      v.avoid.map((p) => `<li>${esc(p)}</li>`).join('') +
+      v.avoid.map((p) => `<li>${esc(deEmDash(typQuotes(p)))}</li>`).join('') +
       `</ul>`;
   }
 
@@ -2623,6 +2685,7 @@ function buildIndex(brand, pages, opts) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name} Brand Guide</title>
   <meta name="robots" content="noindex">
+  <meta name="description" content="${esc(brand.meta.description || brand.meta.tagline || 'Brand guide')}">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="_guide.css">
 </head>
@@ -2857,6 +2920,10 @@ function buildGuide(brand, opts) {
       .filter((hh) => hh.level === 2)
       .map((hh) => `<a class="section-nav-link" href="#${esc(hh.id)}">${esc(hh.text)}</a>`)
       .join('');
+    const metaDesc = page.intro
+      || (brand.guide && brand.guide.sections && brand.guide.sections[page.slug] && brand.guide.sections[page.slug].intro)
+      || brand.meta.description
+      || '';
     const html = pageShell(brand, {
       title: page.title,
       slug: page.slug,
@@ -2869,6 +2936,7 @@ function buildGuide(brand, opts) {
       heroDir,
       pageNum,
       sectionNav,
+      metaDesc,
     });
     fs.writeFileSync(path.join(guideDir, `${page.slug}.html`), html);
   }

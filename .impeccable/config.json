@@ -50,6 +50,9 @@
         "createdAt": "2026-12-19T14:26:01.991Z",
         "reason": "Em-dashes in shape page are in technical spec text with low overall density"
       }
-    ]
+    ],
+    "ignoreRuleReasons": {
+      "hero-eyebrow-chip": "Deliberate brand-guide device — Will, 2026-12-19 (ref RKD hub; echoes Tiles' instrument readouts). NN // PAGE kickers, mono nav labels, hairline section markers are the chosen design language. Do NOT remove."
+    }
   }
 }
