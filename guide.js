@@ -180,12 +180,14 @@ function photoBandHTML(photo, caption, assetsSubdir) {
 
 function sectionOpenerHTML(brand, slug, pageNum, defaultTitle, defaultIntro) {
   const guideSections = brand.guide && brand.guide.sections && brand.guide.sections[slug];
-  const title = (guideSections && guideSections.headline) || defaultTitle;
+  // Kicker ("04 // COLOR") and fallback title (the page label) are filled in
+  // per page by buildGuide, which knows the page number. Headlines come only
+  // from yaml (guide.sections.<slug>.headline) — no brand copy in this file.
+  const title = guideSections && guideSections.headline ? esc(guideSections.headline) : '{{PAGE_TITLE}}';
   const intro = (guideSections && guideSections.intro) || defaultIntro || '';
-  const kicker = pageNum ? `${pageNum} // ${defaultTitle.toUpperCase()}` : defaultTitle.toUpperCase();
   return `<div class="section-opener">
-    <span class="section-kicker">${esc(kicker)}</span>
-    <h1 class="section-display-title">${esc(title)}</h1>
+    <span class="section-kicker">{{PAGE_KICKER}}</span>
+    <h1 class="section-display-title">${title}</h1>
     ${intro ? `<p class="section-intro">${esc(intro)}</p>` : ''}
   </div>`;
 }
@@ -464,9 +466,10 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  grid-template-columns: 1fr 200px;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
+.guide-main:has(> .guide-toc) { grid-template-columns: minmax(0, 1fr) 200px; }
 
 /* Content: no max-width — hero/bands are full-bleed to right edge of column */
 .guide-content {
@@ -480,7 +483,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .guide-content-body {
   padding: 48px var(--cp) 64px;
   max-width: calc(800px + 2 * var(--cp));
-  border-right: 1px solid var(--guide-border);
+  margin-inline: auto;
+  border-inline: 1px solid var(--guide-border);
 }
 
 /* Hide in-content h1 when hero provides the title */
@@ -1408,7 +1412,7 @@ function buildOverviewPage(brand) {
   };
 
   const overviewIntro = m.sub_tagline || m.description || '';
-  let html = sectionOpenerHTML(brand, 'overview', '', "The camera\u2019s own controls.", overviewIntro);
+  let html = sectionOpenerHTML(brand, 'overview', '', '', overviewIntro);
   html += `<h1 class="page-title">${esc(m.name || 'Brand')}</h1>`;
   if (a.one_liner) {
     html += `<div class="callout">${esc(a.one_liner)}</div>`;
@@ -1506,7 +1510,7 @@ function buildVoicePage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'voice', '', 'On set, direct, earned.', '') + `<h1 class="page-title">Voice &amp; Tone</h1>`;
+  let html = sectionOpenerHTML(brand, 'voice', '', '', '') + `<h1 class="page-title">Voice &amp; Tone</h1>`;
   html += `<p class="page-intro">How ${esc(brand.meta.name)} communicates — personality, tone, and the words we choose.</p>`;
 
   html += h(2, 'Personality');
@@ -1578,7 +1582,7 @@ function buildPrinciplesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'principles', '', 'Every decision has a rule.', '') + `<h1 class="page-title">Principles</h1>`;
+  let html = sectionOpenerHTML(brand, 'principles', '', '', '') + `<h1 class="page-title">Principles</h1>`;
   html += `<p class="page-intro">The design and creative rules that guide every decision.</p>`;
 
   html += h(2, 'Design Principles');
@@ -1611,7 +1615,7 @@ function buildColorPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'color', '', 'True black. One red.', '') + `<h1 class="page-title">Color</h1>`;
+  let html = sectionOpenerHTML(brand, 'color', '', '', '') + `<h1 class="page-title">Color</h1>`;
   html += `<p class="page-intro">The complete color system — palette groups, semantic surfaces, and role aliases.</p>`;
 
   for (const group of groups) {
@@ -1715,7 +1719,7 @@ function buildTypographyPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'typography', '', 'SF Pro, tabular, tight.', '') + `<h1 class="page-title">Typography</h1>`;
+  let html = sectionOpenerHTML(brand, 'typography', '', '', '') + `<h1 class="page-title">Typography</h1>`;
   html += `<p class="page-intro">Typefaces, scale, and the rules that make text feel like the brand.</p>`;
 
   // Font families
@@ -1820,7 +1824,7 @@ function buildShapePage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'shape', '', '12 pt continuous.', '') + `<h1 class="page-title">Shape &amp; Spacing</h1>`;
+  let html = sectionOpenerHTML(brand, 'shape', '', '', '') + `<h1 class="page-title">Shape &amp; Spacing</h1>`;
   html += `<p class="page-intro">Corner radii, spacing scale, and elevation.</p>`;
 
   html += `<div class="callout">${esc(brand.atmosphere?.shape_language || '')}</div>`;
@@ -1914,7 +1918,7 @@ function buildComponentsPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'components', '', 'Tiles in every state.', '') + `<h1 class="page-title">Components</h1>`;
+  let html = sectionOpenerHTML(brand, 'components', '', '', '') + `<h1 class="page-title">Components</h1>`;
   html += `<p class="page-intro">Token-driven component specifications with live examples.</p>`;
 
   for (const [group, body] of Object.entries(brand.components)) {
@@ -2080,7 +2084,7 @@ function buildLogoPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'logo', '', 'Four tiles. One rolls.', '') + `<h1 class="page-title">Logo &amp; Icon</h1>`;
+  let html = sectionOpenerHTML(brand, 'logo', '', '', '') + `<h1 class="page-title">Logo &amp; Icon</h1>`;
   html += `<p class="page-intro">The brand mark — usage, clearance, and what not to do.</p>`;
 
   if (logo) {
@@ -2153,7 +2157,7 @@ function buildTileStatesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'components', '', 'Tiles in every state.', 'Every visual state a tile can be in — and what it means.') + `<h1 class="page-title">Tile States</h1>`;
+  let html = sectionOpenerHTML(brand, 'components', '', '', 'Every visual state a tile can be in — and what it means.') + `<h1 class="page-title">Tile States</h1>`;
   html += `<p class="page-intro">Every visual state a tile can be in — and what it means.</p>`;
 
   // Sample caption labels and values per state — drawn from yaml where available,
@@ -2250,7 +2254,7 @@ function buildImageryPage(brand, assetsDir) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'imagery', '', 'On set, in the work.', '') + `<h1 class="page-title">Imagery</h1>`;
+  let html = sectionOpenerHTML(brand, 'imagery', '', '', '') + `<h1 class="page-title">Imagery</h1>`;
   html += `<p class="page-intro">Photography and screenshots that represent the brand in context.</p>`;
 
   if (photos.length > 0) {
@@ -2291,7 +2295,7 @@ function buildGuidelinesPage(brand) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'guidelines', '', "What goes. What doesn\u2019t.", '') + `<h1 class="page-title">Do's &amp; Don'ts</h1>`;
+  let html = sectionOpenerHTML(brand, 'guidelines', '', '', '') + `<h1 class="page-title">Do's &amp; Don'ts</h1>`;
   html += `<p class="page-intro">The rules — what to do and what to avoid.</p>`;
 
   html += `<div class="dos-donts">
@@ -2318,7 +2322,7 @@ function buildAgentsPage(brand, opts) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'agents', '', 'Tokens for machines.', '') + `<h1 class="page-title">For Agents</h1>`;
+  let html = sectionOpenerHTML(brand, 'agents', '', '', '') + `<h1 class="page-title">For Agents</h1>`;
   html += `<p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p>`;
 
   if (agent.quick_reference) {
@@ -2353,7 +2357,7 @@ function buildResourcesPage(brand, opts) {
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
 
-  let html = sectionOpenerHTML(brand, 'resources', '', 'Take what you need.', '') + `<h1 class="page-title">Resources</h1>`;
+  let html = sectionOpenerHTML(brand, 'resources', '', '', '') + `<h1 class="page-title">Resources</h1>`;
   html += `<p class="page-intro">Download brand assets, tokens, and design files.</p>`;
 
   html += h(2, 'Design Tokens');
@@ -2415,8 +2419,8 @@ function buildServicesPage(brand) {
     headings.push({ level, id, text });
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
-  let html = sectionOpenerHTML(brand, 'services', '', 'Stories that stick.', 'The types of work Toldwell creates.') + `<h1 class="page-title">Services</h1>`;
-  html += `<p class="page-intro">The types of work Toldwell creates.</p>`;
+  let html = sectionOpenerHTML(brand, 'services', '', '', `The types of work ${brand.meta.name} creates.`) + `<h1 class="page-title">Services</h1>`;
+  html += `<p class="page-intro">The types of work ${esc(brand.meta.name)} creates.</p>`;
   html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px;">`;
   for (const [key, s] of Object.entries(brand.services)) {
     html += `<div style="padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
@@ -2451,7 +2455,7 @@ function buildServicesPage(brand) {
     }
     html += `</div>`;
   }
-  return { html, headings, title: 'Work', slug: 'services' , intro: 'The types of work Toldwell creates.' };
+  return { html, headings, title: 'Work', slug: 'services' , intro: `The types of work ${brand.meta.name} creates.` };
 }
 
 function buildCamerasPage(brand) {
@@ -2462,7 +2466,7 @@ function buildCamerasPage(brand) {
     headings.push({ level, id, text });
     return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
   };
-  let html = sectionOpenerHTML(brand, 'cameras', '', 'Every camera, one page.', 'Supported cameras, protocols, and platform details.') + `<h1 class="page-title">Camera Support &amp; Platforms</h1>`;
+  let html = sectionOpenerHTML(brand, 'cameras', '', '', 'Supported cameras, protocols, and platform details.') + `<h1 class="page-title">Camera Support &amp; Platforms</h1>`;
   html += `<p class="page-intro">Supported cameras, protocols, and platform details.</p>`;
 
   if (brand.cameras) {
@@ -2807,7 +2811,9 @@ function buildGuide(brand, opts) {
     const heroDir = 'photos'; // heroes always use BTS photos, never screens
     const bandPhoto = bandPool.length ? bandPool[(idx + 2) % bandPool.length] : null;
     // Inject photo band into page html after first major section break
-    let contentHtml = page.html;
+    let contentHtml = page.html
+      .replace(/\{\{PAGE_KICKER\}\}/g, esc(`${pageNum} // ${page.title.toUpperCase()}`))
+      .replace(/\{\{PAGE_TITLE\}\}/g, esc(page.title));
     if (bandPhoto && !['resources', 'agents', 'guidelines'].includes(page.slug)) {
       const bandTag = `<div class="photo-band"><img src="assets/photos/${esc(bandPhoto)}" alt="" loading="lazy" onerror="this.style.display='none'"></div>`;
       const insertAfter = /<\/div>\s*(<h2 class="section-heading")/;

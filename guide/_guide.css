@@ -115,9 +115,10 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  grid-template-columns: 1fr 200px;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
+.guide-main:has(> .guide-toc) { grid-template-columns: minmax(0, 1fr) 200px; }
 
 /* Content: no max-width — hero/bands are full-bleed to right edge of column */
 .guide-content {
@@ -131,7 +132,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .guide-content-body {
   padding: 48px var(--cp) 64px;
   max-width: calc(800px + 2 * var(--cp));
-  border-right: 1px solid var(--guide-border);
+  margin-inline: auto;
+  border-inline: 1px solid var(--guide-border);
 }
 
 /* Hide in-content h1 when hero provides the title */
