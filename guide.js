@@ -1741,11 +1741,7 @@ function buildVoicePage(brand) {
 
   if (v.microcopy) {
     html += h(2, 'Microcopy Style');
-    html += `<dl class="guide-dl">`;
-    for (const [k, val] of Object.entries(v.microcopy)) {
-      html += `<dt>${esc(prettyKey(k))}</dt><dd>${esc(val)}</dd>`;
-    }
-    html += `</dl>`;
+    html += kvGrid(v.microcopy);
   }
 
   if (v.signature_phrases) {
