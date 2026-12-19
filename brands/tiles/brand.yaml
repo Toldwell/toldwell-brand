@@ -477,43 +477,43 @@ cameras:
 photos:
   - file: bts-addo-cameras-prompter.jpg
     caption: "Two cinema cameras on tripods, one behind a teleprompter, set up in front of a white bounce on the McDonald's set."
-    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+    credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-addo-set-wide.jpg
     caption: "A camera on a slider dolly shooting a three-person booth scene on the McDonald's set, with LED panels overhead."
-    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+    credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-addo-arri-monitor.jpg
     caption: "An on-camera monitor on an ARRI body, showing the booth scene in frame."
-    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+    credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-lee-camera-cart.jpg
     caption: "Camera team building the rig on a cart outside a Lee University building."
-    credit: "Toldwell — Lee University anthem film, November 2026"
+    credit: "Toldwell, Lee University anthem film, November 2026"
   - file: bts-lee-piano-monitor.jpg
     caption: "The operator's monitor framing a close-up of hands on piano keys."
-    credit: "Toldwell — Lee University anthem film, November 2026"
+    credit: "Toldwell, Lee University anthem film, November 2026"
   - file: bts-lee-piano-stage.jpg
     caption: "A pianist on a lit stage, with the camera and a diffusion frame in the foreground."
-    credit: "Toldwell — Lee University anthem film, November 2026"
+    credit: "Toldwell, Lee University anthem film, November 2026"
   - file: bts-outlaws-bike-rig.jpg
     caption: "A cinema camera rigged low on the side of a motorcycle on a speed-rail mount."
-    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+    credit: "Toldwell, In The Black, The Outlaws, November 2026"
   - file: bts-outlaws-monitor-road.jpg
     caption: "A SmallHD monitor in the chase vehicle showing a rider on a mountain road at 23.98 fps."
-    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+    credit: "Toldwell, In The Black, The Outlaws, November 2026"
   - file: bts-outlaws-chase.jpg
     caption: "A crew member in a Toldwell cap rides in the chase vehicle ahead of a motorcycle on a mountain road."
-    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+    credit: "Toldwell, In The Black, The Outlaws, November 2026"
   - file: bts-outlaws-lake.jpg
     caption: "Crew rigging a camera onto a motorcycle in a lakeside parking lot."
-    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+    credit: "Toldwell, In The Black, The Outlaws, November 2026"
   - file: bts-outlaws-garage.jpg
     caption: "A garage set dressed with a red muscle car and a workbench, lit from inside."
-    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+    credit: "Toldwell, In The Black, The Outlaws, November 2026"
   - file: bts-addo-ipad-stand.jpg
     caption: "iPad on a stand running Tiles with three ALEXA Mini LFs connected (A, B and C cams), all at 23.976 fps, EI 800, 6500K, ARRI 709, ProRes 422 HQ."
-    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+    credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-addo-ipad-set.jpg
     caption: "The same three-camera Tiles dashboard on set, with the McDonald's set lit up behind it."
-    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+    credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-alexa-mini.jpg
     caption: "iPad on a CAMVATE mount showing Tiles in Ink look with an ALEXA Mini connected, ISO 800, 24 fps."
     credit: "Toldwell"
@@ -533,18 +533,23 @@ photos:
     caption: "iPad mounted at a video village position in Outline look alongside a SmallHD monitor, showing ISO 800 and camera settings."
     credit: "Toldwell"
   - file: ipad-edit.jpg
+    kind: device   # app capture in a device frame: shown whole, never cropped
     caption: "iPad Pro showing the Tiles edit mode with the tile layout grid for a Sony VENICE 2, Ink look."
     credit: "Toldwell"
   - file: ipad-pyxis.jpg
+    kind: device   # app capture in a device frame: shown whole, never cropped
     caption: "iPad Pro showing Tiles in Ink look connected to a Blackmagic PYXIS 12K: ISO 800, 60→24 fps off-speed, BRAW 8:1, 9K 16:9."
     credit: "Toldwell"
   - file: ipad-two-cameras.jpg
+    kind: device   # app capture in a device frame: shown whole, never cropped
     caption: "iPad Pro showing Tiles in Ink look controlling two Sony VENICE 2 cameras side by side, both in REC at ISO 800, 180°, 24 fps."
     credit: "Toldwell"
   - file: iphone-fx3.jpg
+    kind: device   # app capture in a device frame: shown whole, never cropped
     caption: "iPhone showing Tiles in Ink look connected to a Sony FX3: ISO 800, 180° shutter, 23.98 fps, XAVC S-I 4K."
     credit: "Toldwell"
   - file: iphone-two-cameras.jpg
+    kind: device   # app capture in a device frame: shown whole, never cropped
     caption: "iPhone showing Tiles in Ink look with two Sony cameras (FX3 and FX6) on the same page, both at ISO 800."
     credit: "Toldwell"
 

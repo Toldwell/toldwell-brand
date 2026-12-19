@@ -90,12 +90,16 @@ function copyDir(src, dst, exts) {
 }
 
 /** Pretty-print a key name from snake_case / kebab-case / camelCase */
+const KEY_WORDS = { ios: 'iOS', ipados: 'iPadOS', macos: 'macOS', ui: 'UI', api: 'API', url: 'URL', rec: 'REC',
+  lut: 'LUT', luts: 'LUTs', cta: 'CTA', fps: 'FPS', iso: 'ISO', wb: 'WB', nd: 'ND', id: 'ID', css: 'CSS', md: 'MD' };
 function prettyKey(k) {
   return String(k)
     .replace(/_/g, ' ')
     .replace(/-/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .split(' ')
+    .map((w) => KEY_WORDS[w.toLowerCase()] || (w ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(' ');
 }
 
 
@@ -124,25 +128,53 @@ function renderValue(v) {
   return esc(deEmDash(String(v)));
 }
 
-/** Render any object as a definition list (generic fallback for unknown sections) */
+/** Render any yaml value, choosing the layout from its shape (generic fallback for unknown sections):
+ *  - list of scalars            → bullet list
+ *  - list of flat objects       → table (one row each)
+ *  - object of scalar lists     → side-by-side cards (e.g. inherited / diverges)
+ *  - object of objects/lists    → cards, one per key
+ *  - flat object                → two-column key/value grid
+ *  Never a stacked KEY/value column: that read as a raw yaml dump (Will, 2026-12-19). */
+const isScalar = (v) => v === null || typeof v !== 'object' || (Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object'));
+function kvGrid(obj) {
+  return `<dl class="guide-kv">${Object.entries(obj).map(([k, v]) => `<dt>${esc(prettyKey(k))}</dt><dd>${renderValue(v)}</dd>`).join('')}</dl>`;
+}
+/** kv grid whose keys are already display labels */
+function kvGridLabels(obj) {
+  return `<dl class="guide-kv">${Object.entries(obj).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${renderValue(v)}</dd>`).join('')}</dl>`;
+}
+function rowsTable(rows) {
+  const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+  return `<div class="guide-table-wrap"><table class="guide-table">
+      <thead><tr>${keys.map((k) => `<th>${esc(prettyKey(k))}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => `<tr>${keys.map((k, i) => `<td>${i === 0 ? `<strong>${renderValue(r[k])}</strong>` : (r[k] === undefined ? '' : renderValue(r[k]))}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+}
 function renderDefList(obj, depth = 0) {
   if (!obj || typeof obj !== 'object') return `<p>${esc(deEmDash(String(obj)))}</p>`;
   if (Array.isArray(obj)) {
+    if (obj.length && obj.every((x) => x && typeof x === 'object' && !Array.isArray(x) && Object.values(x).every(isScalar))) return rowsTable(obj);
     return `<ul class="guide-list">${obj.map((item) => `<li>${typeof item === 'object' ? renderDefList(item, depth + 1) : esc(deEmDash(String(item)))}</li>`).join('')}</ul>`;
   }
   const entries = Object.entries(obj);
-  if (depth === 0 && entries.every(([, v]) => v && typeof v === 'object' && !Array.isArray(v))) {
-    // Table of objects
-    const allKeys = [...new Set(entries.flatMap(([, v]) => Object.keys(v)))];
+  if (entries.every(([, v]) => isScalar(v) && !Array.isArray(v))) return kvGrid(obj);
+  if (entries.every(([, v]) => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(isScalar))) {
+    // object of flat objects → table, key as first column
+    const keys = [...new Set(entries.flatMap(([, v]) => Object.keys(v)))];
     return `<div class="guide-table-wrap"><table class="guide-table">
-      <thead><tr><th>Name</th>${allKeys.map((k) => `<th>${esc(prettyKey(k))}</th>`).join('')}</tr></thead>
-      <tbody>${entries.map(([name, row]) => `<tr><td><strong>${esc(name)}</strong></td>${allKeys.map((k) => `<td>${renderValue(row[k])}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr><th>Name</th>${keys.map((k) => `<th>${esc(prettyKey(k))}</th>`).join('')}</tr></thead>
+      <tbody>${entries.map(([name, row]) => `<tr><td><strong>${esc(prettyKey(name))}</strong></td>${keys.map((k) => `<td>${row[k] === undefined ? '' : renderValue(row[k])}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
   }
-  return `<dl class="guide-dl">${entries.map(([k, v]) => {
-    const val = typeof v === 'object' && v !== null ? renderDefList(v, depth + 1) : `<dd>${renderValue(v)}</dd>`;
-    return `<dt>${esc(prettyKey(k))}</dt>${typeof v === 'object' && v !== null ? `<dd>${renderDefList(v, depth + 1)}</dd>` : `<dd>${renderValue(v)}</dd>`}`;
-  }).join('')}</dl>`;
+  // mixed / nested → one card per key; scalars collect into a leading grid
+  const flat = entries.filter(([, v]) => isScalar(v) && !Array.isArray(v));
+  const rest = entries.filter(([, v]) => !(isScalar(v) && !Array.isArray(v)));
+  const wide = rest.some(([, v]) => Array.isArray(v) && v.some((x) => x && typeof x === 'object'));
+  return (flat.length ? kvGrid(Object.fromEntries(flat)) : '') +
+    `<div class="guide-cards${wide ? ' guide-cards--wide' : ''}">${rest.map(([k, v]) => `<div class="guide-card"><div class="guide-card-title">${esc(prettyKey(k))}</div>${
+      Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object')
+        ? `<ul class="guide-card-list">${v.map((x) => `<li>${esc(deEmDash(String(x)))}</li>`).join('')}</ul>`
+        : renderDefList(v, depth + 1)}</div>`).join('')}</div>`;
 }
 
 // ─── Photo rotation helpers ───────────────────────────────────────────────────
@@ -248,6 +280,12 @@ function swatchBlockRowHTML(entries) {
 
 // ─── Photo caption lookup ─────────────────────────────────────────────────────
 // Builds Map<filename, caption> from brand.photos[]. Falls back to '' when absent.
+/** Files in assets/photos marked `kind: device` in yaml are app captures in a device frame:
+ *  shown whole in their own grid, never in heroes, bands or the cropped mosaic. */
+function deviceShots(brand) {
+  return new Set((Array.isArray(brand.photos) ? brand.photos : []).filter((p) => p.kind === 'device').map((p) => p.file));
+}
+
 function photoCaptionMap(brand) {
   const map = new Map();
   if (!Array.isArray(brand.photos)) return map;
@@ -858,9 +896,20 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   grid-auto-rows: 200px;
+  grid-auto-flow: dense;
   gap: 2px;
   margin: 32px 0;
 }
+.device-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px; margin: 16px 0 40px; align-items: start;
+}
+.device-shot { margin: 0; }
+.device-shot img {
+  width: 100%; height: 240px; object-fit: contain; display: block;
+  background: var(--guide-card-bg); border: 1px solid var(--guide-card-border); border-radius: 8px; padding: 12px;
+}
+.device-shot figcaption { font-size: 13px; line-height: 1.45; color: var(--guide-text-secondary); margin-top: 8px; }
 
 .photo-mosaic-item {
   overflow: hidden;
@@ -937,6 +986,40 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .index-feature-card:active,
 .index-rest-card:active { opacity: 0.85; }
 a:active { opacity: 0.75; }
+
+.res-photo-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px; margin: 16px 0 40px;
+}
+.res-photo { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+.res-photo img {
+  width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block;
+  border-radius: 6px; border: 1px solid var(--guide-border);
+}
+.res-photo:hover img { border-color: var(--guide-text-secondary); }
+.res-photo-cap { font-size: 13px; line-height: 1.45; color: var(--guide-text); }
+.res-photo-credit { font-size: 12px; line-height: 1.4; color: var(--guide-text-secondary); }
+
+.guide-kv {
+  display: grid; grid-template-columns: minmax(120px, max-content) 1fr;
+  column-gap: 24px; margin: 0 0 20px; font-size: 14px;
+}
+.guide-kv dt, .guide-kv dd { padding: 8px 0; border-bottom: 1px solid var(--guide-border); margin: 0; }
+.guide-kv dt { color: var(--guide-text-secondary); font-size: 13px; }
+.guide-kv dd { color: var(--guide-text); line-height: 1.5; }
+.guide-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px; margin: 8px 0 28px;
+}
+.guide-cards--wide { grid-template-columns: 1fr; }
+.guide-card {
+  border: 1px solid var(--guide-card-border); border-radius: 8px; padding: 18px 20px;
+  background: var(--guide-card-bg); color: var(--guide-text); min-width: 0;
+}
+.guide-card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.guide-card .guide-kv:last-child, .guide-card .guide-table-wrap:last-child { margin-bottom: 0; }
+.guide-card-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--guide-text-secondary); }
+.guide-card-list li + li { margin-top: 6px; }
 
 /* ─── Custom dot cursor ──────────────────────────────────────────── */
 
@@ -1149,7 +1232,8 @@ h3.subsection-heading {
 .spacing-item { display: flex; align-items: center; gap: 12px; }
 .spacing-bar-wrap { width: 280px; flex-shrink: 0; }
 .spacing-bar { background: var(--guide-accent); height: 14px; border-radius: 2px; opacity: 0.5; }
-.spacing-token { font-family: var(--guide-font-mono); font-size: 12px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
+.spacing-token { font-family: var(--guide-font-mono); font-size: 12px; color: var(--guide-text-secondary); width: 220px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spacing-bar-wrap { width: auto; flex: 1 1 auto; max-width: 280px; }
 .spacing-value { font-size: 12px; color: var(--guide-text-muted); }
 
 /* ─── Do/Don't ───────────────────────────────────────────────────── */
@@ -1558,27 +1642,24 @@ function buildOverviewPage(brand) {
     const nKeys = { what_we_do: 'What We Do', what_it_does: 'What It Does',
       what_we_reject: 'What We Reject', what_it_never_does: 'What It Never Does',
       audience: 'Audience', parent_brand_connection: 'Parent Brand' };
-    for (const [k, label] of Object.entries(nKeys)) {
-      if (!narrative[k]) continue;
+    // Short text fields → one key/value grid; structured ones (audience) → cards.
+    const textRows = {};
+    const structured = [];
+    const allN = [...Object.entries(nKeys), ...Object.keys(narrative).filter((k) => !(k in nKeys) && !skipKeys.has(k)).map((k) => [k, prettyKey(k)])];
+    for (const [k, label] of allN) {
       const val = narrative[k];
-      if (typeof val === 'object' && !Array.isArray(val)) {
-        html += h(3, label); html += renderDefList(val);
-      } else {
-        html += h(3, label);
-        html += `<p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:580px;">${esc(Array.isArray(val) ? val.join(', ') : val)}</p>`;
-      }
+      if (val === undefined || val === null || val === '') continue;
+      if (typeof val === 'object' && !Array.isArray(val)) structured.push([label, val]);
+      else textRows[label] = Array.isArray(val) ? val.join(', ') : val;
     }
-    for (const [k, v] of Object.entries(narrative)) {
-      if ([...Object.keys(nKeys), ...skipKeys].includes(k)) continue;
-      html += h(3, prettyKey(k));
-      html += typeof v === 'object' ? renderDefList(v) : `<p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;">${esc(String(v))}</p>`;
-    }
+    if (Object.keys(textRows).length) html += kvGridLabels(textRows);
+    for (const [label, val] of structured) { html += h(3, label); html += renderDefList(val); }
   }
 
   // Atmosphere details
   html += h(2, 'Atmosphere');
   const atmProps = [['Mood', a.mood], ['Density', a.density], ['Shape Language', a.shape_language], ['Depth', a.depth]].filter(([, v]) => v);
-  html += `<dl class="guide-dl">` + atmProps.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + `</dl>`;
+  html += kvGridLabels(Object.fromEntries(atmProps));
 
   // Parent note (Tiles)
   if (a.parent_note) {
@@ -1611,7 +1692,7 @@ function buildOverviewPage(brand) {
   const knownKeys = new Set(['meta', 'atmosphere', 'colors', 'surfaces', 'typography', 'components',
     'layout', 'depth', 'guidelines', 'responsive', 'agent', 'voice', 'narrative', 'principles',
     'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance', 'services',
-    'process', 'clients', 'endorsements', 'guide']);
+    'process', 'clients', 'endorsements', 'guide', 'photos']);
 
   const extra = Object.entries(brand).filter(([k]) => !knownKeys.has(k));
   for (const [k, v] of extra) {
@@ -1997,7 +2078,7 @@ function buildShapePage(brand) {
   // Shadows / depth
   const depth = brand.depth;
   if (depth) {
-    html += h(2, 'Elevation &amp; Depth');
+    html += h(2, 'Elevation & Depth');
     if (depth.notes) html += `<div class="callout">${esc(deEmDash(depth.notes))}</div>`;
     if (depth.shadows) {
       html += `<div class="guide-table-wrap"><table class="guide-table">
@@ -2379,11 +2460,14 @@ function buildImageryPage(brand, assetsDir) {
   let html = sectionOpenerHTML(brand, 'imagery', '', '', '') + `<h1 class="page-title">Imagery</h1>`;
   html += `<p class="page-intro">Photography and screenshots that represent the brand in context.</p>`;
 
-  if (photos.length > 0) {
+  const devices = deviceShots(brand);
+  const capMap = photoCaptionMap(brand);
+  const scenePhotos = photos.filter((f) => !devices.has(f));
+  const devicePhotos = photos.filter((f) => devices.has(f));
+  if (scenePhotos.length > 0) {
     html += h(2, 'Photography');
-    // Mosaic: first item tall, every 4th wide, rest normal
-    const capMap = photoCaptionMap(brand);
-    const mosaicItems = photos.map((f, i) => ({
+    // Mosaic: first item tall, every 4th wide, rest normal (dense flow fills the gaps)
+    const mosaicItems = scenePhotos.map((f, i) => ({
       file: f, dir: 'photos',
       tall: i === 0,
       wide: i > 0 && (i % 4 === 1),
@@ -2392,12 +2476,20 @@ function buildImageryPage(brand, assetsDir) {
     html += photoMosaicHTML(mosaicItems);
   }
 
+  if (devicePhotos.length > 0) {
+    html += h(2, 'On Device');
+    html += `<div class="device-grid">` + devicePhotos.map((f) => `<figure class="device-shot">
+      <img src="assets/photos/${esc(f)}" alt="${esc(capMap.get(f) || '')}" loading="lazy">
+      ${capMap.get(f) ? `<figcaption>${esc(capMap.get(f))}</figcaption>` : ''}
+    </figure>`).join('') + `</div>`;
+  }
+
   if (screens.length > 0) {
     html += h(2, 'App Screenshots');
     // Screenshots shown whole (they carry their own marketing text — never crop behind a hero)
     html += `<div class="image-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">`;
     for (const f of screens) {
-      const caption = f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ').replace(/^\d+-/, '');
+      const caption = prettyKey(f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/^\d+[-_]/, ''));
       html += `<div class="image-grid-item">
         <img src="assets/screens/${esc(f)}" alt="${esc(caption)}" loading="lazy" style="height:220px;object-fit:contain;background:#111;padding:8px;">
         <div class="image-caption">${esc(caption)}</div>
@@ -2522,7 +2614,17 @@ function buildResourcesPage(brand, opts) {
   // Generic unknown sections that belong as reference
   const knownKeys = new Set(['meta', 'atmosphere', 'colors', 'surfaces', 'typography', 'components',
     'layout', 'depth', 'guidelines', 'responsive', 'agent', 'voice', 'narrative', 'principles',
-    'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance']);
+    'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance', 'guide', 'photos']);
+
+  // Photos: a download grid, not a yaml dump
+  if (Array.isArray(brand.photos) && brand.photos.length) {
+    html += h(2, 'Photos');
+    html += `<div class="res-photo-grid">` + brand.photos.map((ph) => `<a class="res-photo" href="assets/photos/${esc(ph.file)}" download>
+      <img src="assets/photos/${esc(ph.file)}" alt="${esc(ph.caption || '')}" loading="lazy">
+      <span class="res-photo-cap">${esc(ph.caption || ph.file)}</span>
+      ${ph.credit ? `<span class="res-photo-credit">${esc(ph.credit)}</span>` : ''}
+    </a>`).join('') + `</div>`;
+  }
 
   // services, process, clients, endorsements → render here
   const extra = Object.entries(brand).filter(([k]) => !knownKeys.has(k));
@@ -2927,8 +3029,10 @@ function buildGuide(brand, opts) {
   // Hero order comes from yaml guide.heroes when set (photo filenames), so a brand can
   // mix product shots with plain production/camera frames; per-section guide.sections.<slug>.hero
   // overrides. Falls back to every photo in assets/photos.
-  const heroPool = heroOrder(brand, btsPhotos);
-  const bandPool = btsPhotos;
+  const devices = deviceShots(brand);
+  const scenePool = btsPhotos.filter((f) => !devices.has(f));
+  const heroPool = heroOrder(brand, scenePool);
+  const bandPool = scenePool;
   const capMap = photoCaptionMap(brand);
 
   // ─── Write pages ────────────────────────────────────────────────────────────
