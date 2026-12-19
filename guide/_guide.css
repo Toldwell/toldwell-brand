@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400&family=Red+Hat+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400&display=swap');
+
 /* Guide global styles — generated, do not edit */
 :root {
 
@@ -884,4 +886,33 @@ h3.subsection-heading {
   .guide-content { padding: 20px 16px; }
   .image-grid { grid-template-columns: 1fr; }
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@font-face {
+  font-family: "Belwe";
+  src: url("assets/fonts/belwe/belwe-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Belwe";
+  src: url("assets/fonts/belwe/belwe-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Belwe";
+  src: url("assets/fonts/belwe/belwe-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Belwe";
+  src: url("assets/fonts/belwe/belwe-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }

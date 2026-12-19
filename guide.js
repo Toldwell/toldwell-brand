@@ -208,13 +208,43 @@ function guideThemeCSS(brand) {
 `;
 }
 
+// ─── Font-face rules for self-hosted fonts ────────────────────────────────────
+// Called after assets are copied so we know which files exist in guide/assets/fonts/.
+
+function fontFaceCSS(brand, guideFontsDir) {
+  const lines = [];
+  for (const [role, f] of Object.entries(brand.typography?.fonts || {})) {
+    if (!f.source || !f.source.includes('self-hosted')) continue;
+    const family = f.family;
+    // Enumerate woff2 files actually present in guide/assets/fonts/<family-slug>/
+    const slug = family.toLowerCase().replace(/\s+/g, '-');
+    const fontDir = path.join(guideFontsDir, slug);
+    if (!fs.existsSync(fontDir)) continue;
+    for (const file of fs.readdirSync(fontDir).filter((x) => x.endsWith('.woff2')).sort()) {
+      // Parse weight/style from filename: belwe-regular, belwe-medium, belwe-bold, belwe-italic
+      const base = file.replace('.woff2', '');
+      const weight = base.includes('bold') ? 700 : base.includes('medium') ? 500 : 400;
+      const style = base.includes('italic') ? 'italic' : 'normal';
+      lines.push(`@font-face {`);
+      lines.push(`  font-family: "${family}";`);
+      // Use relative path from guide root — works from file:// and any subpath
+      lines.push(`  src: url("assets/fonts/${slug}/${file}") format("woff2");`);
+      lines.push(`  font-weight: ${weight};`);
+      lines.push(`  font-style: ${style};`);
+      lines.push(`  font-display: swap;`);
+      lines.push(`}`);
+    }
+  }
+  return lines.join('\n');
+}
+
 // ─── Global CSS ───────────────────────────────────────────────────────────────
 
-function globalCSS(brand) {
+function globalCSS(brand, guideFontsDir) {
   const isTiles = brand.meta && brand.meta.name === 'Tiles' ||
     (brand.atmosphere && brand.atmosphere.mood && brand.atmosphere.mood.includes('instrument'));
 
-  return `/* Guide global styles — generated, do not edit */
+  const css = `/* Guide global styles — generated, do not edit */
 :root {
 ${guideThemeCSS(brand)}
 }
@@ -1079,6 +1109,21 @@ h3.subsection-heading {
   .slot-grid { grid-template-columns: repeat(2, 1fr); }
 }
 `;
+
+  // Append Google Fonts import for web fonts (must be at top — prepend)
+  const googleFamilies = Object.values(brand.typography?.fonts || {})
+    .filter((f) => f.source && f.source.toLowerCase().includes('google'))
+    .map((f) => f.family);
+  const googleImport = googleFamilies.length
+    ? `@import url('https://fonts.googleapis.com/css2?${
+        googleFamilies.map((f) => `family=${f.replace(/ /g, '+')}:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400`).join('&')
+      }&display=swap');\n\n`
+    : '';
+
+  // Append self-hosted @font-face rules (paths relative to guide root)
+  const selfHosted = guideFontsDir ? fontFaceCSS(brand, guideFontsDir) : '';
+
+  return googleImport + css + (selfHosted ? '\n' + selfHosted + '\n' : '');
 }
 
 // ─── Page shell ────────────────────────────────────────────────────────────────
@@ -1298,7 +1343,7 @@ function buildOverviewPage(brand) {
     html += renderDefList(v);
   }
 
-  return { html, headings, title: 'Overview', slug: 'overview' };
+  return { html, headings, title: 'Overview', slug: 'overview' , intro: 'The brand at a glance — philosophy, narrative, and essential info.' };
 }
 
 function buildVoicePage(brand) {
@@ -1371,7 +1416,7 @@ function buildVoicePage(brand) {
     html += `<div class="callout">${esc(v.parent_note)}</div>`;
   }
 
-  return { html, headings, title: 'Voice & Tone', slug: 'voice' };
+  return { html, headings, title: 'Voice & Tone', slug: 'voice' , intro: 'How the brand communicates — personality, tone, and the words we choose.' };
 }
 
 function buildPrinciplesPage(brand) {
@@ -1404,7 +1449,7 @@ function buildPrinciplesPage(brand) {
     html += renderDefList(brand.toldwell_inheritance);
   }
 
-  return { html, headings, title: 'Principles', slug: 'principles' };
+  return { html, headings, title: 'Principles', slug: 'principles' , intro: 'The design and creative rules that guide every decision.' };
 }
 
 function buildColorPage(brand) {
@@ -1427,8 +1472,8 @@ function buildColorPage(brand) {
     html += h(2, prettyKey(group));
 
     if (isCameraSlots) {
-      // Specialized slot color grid
-      html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">${esc(brand.atmosphere?.one_liner || '')} Eight camera identification colors — used as caption text in Ink look, border in Outline.</p>`;
+      // Specialized slot color grid — no intro unless yaml provides one
+      html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">Eight camera identification colors — used as caption text in Ink look, border in Outline.</p>`;
       html += `<div class="slot-grid">`;
       entries.forEach(([name, def]) => {
         const on = textOnBg(def.hex);
@@ -1493,10 +1538,6 @@ function buildColorPage(brand) {
       html += `</div>`;
     }
 
-    // Role note below group
-    if (entries.length > 0 && entries[0][1].role) {
-      html += `<p style="font-size:12px;color:var(--guide-text-muted);margin-top:12px;">${esc(entries[0][1].role)}</p>`;
-    }
   }
 
   // Surfaces
@@ -1543,7 +1584,7 @@ function buildColorPage(brand) {
     </div>`;
   }
 
-  return { html, headings, title: 'Color', slug: 'color' };
+  return { html, headings, title: 'Color', slug: 'color' , intro: 'The complete color system — palette groups, semantic surfaces, and role aliases.' };
 }
 
 function buildTypographyPage(brand) {
@@ -1648,7 +1689,7 @@ function buildTypographyPage(brand) {
     html += `<div class="callout">${esc(typo.ink_vs_toldwell.note || JSON.stringify(typo.ink_vs_toldwell))}</div>`;
   }
 
-  return { html, headings, title: 'Typography', slug: 'typography' };
+  return { html, headings, title: 'Typography', slug: 'typography' , intro: 'Typefaces, scale, and the rules that make text feel like the brand.' };
 }
 
 function buildShapePage(brand) {
@@ -1743,7 +1784,7 @@ function buildShapePage(brand) {
     </table></div>`;
   }
 
-  return { html, headings, title: 'Shape & Spacing', slug: 'shape' };
+  return { html, headings, title: 'Shape & Spacing', slug: 'shape' , intro: 'Corner radii, spacing scale, and elevation.' };
 }
 
 function buildComponentsPage(brand) {
@@ -1855,10 +1896,18 @@ function buildComponentsPage(brand) {
     }
   }
 
-  return { html, headings, title: 'Components', slug: 'components' };
+  return { html, headings, title: 'Components', slug: 'components' , intro: 'Token-driven component specifications with live examples.' };
 }
 
 function buildTileDemos(tilesObj) {
+  const stateSamples = {
+    standby:    { caption: 'SHUTTER', value: '1/50',  captionColor: '#ED4842' },
+    recording:  { caption: 'REC',     value: 'STOP',  captionColor: '#FFFFFF' },
+    'rec-standby': { caption: 'REC',  value: 'REC',   captionColor: '#FF4540' },
+    engaged:    { caption: 'FALSE CLR',value: 'ON',   captionColor: '#F5F5F5' },
+    lock:       { caption: 'LOCK',    value: '🔒',    captionColor: '#000000' },
+    disabled:   { caption: 'ND',      value: '—',     captionColor: '#8F8F8F' },
+  };
   let html = `<div class="tile-states-grid">`;
   for (const [state, def] of Object.entries(tilesObj)) {
     if (state === 'details') continue;
@@ -1866,13 +1915,13 @@ function buildTileDemos(tilesObj) {
     const color = def.text_color || '#F5F5F5';
     const radius = def.radius || '12px';
     const opacity = def.opacity !== undefined ? def.opacity : 1;
-    const captionColor = state === 'standby' ? '#ED4842' : color;
-    html += `<div class="tile-demo" style="background:${esc(bg)};border-radius:${esc(radius)};opacity:${opacity};padding:10px 10px 8px;">
-      <div class="tile-demo-caption" style="color:${esc(captionColor)};letter-spacing:1.4px;">${esc(state.toUpperCase())}</div>
-      <div class="tile-demo-value" style="color:${esc(color)};">
-        ${state === 'recording' ? 'STOP' : state === 'disabled' ? '—' : state === 'lock' ? '🔒' : '24p'}
+    const sample = stateSamples[state] || { caption: 'CAM', value: '—', captionColor: color };
+    html += `<div style="opacity:${opacity};">
+      <div class="tile-demo" style="background:${esc(bg)};border-radius:${esc(radius)};padding:10px 10px 8px;">
+        <div class="tile-demo-caption" style="color:${esc(sample.captionColor)};letter-spacing:1.4px;white-space:nowrap;overflow:hidden;font-size:9px;">${esc(sample.caption)}</div>
+        <div class="tile-demo-value" style="color:${esc(color)};">${esc(sample.value)}</div>
+        <div class="tile-demo-state" style="color:${esc(color)};">${esc(state)}</div>
       </div>
-      <div class="tile-demo-state" style="color:${esc(color)};">${esc(state)}</div>
     </div>`;
   }
   html += `</div>`;
@@ -1920,12 +1969,19 @@ function buildLogoPage(brand) {
     const logoFile = logo.primary_svg || logo.primary;
     if (logoFile && !logoFile.startsWith('~')) {
       const fname = path.basename(logoFile);
+      // Root SVGs live in assets/, not assets/logo/
+      // Try assets/ first (wordmarks), then assets/logo/ (icons)
+      const src = logo.primary?.includes('app-icon') ? `assets/logo/${esc(fname)}` : `assets/${esc(fname)}`;
+      // Dark variant for light chrome backgrounds
+      const darkFname = fname.replace('.svg', '-dark.svg');
+      const lightSrc = src;
+      const darkSrc = `assets/${esc(darkFname)}`;
       html += h(2, 'Primary Logo');
       html += `<div class="logo-display light">
-        <img src="assets/logo/${esc(fname)}" alt="${esc(brand.meta.name)} logo" onerror="this.style.display='none'">
+        <img src="${lightSrc}" alt="${esc(brand.meta.name)} logo">
       </div>
       <div class="logo-display dark">
-        <img src="assets/logo/${esc(fname)}" alt="${esc(brand.meta.name)} logo on dark" onerror="this.style.display='none'">
+        <img src="${lightSrc}" alt="${esc(brand.meta.name)} logo on dark">
       </div>`;
     }
 
@@ -1966,7 +2022,7 @@ function buildLogoPage(brand) {
     }
   }
 
-  return { html, headings, title: 'Logo & Icon', slug: 'logo' };
+  return { html, headings, title: 'Logo & Icon', slug: 'logo' , intro: 'The brand mark — usage, clearance, and what not to do.' };
 }
 
 function buildTileStatesPage(brand) {
@@ -1982,23 +2038,35 @@ function buildTileStatesPage(brand) {
   let html = `<h1 class="page-title">Tile States</h1>
   <p class="page-intro">Every visual state a tile can be in — and what it means.</p>`;
 
+  // Sample caption labels and values per state — drawn from yaml where available,
+  // otherwise a neutral generic that doesn't imply a real camera value.
+  const stateSamples = {
+    standby:   { caption: 'SHUTTER',  value: '1/50',  captionColor: '#ED4842' },
+    recording: { caption: 'REC',      value: 'STOP',  captionColor: '#FFFFFF' },
+    disabled:  { caption: 'ND',       value: '—',     captionColor: '#8F8F8F' },
+    locked:    { caption: 'ND',       value: '—',     captionColor: '#000000' },
+    engaged:   { caption: 'FALSE CLR',value: 'ON',    captionColor: '#F5F5F5' },
+    demo:      { caption: 'ISO',      value: '800',   captionColor: '#ED4842' },
+    'test-mode':{ caption: 'ISO',     value: '800',   captionColor: '#ED4842' },
+  };
+
   html += `<div class="tile-states-grid">`;
   for (const [state, def] of Object.entries(ts)) {
-    const bg = def.fill || (def.opacity !== undefined ? '#121212' : '#121212');
+    // Fill: use yaml fill; for opacity-only states use tile fill
+    const bg = def.fill || def.locked_tile_fill || '#121212';
     const color = def.text || '#F5F5F5';
+    // Opacity wraps the whole tile div — apply directly
     const opacity = def.opacity !== undefined ? def.opacity : 1;
-    const captionColor = state === 'standby' ? '#ED4842'
-      : (def.caption && def.caption.startsWith('#')) ? def.caption : color;
-    const value = state === 'recording' ? 'STOP'
-      : state === 'disabled' ? '—'
-      : state === 'locked' ? '—'
-      : state === 'demo' ? '24p'
-      : state === 'test-mode' ? '24p'
-      : '24p';
-    html += `<div class="tile-demo" style="background:${esc(bg)};border-radius:12px;opacity:${opacity};">
-      <div class="tile-demo-caption" style="color:${esc(captionColor)};">${state === 'locked' ? 'ND' : esc(state.toUpperCase()).slice(0, 6)}</div>
-      <div class="tile-demo-value" style="color:${esc(color)};">${value}</div>
-      <div class="tile-demo-state" style="color:${esc(color)};">${esc(state)}</div>
+    const sample = stateSamples[state] || { caption: 'CAM', value: '—', captionColor: color };
+    // For locked state, override bg to locked_tile_fill if present (yellow)
+    const tileBg = (state === 'locked' && def.locked_tile_fill) ? def.locked_tile_fill : bg;
+    const tileColor = (state === 'locked' && def.locked_tile_text) ? def.locked_tile_text : color;
+    html += `<div style="opacity:${opacity};">
+      <div class="tile-demo" style="background:${esc(tileBg)};border-radius:12px;">
+        <div class="tile-demo-caption" style="color:${esc(sample.captionColor)};white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">${esc(sample.caption)}</div>
+        <div class="tile-demo-value" style="color:${esc(tileColor)};">${esc(sample.value)}</div>
+        <div class="tile-demo-state" style="color:${esc(tileColor)};">${esc(state)}</div>
+      </div>
     </div>`;
   }
   html += `</div>`;
@@ -2022,7 +2090,7 @@ function buildTileStatesPage(brand) {
     html += `<div class="callout"><strong>Lock tile fill:</strong> ${esc(ts.locked.locked_tile_fill)} — yellow is the safety signal. User-overridable in Settings → Appearance.</div>`;
   }
 
-  return { html, headings, title: 'Tile States', slug: 'components' };
+  return { html, headings, title: 'Tile States', slug: 'components' , intro: 'Every visual state a tile can be in — and what it means.' };
 }
 
 function buildImageryPage(brand, assetsDir) {
@@ -2068,7 +2136,7 @@ function buildImageryPage(brand, assetsDir) {
     html += `</div>`;
   }
 
-  return { html, headings, title: 'Imagery', slug: 'imagery' };
+  return { html, headings, title: 'Imagery', slug: 'imagery' , intro: 'Photography and screenshots that represent the brand in context.' };
 }
 
 function buildGuidelinesPage(brand) {
@@ -2095,7 +2163,7 @@ function buildGuidelinesPage(brand) {
     </div>
   </div>`;
 
-  return { html, headings, title: "Do's & Don'ts", slug: 'guidelines' };
+  return { html, headings, title: "Do's & Don'ts", slug: 'guidelines' , intro: 'The rules — what to do and what to avoid.' };
 }
 
 function buildAgentsPage(brand, opts) {
@@ -2132,7 +2200,7 @@ function buildAgentsPage(brand, opts) {
     <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
   </a>`;
 
-  return { html, headings, title: 'For Agents', slug: 'agents' };
+  return { html, headings, title: 'For Agents', slug: 'agents' , intro: 'Machine-readable quick reference and ready-to-use prompts.' };
 }
 
 function buildResourcesPage(brand, opts) {
@@ -2193,7 +2261,7 @@ function buildResourcesPage(brand, opts) {
     html += renderDefList(v);
   }
 
-  return { html, headings, title: 'Resources', slug: 'resources' };
+  return { html, headings, title: 'Resources', slug: 'resources' , intro: 'Download brand assets, tokens, and design files.' };
 }
 
 // Extra pages for brand-specific rich sections
@@ -2241,7 +2309,7 @@ function buildServicesPage(brand) {
     }
     html += `</div>`;
   }
-  return { html, headings, title: 'Work', slug: 'services' };
+  return { html, headings, title: 'Work', slug: 'services' , intro: 'The types of work Toldwell creates.' };
 }
 
 function buildCamerasPage(brand) {
@@ -2276,7 +2344,7 @@ function buildCamerasPage(brand) {
     html += renderDefList(brand.platforms);
   }
 
-  return { html, headings, title: 'Camera Support', slug: 'cameras' };
+  return { html, headings, title: 'Camera Support', slug: 'cameras' , intro: 'Supported cameras, protocols, and platform details.' };
 }
 
 // ─── Index page (redirects to overview) ──────────────────────────────────────
@@ -2286,7 +2354,7 @@ function buildIndex(brand, pages, opts) {
   const tagline = esc(brand.meta.tagline || '');
   const logoSrc = opts.logoSrc || null;
   const topbarLogoHTML = logoSrc
-    ? `<img class="topbar-logo" src="assets/logo/${esc(path.basename(logoSrc))}" alt="${name} logo">`
+    ? `<img class="topbar-logo" src="${esc(logoSrc)}" alt="${name} logo">`
     : '';
 
   const isTiles = brand.meta && brand.meta.name === 'Tiles';
@@ -2318,10 +2386,10 @@ function buildIndex(brand, pages, opts) {
       <p class="page-intro">${tagline}</p>
       ${brand.atmosphere?.one_liner ? `<div class="callout" style="margin-bottom:40px;">${esc(brand.atmosphere.one_liner)}</div>` : ''}
       <div class="download-grid">
-        ${pages.slice(0, 8).map((p) => `
+        ${pages.map((p) => `
         <a class="download-card" href="${p.slug}.html">
           <div class="dl-name">${esc(p.title)}</div>
-          <div class="dl-desc" style="margin-top:4px;"></div>
+          ${p.intro ? `<div class="dl-desc" style="margin-top:4px;">${esc(p.intro)}</div>` : ''}
         </a>`).join('')}
       </div>
     </article>
@@ -2353,37 +2421,41 @@ function buildGuide(brand, opts) {
 
   ensureDir(guideDir);
 
-  // ─── Write global CSS ───────────────────────────────────────────────────────
-  fs.writeFileSync(path.join(guideDir, '_guide.css'), globalCSS(brand));
-
-  // ─── Copy tokens.css into guide/ root (for pages to reference as ../tokens.css) ─
-  // We write tokens.css at guideDir/../tokens.css (the brand root) which already exists.
-  // The pages link to it relatively.
-
-  // ─── Copy assets into guide/assets/ ────────────────────────────────────────
+  // ─── Copy assets first (fonts needed before CSS is generated) ─────────────
   const guideAssets = path.join(guideDir, 'assets');
   if (assetsDir && fs.existsSync(assetsDir)) {
-    // photos, screens, logo — copy for img references
     for (const sub of ['photos', 'screens', 'logo']) {
       const src = path.join(assetsDir, sub);
       if (fs.existsSync(src)) copyDir(src, path.join(guideAssets, sub));
     }
-    // fonts
     const fontsDir = path.join(assetsDir, 'fonts');
     if (fs.existsSync(fontsDir)) copyDir(fontsDir, path.join(guideAssets, 'fonts'));
   }
-
-  // Also copy root assets (toldwell-wordmark.svg etc.) if at repo root
+  // Also copy root assets (wordmarks etc.) — always, for every brand
   const rootAssets = path.join(root, 'assets');
-  if (rootAssets !== assetsDir && fs.existsSync(rootAssets)) {
-    for (const sub of ['photos', 'logo']) {
-      const src = path.join(rootAssets, sub);
-      if (fs.existsSync(src)) copyDir(src, path.join(guideAssets, sub));
+  if (fs.existsSync(rootAssets)) {
+    // Sub-brand: also copy parent brand photos/logo if different dir
+    if (rootAssets !== assetsDir) {
+      for (const sub of ['photos', 'logo']) {
+        const src = path.join(rootAssets, sub);
+        if (fs.existsSync(src)) copyDir(src, path.join(guideAssets, sub));
+      }
     }
-    // Copy wordmark SVGs
+    // Root-level SVGs (wordmarks, chevrons) → guide/assets/
+    ensureDir(guideAssets);
     for (const f of listFiles(rootAssets, ['.svg'])) {
       fs.copyFileSync(path.join(rootAssets, f), path.join(guideAssets, f));
     }
+  }
+
+  const guideFontsDir = path.join(guideAssets, 'fonts');
+
+  // ─── Write global CSS (after fonts copied so @font-face paths resolve) ────
+  fs.writeFileSync(path.join(guideDir, '_guide.css'), globalCSS(brand, guideFontsDir));
+
+  // ─── Copy tokens.css into guide/ so pages can link to it at ./tokens.css ──
+  if (opts.tokensCSS && fs.existsSync(opts.tokensCSS)) {
+    fs.copyFileSync(opts.tokensCSS, path.join(guideDir, 'tokens.css'));
   }
 
   // ─── Downloads folder ───────────────────────────────────────────────────────
@@ -2400,21 +2472,59 @@ function buildGuide(brand, opts) {
     }
   }
 
-  // ─── Determine logo for topbar ──────────────────────────────────────────────
+  // ─── Determine logo for topbar ─────────────────────────────────────────────
+  // Priority: 1) brand.yaml logo.primary_svg (dark variant for light chrome)
+  //           2) toldwell-wordmark-dark.svg in guide/assets/
+  //           3) any SVG in guide/assets/logo/
+  //           4) any PNG in guide/assets/logo/
   const logoSrc = opts.logoSrc || (() => {
-    // Try guide/assets/logo first
+    // 1. brand.yaml logo section — prefer a dark wordmark for light chrome
+    const logoYaml = brand.logo;
+    const candidates = [
+      logoYaml?.['dark_svg'],
+      logoYaml?.primary_svg,
+      logoYaml?.primary,
+    ].filter(Boolean);
+    for (const ref of candidates) {
+      if (ref.startsWith('~') || path.isAbsolute(ref)) continue;
+      const fname = path.basename(ref);
+      // Check guide/assets/ (root-level SVGs) and guide/assets/logo/
+      for (const candidate of [
+        path.join(guideAssets, fname),
+        path.join(guideAssets, 'logo', fname),
+      ]) {
+        if (fs.existsSync(candidate)) {
+          return `assets/${candidate === path.join(guideAssets, fname) ? fname : 'logo/' + fname}`;
+        }
+      }
+    }
+    // 2. Well-known dark wordmark name (Toldwell)
+    const darkWordmark = path.join(guideAssets, 'toldwell-wordmark-dark.svg');
+    if (fs.existsSync(darkWordmark)) return 'assets/toldwell-wordmark-dark.svg';
+    // 3. Any SVG in guide/assets/ (wordmarks copied from root assets/)
+    for (const f of listFiles(guideAssets, ['.svg'])) {
+      if (f.includes('wordmark') || f.includes('logo')) return `assets/${f}`;
+    }
+    // 4. First SVG in guide/assets/logo/
     const logoDir = path.join(guideAssets, 'logo');
     if (fs.existsSync(logoDir)) {
       const svgs = listFiles(logoDir, ['.svg']);
-      const pngs = listFiles(logoDir, ['.png']);
       if (svgs.length > 0) return `assets/logo/${svgs[0]}`;
+      const pngs = listFiles(logoDir, ['.png']);
       if (pngs.length > 0) return `assets/logo/${pngs[0]}`;
     }
-    // Root assets
-    const rootSvgs = listFiles(rootAssets, ['.svg']);
-    if (rootSvgs.length > 0) return `assets/${rootSvgs[0]}`;
     return null;
   })();
+
+  // Fail loudly if brand.yaml references a logo that wasn't found
+  if (brand.logo?.primary_svg && !brand.logo.primary_svg.startsWith('~')) {
+    const fname = path.basename(brand.logo.primary_svg);
+    const inAssets = path.join(guideAssets, fname);
+    const inLogo = path.join(guideAssets, 'logo', fname);
+    if (!fs.existsSync(inAssets) && !fs.existsSync(inLogo)) {
+      process.stderr.write(`[guide] WARNING: brand.yaml logo.primary_svg references "${brand.logo.primary_svg}" but file not found in guide/assets/. Topbar logo will be missing.\n`);
+    }
+  }
 
   // ─── Build pages ────────────────────────────────────────────────────────────
   const isTiles = brand.meta?.name === 'Tiles';
@@ -2472,7 +2582,55 @@ function buildGuide(brand, opts) {
   // But the index nav generates X.html — fix it to pages/X.html from index
   // Update: index nav already resolves via buildNav replacement above.
 
+  // ─── Verify all <img src> and internal href= resolve to real files ──────────
+  verifyGuideLinks(guideDir);
+
   console.log(`  ✓ guide/ (${pages.length} pages → ${path.relative(process.cwd(), guideDir)})`);
+}
+
+/**
+ * Walk every HTML file in guideDir, extract <img src> and <a href> that look
+ * local (no protocol, not #anchors, not mailto:), resolve them relative to the
+ * HTML file, and fail the build with a list if any don't exist.
+ */
+function verifyGuideLinks(guideDir) {
+  const htmlFiles = fs.readdirSync(guideDir)
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => path.join(guideDir, f));
+
+  const errors = [];
+
+  for (const htmlFile of htmlFiles) {
+    const src = fs.readFileSync(htmlFile, 'utf8');
+    const rel = path.relative(guideDir, htmlFile);
+
+    // img src
+    for (const m of src.matchAll(/\bsrc="([^"#]+)"/g)) {
+      const ref = m[1];
+      if (ref.startsWith('http') || ref.startsWith('data:') || ref.startsWith('//')) continue;
+      const resolved = path.resolve(guideDir, ref);
+      if (!fs.existsSync(resolved)) {
+        errors.push(`  ${rel}: broken img src="${ref}"`);
+      }
+    }
+
+    // a href — only local .html and local asset paths
+    for (const m of src.matchAll(/\bhref="([^"#?]+)"/g)) {
+      const ref = m[1];
+      if (ref.startsWith('http') || ref.startsWith('//') || ref.startsWith('mailto:')) continue;
+      if (!ref.endsWith('.html') && !ref.includes('/downloads/') &&
+          !ref.endsWith('.css') && !ref.endsWith('.json') && !ref.endsWith('.md')) continue;
+      const resolved = path.resolve(guideDir, ref);
+      if (!fs.existsSync(resolved)) {
+        errors.push(`  ${rel}: broken href="${ref}"`);
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    const msg = `[guide] Build error — ${errors.length} broken link(s) in ${path.relative(process.cwd(), guideDir)}:\n${errors.join('\n')}`;
+    throw new Error(msg);
+  }
 }
 
 module.exports = { buildGuide };
