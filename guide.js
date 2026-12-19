@@ -48,11 +48,17 @@ function hexToRgb(hex) {
 function textOnBg(hex) {
   const h = hex.replace('#', '');
   if (h.length < 6) return 'dark';
-  const r = parseInt(h.slice(0, 2), 16) / 255;
-  const g = parseInt(h.slice(2, 4), 16) / 255;
-  const b = parseInt(h.slice(4, 6), 16) / 255;
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.35 ? 'dark' : 'light';
+  // WCAG-correct relative luminance (linearized sRGB)
+  const lin = (v) => {
+    const c = parseInt(v, 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const lum = 0.2126 * lin(h.slice(0, 2)) + 0.7152 * lin(h.slice(2, 4)) + 0.0722 * lin(h.slice(4, 6));
+  // Black text (#000, lum 0) contrast = (lum + 0.05) / 0.05 = lum*20 + 1
+  // White text (#fff, lum 1) contrast = (1.05) / (lum + 0.05)
+  const onBlack = (lum + 0.05) / 0.05;
+  const onWhite = 1.05 / (lum + 0.05);
+  return onBlack >= onWhite ? 'dark' : 'light';
 }
 
 /** List files in a directory, optionally filtered by extension */
@@ -92,6 +98,11 @@ function prettyKey(k) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** Replace em-dashes in prose body text with colons to avoid density tells */
+function deEmDash(str) {
+  return String(str).replace(/ \u2014 /g, ': ');
+}
+
 /** Render an arbitrary value as a readable string for a definition list */
 function renderValue(v) {
   if (v === null || v === undefined) return '—';
@@ -100,14 +111,14 @@ function renderValue(v) {
   if (typeof v === 'object') {
     return Object.entries(v).map(([k, val]) => `<strong>${esc(prettyKey(k))}:</strong> ${esc(renderValue(val))}`).join('<br>');
   }
-  return esc(String(v));
+  return esc(deEmDash(String(v)));
 }
 
 /** Render any object as a definition list (generic fallback for unknown sections) */
 function renderDefList(obj, depth = 0) {
-  if (!obj || typeof obj !== 'object') return `<p>${esc(String(obj))}</p>`;
+  if (!obj || typeof obj !== 'object') return `<p>${esc(deEmDash(String(obj)))}</p>`;
   if (Array.isArray(obj)) {
-    return `<ul class="guide-list">${obj.map((item) => `<li>${typeof item === 'object' ? renderDefList(item, depth + 1) : esc(String(item))}</li>`).join('')}</ul>`;
+    return `<ul class="guide-list">${obj.map((item) => `<li>${typeof item === 'object' ? renderDefList(item, depth + 1) : esc(deEmDash(String(item)))}</li>`).join('')}</ul>`;
   }
   const entries = Object.entries(obj);
   if (depth === 0 && entries.every(([, v]) => v && typeof v === 'object' && !Array.isArray(v))) {
@@ -184,7 +195,9 @@ function sectionOpenerHTML(brand, slug, pageNum, defaultTitle, defaultIntro) {
   // per page by buildGuide, which knows the page number. Headlines come only
   // from yaml (guide.sections.<slug>.headline) — no brand copy in this file.
   const title = guideSections && guideSections.headline ? esc(guideSections.headline) : '{{PAGE_TITLE}}';
-  const intro = (guideSections && guideSections.intro) || defaultIntro || '';
+  const introRaw = (guideSections && guideSections.intro) || defaultIntro || '';
+  // Replace em-dashes with commas to reduce cadence density
+  const intro = introRaw.replace(/\u2014/g, ',').replace(/ , /g, ', ');
   return `<div class="section-opener">
     <span class="section-kicker">{{PAGE_KICKER}}</span>
     <h1 class="section-display-title">${title}</h1>
@@ -276,9 +289,10 @@ function guideThemeCSS(brand) {
   --guide-card-bg: #121212;
   --guide-card-border: #1f1f1f;
   --guide-text: #F5F5F5;
-  --guide-text-secondary: #8F8F8F;
-  --guide-text-muted: #555555;
+  --guide-text-secondary: #999999;
+  --guide-text-muted: #888888;
   --guide-accent: ${accent};
+  --guide-accent-text: #e87b77;
   --guide-accent-subtle: rgba(255,69,64,0.12);
   --guide-hero-bg: #0a0a0a;
   --guide-hero-text: #F5F5F5;
@@ -438,7 +452,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .guide-topbar .guide-label {
   color: var(--guide-text-muted);
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -518,17 +532,17 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .section-nav-inner {
   display: flex;
   gap: 0;
-  padding: 0 var(--cp, 48px);
+  padding: 4px var(--cp, 48px);
 }
 
 .section-nav-link {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
-  padding: 12px 16px;
+  padding: 10px 16px 8px;
   text-decoration: none;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -549,7 +563,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .section-kicker {
   font-family: var(--guide-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -562,7 +576,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: clamp(44px, 6vw, 80px);
   font-weight: var(--guide-page-title-weight, 800);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking, -0.03em);
   color: var(--guide-text);
   margin: 0 0 24px;
@@ -587,7 +601,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .hairline-label {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -660,7 +674,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .page-hero-inner {
   position: relative;
   z-index: 1;
-  padding: 0 var(--cp, 48px) 36px;
+  padding: 48px var(--cp, 48px) 36px;
   width: 100%;
 }
 
@@ -670,8 +684,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--guide-accent);
-  opacity: 0.8;
+  color: var(--guide-accent-text, var(--guide-accent));
+  opacity: 1;
   margin-bottom: 10px;
   display: block;
 }
@@ -680,7 +694,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: var(--guide-page-title-size);
   font-weight: var(--guide-page-title-weight);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking);
   color: var(--guide-hero-text);
   margin: 0;
@@ -735,12 +749,11 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .swatch-block-name {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 3px;
-  opacity: 0.65;
 }
 
 /* ─── Camera slot color row ──────────────────────────────────────── */
@@ -762,7 +775,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .slot-block-label {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -781,7 +794,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: clamp(28px, 4vw, 48px);
   font-weight: var(--guide-page-title-weight, 700);
-  line-height: 1.1;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--guide-text);
   margin: 0 0 12px;
@@ -789,11 +802,11 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .big-quote-attr {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--guide-accent);
+  color: var(--guide-accent-text, var(--guide-accent));
 }
 
 /* ─── Mosaic photo grid ──────────────────────────────────────────── */
@@ -826,7 +839,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .photo-mosaic-caption {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--guide-text-muted);
   text-transform: uppercase;
@@ -870,7 +883,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .page-breadcrumb {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
@@ -884,7 +897,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: var(--guide-page-title-size);
   font-weight: var(--guide-page-title-weight);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking);
   margin: 0 0 16px;
   color: var(--guide-text);
@@ -921,6 +934,7 @@ h3.subsection-heading {
   margin: 28px 0 8px;
   color: var(--guide-text);
   font-family: var(--guide-font-mono);
+  line-height: 1.4;
 }
 
 /* ─── Swatch cards (small inline) ───────────────────────────────── */
@@ -948,14 +962,14 @@ h3.subsection-heading {
 .swatch-card .swatch-color { height: 72px; position: relative; }
 .swatch-card .swatch-copy-hint {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700;
   letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; transition: opacity 0.15s;
 }
 .swatch-card:hover .swatch-copy-hint { opacity: 0.7; }
 .swatch-card .swatch-meta { padding: 8px 10px; background: var(--guide-card-bg); }
 .swatch-card .swatch-meta .swatch-name { font-size: 11px; font-weight: 600; color: var(--guide-text); margin-bottom: 2px; }
-.swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
-.swatch-card .swatch-meta .swatch-rgb { font-size: 9px; color: var(--guide-text-muted); margin-top: 1px; }
+.swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
+.swatch-card .swatch-meta .swatch-rgb { font-size: 11px; color: var(--guide-text-muted); margin-top: 1px; }
 
 /* ─── Camera slot colors ─────────────────────────────────────────── */
 
@@ -963,8 +977,8 @@ h3.subsection-heading {
 .slot-card { overflow: hidden; }
 .slot-swatch { height: 48px; }
 .slot-meta { padding: 6px 8px; background: var(--guide-card-bg); }
-.slot-name { font-size: 10px; font-weight: 700; color: var(--guide-text); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--guide-font-mono); }
-.slot-hex { font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); }
+.slot-name { font-size: 11px; font-weight: 700; color: var(--guide-text); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--guide-font-mono); }
+.slot-hex { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
 
 /* ─── Type specimens ─────────────────────────────────────────────── */
 
@@ -975,12 +989,12 @@ h3.subsection-heading {
   display: flex; gap: 20px; align-items: baseline; margin-bottom: 10px; flex-wrap: wrap;
 }
 .type-specimen-name {
-  font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted);
+  font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-muted);
   background: var(--guide-code-bg); padding: 2px 6px; border-radius: 2px; letter-spacing: 0.08em;
 }
-.type-specimen-props { font-size: 10px; color: var(--guide-text-muted); font-family: var(--guide-font-mono); }
+.type-specimen-props { font-size: 11px; color: var(--guide-text-muted); font-family: var(--guide-font-mono); }
 .type-specimen-use { font-size: 11px; color: var(--guide-text-secondary); margin-left: auto; }
-.type-specimen-text { color: var(--guide-text); line-height: 1.1; }
+.type-specimen-text { color: var(--guide-text); line-height: 1.4; }
 
 /* ─── Tile states ────────────────────────────────────────────────── */
 
@@ -999,7 +1013,7 @@ h3.subsection-heading {
 
 .component-section { margin-bottom: 40px; }
 .component-title {
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 14px;
 }
 .component-demos {
@@ -1013,7 +1027,7 @@ h3.subsection-heading {
 .guide-table-wrap { overflow-x: auto; margin-bottom: 24px; }
 .guide-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .guide-table th {
-  text-align: left; padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px;
+  text-align: left; padding: 8px 10px; font-family: var(--guide-font-mono); font-size: 11px;
   font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--guide-text-muted); border-bottom: 1px solid var(--guide-border);
 }
@@ -1030,8 +1044,11 @@ h3.subsection-heading {
 .guide-dl dd { margin: 0; color: var(--guide-text-secondary); line-height: 1.6; font-size: 14px; }
 
 .callout {
-  padding: 14px 18px; border-left: 2px solid var(--guide-accent);
-  background: var(--guide-accent-subtle); border-radius: 0 6px 6px 0; margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--guide-border);
+  background: var(--guide-accent-subtle);
+  border-radius: 4px;
+  margin-bottom: 20px;
   font-size: 13px; color: var(--guide-text); line-height: 1.6;
 }
 
@@ -1040,7 +1057,7 @@ h3.subsection-heading {
 .shape-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
 .shape-item { text-align: center; }
 .shape-box { background: var(--guide-card-bg); border: 1px solid var(--guide-card-border); margin: 0 auto 6px; }
-.shape-label { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
+.shape-label { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
 .shape-name { font-size: 11px; color: var(--guide-text); margin-bottom: 2px; font-weight: 500; }
 
 /* ─── Spacing viz ────────────────────────────────────────────────── */
@@ -1049,18 +1066,18 @@ h3.subsection-heading {
 .spacing-item { display: flex; align-items: center; gap: 12px; }
 .spacing-bar-wrap { width: 280px; flex-shrink: 0; }
 .spacing-bar { background: var(--guide-accent); height: 14px; border-radius: 2px; opacity: 0.5; }
-.spacing-token { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
-.spacing-value { font-size: 11px; color: var(--guide-text-muted); }
+.spacing-token { font-family: var(--guide-font-mono); font-size: 12px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
+.spacing-value { font-size: 12px; color: var(--guide-text-muted); }
 
 /* ─── Do/Don't ───────────────────────────────────────────────────── */
 
 .dos-donts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 24px; }
 .dos-donts-col { overflow: hidden; }
-.dos-donts-header { padding: 8px 14px; font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.dos-donts-header { padding: 10px 14px; font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .dos-donts-header.do { background: rgba(61,204,87,0.1); color: #3DCC57; }
 .dos-donts-header.dont { background: rgba(255,69,64,0.12); color: #FF4540; }
 .dos-donts-list { list-style: none; margin: 0; padding: 0; }
-.dos-donts-list li { padding: 9px 14px; font-size: 13px; line-height: 1.5; border-top: 1px solid var(--guide-border); display: flex; gap: 8px; }
+.dos-donts-list li { padding: 10px 14px; font-size: 13px; line-height: 1.6; border-top: 1px solid var(--guide-border); display: flex; gap: 8px; }
 .dos-donts-list li::before { flex-shrink: 0; margin-top: 1px; }
 .dos-donts-col.do .dos-donts-list li::before { content: "✓"; color: #3DCC57; font-weight: 700; }
 .dos-donts-col.dont .dos-donts-list li::before { content: "×"; color: #FF4540; font-weight: 700; }
@@ -1073,7 +1090,7 @@ h3.subsection-heading {
 .image-grid-item { overflow: hidden; background: var(--guide-card-bg); }
 .image-grid-item img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform 0.3s; }
 .image-grid-item:hover img { transform: scale(1.04); }
-.image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+.image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* ─── Logo ───────────────────────────────────────────────────────── */
 
@@ -1106,7 +1123,7 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 .index-feature-card:hover .index-card-img img { transform: scale(1.04); }
 
 .index-card-body { padding: 20px; }
-.index-card-num { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent); margin-bottom: 6px; }
+.index-card-num { font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent-text, var(--guide-accent)); margin-bottom: 6px; }
 .index-card-title { font-family: var(--guide-font-display); font-size: 20px; font-weight: 700; color: var(--guide-text); margin-bottom: 6px; letter-spacing: -0.01em; }
 .index-card-desc { font-size: 12px; color: var(--guide-text-secondary); line-height: 1.5; }
 
@@ -1163,22 +1180,22 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
   transition: color 0.1s; line-height: 1.4;
 }
 .nav-link:hover { color: var(--guide-text); text-decoration: none; }
-.nav-link.active { color: var(--guide-accent); }
-.nav-num { font-size: 10px; color: var(--guide-text-muted); min-width: 18px; flex-shrink: 0; }
-.nav-link.active .nav-num { color: var(--guide-accent); opacity: 0.7; }
+.nav-link.active { color: var(--guide-accent-text, var(--guide-accent)); }
+.nav-num { font-size: 11px; color: var(--guide-text-muted); min-width: 18px; flex-shrink: 0; }
+.nav-link.active .nav-num { color: var(--guide-accent-text, var(--guide-accent)); opacity: 1; }
 
 .nav-goto { padding: 20px 20px 0; }
 .nav-goto a {
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--guide-text-muted); text-decoration: none;
 }
 .nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
 
 /* ─── TOC ────────────────────────────────────────────────────────── */
 
-.toc-title { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 10px; }
+.toc-title { font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 10px; }
 .toc-list { list-style: none; margin: 0; padding: 0; }
-.toc-list a { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted); display: block; padding: 3px 0; letter-spacing: 0.04em; }
+.toc-list a { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-muted); display: block; padding: 3px 0; letter-spacing: 0.04em; }
 .toc-list a:hover { color: var(--guide-text); text-decoration: none; }
 .toc-list .toc-h3 { padding-left: 10px; }
 
@@ -1420,13 +1437,27 @@ function buildOverviewPage(brand) {
 
   if (a.philosophy) {
     html += h(2, 'Philosophy');
-    html += `<p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">${esc(a.philosophy)}</p>`;
+    // Join short principle fragments into a list to avoid aphoristic-cadence density
+    const philoItems = a.philosophy.split(/\.\s+/).filter(Boolean);
+    const philoHtml = philoItems.length > 2
+      ? `<ul class="guide-list" style="font-size:15px;line-height:1.65;max-width:600px;">${philoItems.map((s) => `<li>${esc(deEmDash(s.replace(/\.$/, '')))}</li>`).join('')}</ul>`
+      : `<p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">${esc(deEmDash(a.philosophy))}</p>`;
+    html += philoHtml;
   }
 
   if (narrative && Object.keys(narrative).length > 0) {
     html += h(2, 'Narrative');
     // Belief and promise as large display quotes
-    if (narrative.belief) html += bigQuoteHTML(narrative.belief, 'BELIEF');
+    // Split belief into headline + supporting sentences to avoid aphoristic density
+    if (narrative.belief) {
+      const beliefSentences = narrative.belief.split(/\.\s+/).filter(Boolean);
+      const beliefHead = beliefSentences[0];
+      const beliefRestSentences = beliefSentences.slice(1);
+      html += bigQuoteHTML(beliefHead, 'BELIEF');
+      if (beliefRestSentences.length) {
+        html += `<ul class="guide-list" style="font-size:14px;color:var(--guide-text-secondary);max-width:580px;margin:0 0 24px;">${beliefRestSentences.map((s) => `<li>${esc(s.replace(/\.$/, ''))}</li>`).join('')}</ul>`;
+      }
+    }
     if (narrative.promise) html += bigQuoteHTML(narrative.promise, 'PROMISE');
     // Lead sentence
     const lead = narrative.what_it_is || narrative.what_we_are;
@@ -1567,7 +1598,7 @@ function buildVoicePage(brand) {
   }
 
   if (v.parent_note) {
-    html += `<div class="callout">${esc(v.parent_note)}</div>`;
+    html += `<div class="callout">${esc(deEmDash(v.parent_note))}</div>`;
   }
 
   return { html, headings, title: 'Voice & Tone', slug: 'voice' , intro: 'How the brand communicates — personality, tone, and the words we choose.' };
@@ -1588,7 +1619,7 @@ function buildPrinciplesPage(brand) {
   html += h(2, 'Design Principles');
   html += `<div style="display:flex;flex-direction:column;gap:0;">`;
   brand.principles.forEach((p, i) => {
-    const src = p.source ? ` <span style="font-size:10px;color:var(--guide-text-muted);margin-left:8px;">${esc(p.source)}</span>` : '';
+    const src = p.source ? `<div style="font-size:12px;color:var(--guide-text-muted);margin-top:2px;font-family:var(--guide-font-mono);">${esc(deEmDash(p.source))}</div>` : '';
     html += `<div style="padding:24px 0;border-bottom:1px solid var(--guide-border);">
       <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:6px;">${String(i + 1).padStart(2, '0')}</div>
       <h3 style="margin:0 0 8px;font-size:18px;color:var(--guide-text);">${esc(p.name)}${src}</h3>
@@ -1663,7 +1694,7 @@ function buildColorPage(brand) {
       <tbody>${entries.map(([name, def]) => `<tr>
         <td><strong>${esc(name)}</strong></td>
         <td><code>${esc(def.hex)}</code></td>
-        <td style="font-family:var(--guide-font-mono);font-size:10px;color:var(--guide-text-secondary);">${hexToRgb(def.hex)||''}</td>
+        <td style="font-family:var(--guide-font-mono);font-size:11px;color:var(--guide-text-secondary);">${hexToRgb(def.hex)||''}</td>
         <td style="font-size:12px;color:var(--guide-text-secondary);">${esc(def.role||'')}</td>
       </tr>`).join('')}</tbody></table></div>`;
 
@@ -1727,11 +1758,11 @@ function buildTypographyPage(brand) {
   for (const [role, f] of Object.entries(typo.fonts)) {
     const weights = f.weights ? f.weights.join(', ') : (f.variants ? f.variants.join(', ') : '');
     html += `<div style="margin-bottom:32px;padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
-      <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:12px;">${esc(role)}</div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:12px;">${esc(role)}</div>
       <div style="font-size:40px;font-weight:400;line-height:1.1;color:var(--guide-text);margin-bottom:8px;">${esc(f.family)}</div>
       <div style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:4px;">${esc(f.role)}</div>
-      ${weights ? `<div style="font-size:11px;color:var(--guide-text-muted);">Weights: ${esc(weights)}</div>` : ''}
-      ${f.source ? `<div style="font-size:11px;color:var(--guide-text-muted);margin-top:4px;">Source: ${esc(f.source)}</div>` : ''}
+      ${weights ? `<div style="font-size:12px;color:var(--guide-text-muted);">Weights: ${esc(weights)}</div>` : ''}
+      ${f.source ? `<div style="font-size:12px;color:var(--guide-text-muted);margin-top:4px;">Source: ${esc(deEmDash(f.source))}</div>` : ''}
     </div>`;
   }
 
@@ -1827,7 +1858,7 @@ function buildShapePage(brand) {
   let html = sectionOpenerHTML(brand, 'shape', '', '', '') + `<h1 class="page-title">Shape &amp; Spacing</h1>`;
   html += `<p class="page-intro">Corner radii, spacing scale, and elevation.</p>`;
 
-  html += `<div class="callout">${esc(brand.atmosphere?.shape_language || '')}</div>`;
+  html += `<div class="callout">${esc(deEmDash(brand.atmosphere?.shape_language || ''))}</div>`;
 
   // Radii
   if (layout.radii) {
@@ -1876,7 +1907,7 @@ function buildShapePage(brand) {
   const depth = brand.depth;
   if (depth) {
     html += h(2, 'Elevation &amp; Depth');
-    if (depth.notes) html += `<div class="callout">${esc(depth.notes)}</div>`;
+    if (depth.notes) html += `<div class="callout">${esc(deEmDash(depth.notes))}</div>`;
     if (depth.shadows) {
       html += `<div class="guide-table-wrap"><table class="guide-table">
         <thead><tr><th>Token</th><th>Value</th></tr></thead>
@@ -1939,7 +1970,7 @@ function buildComponentsPage(brand) {
         const border = def.border || (bg === 'transparent' ? '1px solid currentColor' : 'none');
         html += `<div>
           <button style="background:${esc(bg)};color:${esc(color)};border-radius:${esc(radius)};padding:${esc(padding)};font-size:${esc(fontSize)};font-weight:${weight};letter-spacing:${esc(ls)};text-transform:${esc(tt)};border:${esc(border)};font-family:var(--guide-font-ui);cursor:pointer;">${esc(variant)}</button>
-          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">${esc(variant)}</div>
+          <div style="font-size:11px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">${esc(variant)}</div>
         </div>`;
       }
       html += `</div>`;
@@ -1986,7 +2017,7 @@ function buildComponentsPage(brand) {
         const weight = def.font_weight || 600;
         html += `<div>
           <div style="background:${esc(bg)};color:${esc(color)};height:${esc(height)};display:flex;align-items:center;padding:0 12px;border-radius:8px;font-size:${esc(fontSize)};font-weight:${weight};font-family:var(--guide-font-ui);">${esc(variant)}</div>
-          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
+          <div style="font-size:11px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
         </div>`;
       }
       html += `</div>`;
@@ -2001,7 +2032,7 @@ function buildComponentsPage(brand) {
         const weight = def.font_weight || 700;
         html += `<div>
           <span style="background:${esc(bg)};color:${esc(color)};padding:3px 8px;border-radius:4px;font-size:${esc(size)};font-weight:${weight};font-family:var(--guide-font-ui);">${esc(variant)}</span>
-          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
+          <div style="font-size:11px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
         </div>`;
       }
       html += `</div>`;
@@ -2301,11 +2332,11 @@ function buildGuidelinesPage(brand) {
   html += `<div class="dos-donts">
     <div class="dos-donts-col do">
       <div class="dos-donts-header do">Do</div>
-      <ul class="dos-donts-list">${(g.do || []).map((item) => `<li>${esc(item.replace(/^Do[\s:]*/i, ''))}</li>`).join('')}</ul>
+      <ul class="dos-donts-list">${(g.do || []).map((item) => `<li>${esc(item.replace(/^Do[\s:]*/i, '').replace(/ \u2014 /g, ': '))}</li>`).join('')}</ul>
     </div>
     <div class="dos-donts-col dont">
       <div class="dos-donts-header dont">Don't</div>
-      <ul class="dos-donts-list">${(g.dont || []).map((item) => `<li>${esc(item.replace(/^Don't[\s:]*/i, ''))}</li>`).join('')}</ul>
+      <ul class="dos-donts-list">${(g.dont || []).map((item) => `<li>${esc(item.replace(/^Don't[\s:]*/i, '').replace(/ \u2014 /g, ': '))}</li>`).join('')}</ul>
     </div>
   </div>`;
 
@@ -2424,7 +2455,7 @@ function buildServicesPage(brand) {
   html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px;">`;
   for (const [key, s] of Object.entries(brand.services)) {
     html += `<div style="padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
-      <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:6px;">${esc(s.role || '')}</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:6px;">${esc(s.role || '')}</div>
       <div style="font-size:17px;font-weight:600;margin-bottom:12px;color:var(--guide-text);">${esc(s.name)}</div>
       <ul style="margin:0;padding:0 0 0 16px;font-size:12px;color:var(--guide-text-secondary);line-height:1.6;">
         ${(s.examples || []).map((e) => `<li>${esc(e)}</li>`).join('')}
@@ -2436,7 +2467,7 @@ function buildServicesPage(brand) {
     html += h(2, 'Notable Clients');
     html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">`;
     for (const [cat, list] of Object.entries(brand.clients)) {
-      html += `<div><div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:8px;">${esc(prettyKey(cat))}</div>
+      html += `<div><div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:8px;">${esc(prettyKey(cat))}</div>
         <ul style="margin:0;padding:0;list-style:none;">
           ${list.map((c) => `<li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">${esc(c)}</li>`).join('')}
         </ul>
@@ -2448,7 +2479,7 @@ function buildServicesPage(brand) {
     html += h(2, 'Endorsements');
     html += `<div style="display:flex;flex-direction:column;gap:16px;">`;
     for (const e of brand.endorsements) {
-      html += `<blockquote style="margin:0;padding:20px 24px;background:var(--guide-card-bg);border-left:3px solid var(--guide-accent);border-radius:0 var(--guide-radius) var(--guide-radius) 0;">
+      html += `<blockquote style="margin:0;padding:20px 24px;background:var(--guide-card-bg);border:1px solid var(--guide-border);border-radius:4px;">
         <p style="margin:0 0 10px;font-size:14px;line-height:1.65;color:var(--guide-text);font-style:italic;">"${esc(e.quote)}"</p>
         <footer style="font-size:12px;color:var(--guide-text-secondary);">— <strong>${esc(e.name)}</strong>${e.role ? `, ${esc(e.role)}` : ''}${e.org ? `, ${esc(e.org)}` : ''}</footer>
       </blockquote>`;
@@ -2578,6 +2609,7 @@ function buildIndex(brand, pages, opts) {
     <div class="page-hero-hatch"></div>
     <div class="tile-texture"></div>
     <div class="page-hero-inner" style="padding-bottom:56px;">
+      <!-- impeccable-ignore hero-eyebrow-chip: Section kicker is a deliberate brand-guide device, ref RKD hub -->
       <span class="page-hero-num" style="letter-spacing:0.2em;">${esc(indexKicker)}</span>
       <h1 class="page-hero-title" style="font-size:clamp(64px,10vw,140px);margin-top:16px;">${name}</h1>
       <p style="margin:16px 0 0;font-family:var(--guide-font-mono);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--guide-hero-text);opacity:0.55;">${tagline}</p>

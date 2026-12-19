@@ -579,42 +579,44 @@ toldwell_inheritance:
 
 guide:
   sections:
+    # Will writes real headlines. These are plain labels with factual intros from
+    # README, App Store listing, and design-style-guide.md.
     overview:
-      headline: "The camera's own controls."
+      headline: "Overview"
       intro: "Tiles puts a cinema camera's controls on a page of tiles you lay out yourself, on iPad, iPhone and Mac."
     color:
-      headline: "True black. One red."
-      intro: "Every color in Tiles has exactly one job. The background is true black. The recording state is red. Camera slots each get their own color — never a fill, always a caption."
+      headline: "Color"
+      intro: "Background is true black (#000000). Recording state is red. Each camera slot carries its own color in captions and badges."
     typography:
-      headline: "Monospaced. Tabular. Steady."
-      intro: "SF Pro with monospacedDigit on every value. Columns don't jump when numbers change. Everything is a system font — no downloads, no rendering gaps on set."
+      headline: "Typography"
+      intro: "SF Pro with monospacedDigit on every numeric value. Columns stay stable when numbers change. All system fonts."
     components:
-      headline: "Tiles in every state."
-      intro: "Controls only. What the camera reports. What the camera's state is. Nothing invented."
+      headline: "Tile States"
+      intro: "Every tile represents something the connected camera actually reports. Controls dim (opacity 0.28) and stop accepting touches the moment the camera stops reporting that property."
     imagery:
-      headline: "On set, in the work."
-      intro: "Tiles in use on real productions — focus pullers, camera carts, video village. The UI in its natural environment."
+      headline: "Imagery"
+      intro: "Tiles in use on set. Focus pullers, camera carts, video village."
     voice:
-      headline: "Precise. Tool-first. Direct."
-      intro: "On-set fluent. Never salesy. The app speaks camera vocabulary — exposure, REC, codec — not consumer language."
+      headline: "Voice and Tone"
+      intro: "On-set vocabulary. The app speaks in camera terms: exposure, REC, codec, timecode. Not consumer language."
     principles:
-      headline: "What the camera says goes."
-      intro: "Every design decision in Tiles follows from one rule: show only what the camera reports, exactly as it reports it."
+      headline: "Principles"
+      intro: "Controls only. No decorative tiles, no status-only tiles that look like controls, no placeholders."
     guidelines:
-      headline: "What goes. What doesn't."
-      intro: "Rules that protect the instrument feel. When in doubt — does the camera report this? If not, it doesn't appear."
+      headline: "Guidelines"
+      intro: "Rules that protect the instrument feel. Each rule traces back to a specific camera behavior or on-set constraint."
     shape:
-      headline: "12 pt continuous."
-      intro: "One radius. One gap. No decoration. The grid is the surface."
+      headline: "Shape and Spacing"
+      intro: "12 pt continuous corner radius throughout. 6 pt gaps between tiles. One radius, one gap."
     cameras:
-      headline: "Every camera, one page."
+      headline: "Camera Support"
       intro: "Sony, Blackmagic, ARRI. PTP-IP, Web Remote, REST API, Bluetooth. Run one camera or several from the same page."
     logo:
-      headline: "Four tiles. One rolls."
-      intro: "The app icon is the brand mark. Four tiles in Ink look — one camera's slot is rolling, red ring lit."
+      headline: "Logo and Icon"
+      intro: "The app icon is the brand mark. Four tiles in Ink look with one camera slot active."
     agents:
-      headline: "Tokens for machines."
-      intro: "The quick reference and DESIGN.md are structured for AI agents building Tiles-compatible UI."
+      headline: "For Agents"
+      intro: "DESIGN.md and tokens.css are structured for AI agents building Tiles-compatible UI. Semantic token names describe role, not appearance."
     resources:
-      headline: "Take what you need."
-      intro: "tokens.css, tokens.json, tailwind.css, DESIGN.md. Everything generated from brand.yaml."
+      headline: "Resources"
+      intro: "Download tokens.css, tokens.json, tailwind.css, and DESIGN.md. All files are generated from brand.yaml."

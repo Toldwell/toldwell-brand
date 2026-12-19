@@ -87,7 +87,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .guide-topbar .guide-label {
   color: var(--guide-text-muted);
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -167,17 +167,17 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .section-nav-inner {
   display: flex;
   gap: 0;
-  padding: 0 var(--cp, 48px);
+  padding: 4px var(--cp, 48px);
 }
 
 .section-nav-link {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
-  padding: 12px 16px;
+  padding: 10px 16px 8px;
   text-decoration: none;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
@@ -198,7 +198,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .section-kicker {
   font-family: var(--guide-font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -211,7 +211,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: clamp(44px, 6vw, 80px);
   font-weight: var(--guide-page-title-weight, 800);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking, -0.03em);
   color: var(--guide-text);
   margin: 0 0 24px;
@@ -236,7 +236,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .hairline-label {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -309,7 +309,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 .page-hero-inner {
   position: relative;
   z-index: 1;
-  padding: 0 var(--cp, 48px) 36px;
+  padding: 48px var(--cp, 48px) 36px;
   width: 100%;
 }
 
@@ -319,8 +319,8 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--guide-accent);
-  opacity: 0.8;
+  color: var(--guide-accent-text, var(--guide-accent));
+  opacity: 1;
   margin-bottom: 10px;
   display: block;
 }
@@ -329,7 +329,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: var(--guide-page-title-size);
   font-weight: var(--guide-page-title-weight);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking);
   color: var(--guide-hero-text);
   margin: 0;
@@ -384,12 +384,11 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .swatch-block-name {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 3px;
-  opacity: 0.65;
 }
 
 /* ─── Camera slot color row ──────────────────────────────────────── */
@@ -411,7 +410,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .slot-block-label {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -430,7 +429,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: clamp(28px, 4vw, 48px);
   font-weight: var(--guide-page-title-weight, 700);
-  line-height: 1.1;
+  line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--guide-text);
   margin: 0 0 12px;
@@ -438,11 +437,11 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .big-quote-attr {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--guide-accent);
+  color: var(--guide-accent-text, var(--guide-accent));
 }
 
 /* ─── Mosaic photo grid ──────────────────────────────────────────── */
@@ -475,7 +474,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .photo-mosaic-caption {
   font-family: var(--guide-font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--guide-text-muted);
   text-transform: uppercase;
@@ -519,7 +518,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
 
 .page-breadcrumb {
   font-family: var(--guide-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--guide-text-muted);
@@ -533,7 +532,7 @@ a:hover { color: var(--guide-link-hover); text-decoration: underline; }
   font-family: var(--guide-font-display);
   font-size: var(--guide-page-title-size);
   font-weight: var(--guide-page-title-weight);
-  line-height: 1.0;
+  line-height: 1.08;
   letter-spacing: var(--guide-page-title-tracking);
   margin: 0 0 16px;
   color: var(--guide-text);
@@ -570,6 +569,7 @@ h3.subsection-heading {
   margin: 28px 0 8px;
   color: var(--guide-text);
   font-family: var(--guide-font-mono);
+  line-height: 1.4;
 }
 
 /* ─── Swatch cards (small inline) ───────────────────────────────── */
@@ -597,14 +597,14 @@ h3.subsection-heading {
 .swatch-card .swatch-color { height: 72px; position: relative; }
 .swatch-card .swatch-copy-hint {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700;
   letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; transition: opacity 0.15s;
 }
 .swatch-card:hover .swatch-copy-hint { opacity: 0.7; }
 .swatch-card .swatch-meta { padding: 8px 10px; background: var(--guide-card-bg); }
 .swatch-card .swatch-meta .swatch-name { font-size: 11px; font-weight: 600; color: var(--guide-text); margin-bottom: 2px; }
-.swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
-.swatch-card .swatch-meta .swatch-rgb { font-size: 9px; color: var(--guide-text-muted); margin-top: 1px; }
+.swatch-card .swatch-meta .swatch-hex { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
+.swatch-card .swatch-meta .swatch-rgb { font-size: 11px; color: var(--guide-text-muted); margin-top: 1px; }
 
 /* ─── Camera slot colors ─────────────────────────────────────────── */
 
@@ -612,8 +612,8 @@ h3.subsection-heading {
 .slot-card { overflow: hidden; }
 .slot-swatch { height: 48px; }
 .slot-meta { padding: 6px 8px; background: var(--guide-card-bg); }
-.slot-name { font-size: 10px; font-weight: 700; color: var(--guide-text); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--guide-font-mono); }
-.slot-hex { font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); }
+.slot-name { font-size: 11px; font-weight: 700; color: var(--guide-text); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--guide-font-mono); }
+.slot-hex { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
 
 /* ─── Type specimens ─────────────────────────────────────────────── */
 
@@ -624,12 +624,12 @@ h3.subsection-heading {
   display: flex; gap: 20px; align-items: baseline; margin-bottom: 10px; flex-wrap: wrap;
 }
 .type-specimen-name {
-  font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted);
+  font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-muted);
   background: var(--guide-code-bg); padding: 2px 6px; border-radius: 2px; letter-spacing: 0.08em;
 }
-.type-specimen-props { font-size: 10px; color: var(--guide-text-muted); font-family: var(--guide-font-mono); }
+.type-specimen-props { font-size: 11px; color: var(--guide-text-muted); font-family: var(--guide-font-mono); }
 .type-specimen-use { font-size: 11px; color: var(--guide-text-secondary); margin-left: auto; }
-.type-specimen-text { color: var(--guide-text); line-height: 1.1; }
+.type-specimen-text { color: var(--guide-text); line-height: 1.4; }
 
 /* ─── Tile states ────────────────────────────────────────────────── */
 
@@ -648,7 +648,7 @@ h3.subsection-heading {
 
 .component-section { margin-bottom: 40px; }
 .component-title {
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 14px;
 }
 .component-demos {
@@ -662,7 +662,7 @@ h3.subsection-heading {
 .guide-table-wrap { overflow-x: auto; margin-bottom: 24px; }
 .guide-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .guide-table th {
-  text-align: left; padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px;
+  text-align: left; padding: 8px 10px; font-family: var(--guide-font-mono); font-size: 11px;
   font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--guide-text-muted); border-bottom: 1px solid var(--guide-border);
 }
@@ -679,8 +679,11 @@ h3.subsection-heading {
 .guide-dl dd { margin: 0; color: var(--guide-text-secondary); line-height: 1.6; font-size: 14px; }
 
 .callout {
-  padding: 14px 18px; border-left: 2px solid var(--guide-accent);
-  background: var(--guide-accent-subtle); border-radius: 0 6px 6px 0; margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--guide-border);
+  background: var(--guide-accent-subtle);
+  border-radius: 4px;
+  margin-bottom: 20px;
   font-size: 13px; color: var(--guide-text); line-height: 1.6;
 }
 
@@ -689,7 +692,7 @@ h3.subsection-heading {
 .shape-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
 .shape-item { text-align: center; }
 .shape-box { background: var(--guide-card-bg); border: 1px solid var(--guide-card-border); margin: 0 auto 6px; }
-.shape-label { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); }
+.shape-label { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); }
 .shape-name { font-size: 11px; color: var(--guide-text); margin-bottom: 2px; font-weight: 500; }
 
 /* ─── Spacing viz ────────────────────────────────────────────────── */
@@ -698,18 +701,18 @@ h3.subsection-heading {
 .spacing-item { display: flex; align-items: center; gap: 12px; }
 .spacing-bar-wrap { width: 280px; flex-shrink: 0; }
 .spacing-bar { background: var(--guide-accent); height: 14px; border-radius: 2px; opacity: 0.5; }
-.spacing-token { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
-.spacing-value { font-size: 11px; color: var(--guide-text-muted); }
+.spacing-token { font-family: var(--guide-font-mono); font-size: 12px; color: var(--guide-text-secondary); width: 100px; flex-shrink: 0; }
+.spacing-value { font-size: 12px; color: var(--guide-text-muted); }
 
 /* ─── Do/Don't ───────────────────────────────────────────────────── */
 
 .dos-donts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 24px; }
 .dos-donts-col { overflow: hidden; }
-.dos-donts-header { padding: 8px 14px; font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.dos-donts-header { padding: 10px 14px; font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .dos-donts-header.do { background: rgba(61,204,87,0.1); color: #3DCC57; }
 .dos-donts-header.dont { background: rgba(255,69,64,0.12); color: #FF4540; }
 .dos-donts-list { list-style: none; margin: 0; padding: 0; }
-.dos-donts-list li { padding: 9px 14px; font-size: 13px; line-height: 1.5; border-top: 1px solid var(--guide-border); display: flex; gap: 8px; }
+.dos-donts-list li { padding: 10px 14px; font-size: 13px; line-height: 1.6; border-top: 1px solid var(--guide-border); display: flex; gap: 8px; }
 .dos-donts-list li::before { flex-shrink: 0; margin-top: 1px; }
 .dos-donts-col.do .dos-donts-list li::before { content: "✓"; color: #3DCC57; font-weight: 700; }
 .dos-donts-col.dont .dos-donts-list li::before { content: "×"; color: #FF4540; font-weight: 700; }
@@ -722,7 +725,7 @@ h3.subsection-heading {
 .image-grid-item { overflow: hidden; background: var(--guide-card-bg); }
 .image-grid-item img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform 0.3s; }
 .image-grid-item:hover img { transform: scale(1.04); }
-.image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 9px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+.image-grid-item .image-caption { padding: 6px 10px; font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
 
 /* ─── Logo ───────────────────────────────────────────────────────── */
 
@@ -755,7 +758,7 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 .index-feature-card:hover .index-card-img img { transform: scale(1.04); }
 
 .index-card-body { padding: 20px; }
-.index-card-num { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent); margin-bottom: 6px; }
+.index-card-num { font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--guide-accent-text, var(--guide-accent)); margin-bottom: 6px; }
 .index-card-title { font-family: var(--guide-font-display); font-size: 20px; font-weight: 700; color: var(--guide-text); margin-bottom: 6px; letter-spacing: -0.01em; }
 .index-card-desc { font-size: 12px; color: var(--guide-text-secondary); line-height: 1.5; }
 
@@ -812,22 +815,22 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
   transition: color 0.1s; line-height: 1.4;
 }
 .nav-link:hover { color: var(--guide-text); text-decoration: none; }
-.nav-link.active { color: var(--guide-accent); }
-.nav-num { font-size: 10px; color: var(--guide-text-muted); min-width: 18px; flex-shrink: 0; }
-.nav-link.active .nav-num { color: var(--guide-accent); opacity: 0.7; }
+.nav-link.active { color: var(--guide-accent-text, var(--guide-accent)); }
+.nav-num { font-size: 11px; color: var(--guide-text-muted); min-width: 18px; flex-shrink: 0; }
+.nav-link.active .nav-num { color: var(--guide-accent-text, var(--guide-accent)); opacity: 1; }
 
 .nav-goto { padding: 20px 20px 0; }
 .nav-goto a {
-  font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--guide-text-muted); text-decoration: none;
 }
 .nav-goto a:hover { color: var(--guide-text); text-decoration: none; }
 
 /* ─── TOC ────────────────────────────────────────────────────────── */
 
-.toc-title { font-family: var(--guide-font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 10px; }
+.toc-title { font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--guide-text-muted); margin: 0 0 10px; }
 .toc-list { list-style: none; margin: 0; padding: 0; }
-.toc-list a { font-family: var(--guide-font-mono); font-size: 10px; color: var(--guide-text-muted); display: block; padding: 3px 0; letter-spacing: 0.04em; }
+.toc-list a { font-family: var(--guide-font-mono); font-size: 11px; color: var(--guide-text-muted); display: block; padding: 3px 0; letter-spacing: 0.04em; }
 .toc-list a:hover { color: var(--guide-text); text-decoration: none; }
 .toc-list .toc-h3 { padding-left: 10px; }
 

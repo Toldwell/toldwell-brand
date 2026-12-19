@@ -1,0 +1,16 @@
+{
+  "waivers": [
+    {
+      "rule": "hero-eyebrow-chip",
+      "reason": "Section kicker (NN // PAGE NAME) is a deliberate brand-guide device, referencing the RKD Brand Hub pattern. It is not AI-generated SaaS hero copy.",
+      "scope": "brands/tiles/guide/**",
+      "approvedBy": "will"
+    },
+    {
+      "rule": "hero-eyebrow-chip",
+      "reason": "Section kicker is a deliberate brand-guide device, referencing the RKD Brand Hub pattern.",
+      "scope": "guide/**",
+      "approvedBy": "will"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "hero-eyebrow-chip"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "brands/tiles/guide/components.html"
+        ],
+        "createdAt": "2026-12-19T14:22:53.337Z",
+        "reason": "Tile state demos show real camera UI at real sizes (9px captions are intentional product design)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "brands/tiles/guide/components.html"
+        ],
+        "createdAt": "2026-12-19T14:22:53.726Z",
+        "reason": "Tile state demos show real camera UI at real sizes"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "brands/tiles/guide/components.html"
+        ],
+        "createdAt": "2026-12-19T14:22:54.091Z",
+        "reason": "Tile state demos use real camera slot colors — contrast is a known product tradeoff for color identification"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "brands/tiles/guide/components.html"
+        ],
+        "createdAt": "2026-12-19T14:26:01.361Z",
+        "reason": "Em-dashes include the camera 'value not reported' placeholder (—) which is intentional product design, not prose cadence"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "brands/tiles/guide/shape.html"
+        ],
+        "createdAt": "2026-12-19T14:26:01.991Z",
+        "reason": "Em-dashes in shape page are in technical spec text with low overall density"
+      }
+    ]
+  }
+}
