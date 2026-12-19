@@ -1,0 +1,114 @@
+/**
+ * tokens.css — Tiles design tokens
+ * CSS custom properties. Drop-in for any framework.
+ * Generated from brand.yaml — do not edit directly.
+ */
+
+:root {
+  /* ─── Colors ───────────────────────────────────────────────────────── */
+  /* brand */
+  --color-brand-tiles-black: #000000;
+  --color-brand-tiles-tile: #121212;
+  --color-brand-tiles-text: #F5F5F5;
+  /* semantic */
+  --color-semantic-recording: #FF4540;
+  --color-semantic-timecode: #F5F5F5;
+  --color-semantic-engaged: #4D4D4D;
+  --color-semantic-locked: #FACC1A;
+  --color-semantic-needle: #F5F5F5;
+  --color-semantic-secondary-text: #8F8F8F;
+  --color-semantic-accent: #F5F5F5;
+  /* controls */
+  --color-controls-control: #262626;
+  --color-controls-control-selected: #4D4D4D;
+  --color-controls-dial-ring: #333333;
+  --color-controls-dial-tick: #808080;
+  --color-controls-track: #2B2B2B;
+  --color-controls-rec-fill: #000000;
+  /* camera-slot-colors */
+  --color-camera-slot-colors-slot-red: #ED4842;
+  --color-camera-slot-colors-slot-blue: #2B80FA;
+  --color-camera-slot-colors-slot-yellow: #FACC1A;
+  --color-camera-slot-colors-slot-green: #3DCC57;
+  --color-camera-slot-colors-slot-orange: #FA8F28;
+  --color-camera-slot-colors-slot-purple: #A86BF2;
+  --color-camera-slot-colors-slot-teal: #38C7CC;
+  --color-camera-slot-colors-slot-pink: #FA619E;
+  /* appearance-custom */
+  --color-appearance-custom-daylight-tile: #FFFFFF;
+  --color-appearance-custom-daylight-background: #000000;
+  --color-appearance-custom-daylight-text: #000000;
+
+  /* ─── Surfaces ─────────────────────────────────────────────────────── */
+  --surface-dashboard: #000000;
+  --surface-chrome: #000000;
+  --surface-tile: #121212;
+  --surface-sheet: #1C1C1E;
+
+  /* ─── Typography ───────────────────────────────────────────────────── */
+  --font-ui: 'SF Pro', 'Georgia', serif;
+  --font-mono: 'SF Mono', 'Georgia', serif;
+
+  --text-value-text-max: 22px;
+  --leading-value-text-max: 1.2;
+  --weight-value-text-max: 700;
+  --text-button-label: 15px;
+  --leading-button-label: 1.2;
+  --weight-button-label: 600;
+  --text-readout: 12px;
+  --leading-readout: 1.2;
+  --weight-readout: 600;
+  --text-segment: 12px;
+  --leading-segment: 1.2;
+  --weight-segment: 600;
+  --text-button-label-short: 12px;
+  --leading-button-label-short: 1.2;
+  --weight-button-label-short: 600;
+  --text-caption: 10px;
+  --leading-caption: 1.2;
+  --weight-caption: 700;
+  --text-chevron: 10px;
+  --leading-chevron: 1.2;
+  --weight-chevron: 700;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  --tracking-caption: 1.4px;
+  --tracking-default: 0px;
+
+  /* ─── Spacing ──────────────────────────────────────────────────────── */
+  --spacing-tile-gap: 6px;
+  --spacing-tile-gap-outline: 8px;
+  --spacing-tile-inset: 10px;
+  --spacing-tile-inset-v: 7px;
+  --spacing-column-gap: 20px;
+  --spacing-dashboard-padding: 16px;
+  --spacing-caption-height: 14px;
+  --spacing-caption-gap: 3px;
+
+  /* ─── Radii ────────────────────────────────────────────────────────── */
+  --radius-tile: 12px;
+  --radius-tile-outline: 9px;
+  --radius-none: 0;
+
+  /* ─── Shadows ──────────────────────────────────────────────────────── */
+  --shadow-none: none;
+
+  /* ─── Breakpoints ──────────────────────────────────────────────────── */
+  --breakpoint-compact-width: 500px;
+  --breakpoint-wide-min-width: 480px;
+  --breakpoint-iphone-portrait: 393px;
+  --breakpoint-ipad-mini-portrait: 744px;
+  --breakpoint-ipad-pro-11: 1194px;
+  --breakpoint-mac: 980px;
+
+  /* ─── Layout ───────────────────────────────────────────────────────── */
+  --max-width: undefinedpx;
+  --base-unit: undefinedpx;
+}
+
+::selection { color: #000000; background: #F5F5F5; }

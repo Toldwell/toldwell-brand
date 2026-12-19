@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do's &amp; Don'ts — Tiles Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
+    <span class="brand-name">Tiles</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Tile States</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="cameras.html">Camera Support</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> Do's &amp; Don'ts</nav>
+      <h1 class="page-title">Do's &amp; Don'ts</h1>
+  <p class="page-intro">The rules — what to do and what to avoid.</p><div class="dos-donts">
+    <div class="dos-donts-col do">
+      <div class="dos-donts-header do">Do</div>
+      <ul class="dos-donts-list"><li>Use true black (#000000) as the app background — unlike Toldwell.com, which reserves pure black for video overlays</li><li>Use the tile fill (#121212, white 0.07) for all tiles — not pure black, not white</li><li>Use camera slot colors only for captions and badge text — never as tile fills or large backgrounds</li><li>Use recording red (#FF4540) only for REC states — it means exactly one thing</li><li>Use the continuous corner radius (.continuous SwiftUI modifier) — not simple rounded corners</li><li>Show a value as '—' when the camera hasn't reported it — never invent a value</li><li>Show tiles at opacity 0.28 when disabled (camera doesn't report that property)</li><li>Show tiles at opacity 0.55 when controls are locked (still legible, but reads as locked)</li><li>Every tile caption: uppercase, 10pt bold, tracking 1.4</li><li>Use SF Pro with monospacedDigit for all values — steady columns are essential on set</li><li>Use the engaged fill (#4D4D4D) for whole-tile toggles that are ON — not blue, not green</li><li>Yellow (#FACC1A) for the locked/Lock tile — it's the one safety signal</li></ul>
+    </div>
+    <div class="dos-donts-col dont">
+      <div class="dos-donts-header dont">Don't</div>
+      <ul class="dos-donts-list"><li>use Belwe, Instrument Serif or Red Hat Display — these are Toldwell web fonts, not applicable in a native app</li><li>use Toldwell gold (#F3CC92) in the app UI — it appears nowhere in Tiles</li><li>add decorative tiles or placeholder tiles — controls only, what the camera reports</li><li>use drop shadows or elevation — Tiles is flat</li><li>use the system ColorPicker (UIColorPickerViewController) — it has come up empty on iPad; use ColourPickerPanel</li><li>clip or overlap tile content — go to one-line mode or drop least-essential parts instead</li><li>use the recording red (#FF4540) for anything except REC/STOP states and battery/media warnings</li><li>use the Outline look as a reference for new design — Ink is the shipped default since 2026-10-15</li><li>use sheets with the page's custom colors — sheets always use the standard look (.dark)</li><li>use 44pt HIG minimum for small in-tile controls — information density is intentional, documented tradeoff</li></ul>
+    </div>
+  </div>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

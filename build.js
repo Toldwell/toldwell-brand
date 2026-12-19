@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
+const { buildGuide } = require('./guide.js');
 
 const REPO_ROOT = __dirname;
 const SITE_DIR = path.join(REPO_ROOT, 'site');
@@ -35,7 +36,8 @@ const SWAP_RUNTIME_JS = path.join(REPO_ROOT, 'swap-runtime.js');
 // GitHub Pages and the Tokens Studio sync path keep working); sub-brands live
 // in brands/<name>/. Set by configure() before anything runs.
 let BRAND_ID, ROOT, BRAND_FILE, CONTENT_FILE, DESIGN_MD, TOKENS_CSS, TAILWIND_CSS,
-  TOKENS_JSON, OVERRIDES_CSS, OVERLAY_DIR, DOCS_DIR, FONTS_DIR, DOCS_FONTS_DIR, FIGMA_TOKENS_DIR;
+  TOKENS_JSON, OVERRIDES_CSS, OVERLAY_DIR, DOCS_DIR, FONTS_DIR, DOCS_FONTS_DIR, FIGMA_TOKENS_DIR,
+  GUIDE_DIR, ASSETS_DIR;
 
 function configure(brandId) {
   BRAND_ID = brandId;
@@ -55,6 +57,8 @@ function configure(brandId) {
   FONTS_DIR = path.join(ROOT, 'assets', 'fonts');
   DOCS_FONTS_DIR = path.join(DOCS_DIR, 'fonts');
   FIGMA_TOKENS_DIR = path.join(ROOT, 'tokens');
+  GUIDE_DIR = path.join(ROOT, 'guide');
+  ASSETS_DIR = path.join(ROOT, 'assets');
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1268,6 +1272,18 @@ function buildBrand() {
 
   emitFigmaTokens(brand);
   console.log('  ✓ tokens/ (Tokens Studio sets: core, semantic, typography)');
+
+  console.log('Building brand guide (guide.js)...');
+  buildGuide(brand, {
+    brandId: BRAND_ID,
+    root: ROOT,
+    guideDir: GUIDE_DIR,
+    assetsDir: fs.existsSync(ASSETS_DIR) ? ASSETS_DIR : null,
+    tokensCSS: TOKENS_CSS,
+    tailwindCSS: TAILWIND_CSS,
+    tokensJSON: TOKENS_JSON,
+    designMD: DESIGN_MD,
+  });
 
   if (BRAND_ID !== 'toldwell' && !fs.existsSync(CONTENT_FILE)) {
     console.log('  (no content.yaml — skipping the Cipherly site; see guide/ for the generated guide)');

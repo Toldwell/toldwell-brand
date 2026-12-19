@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logo &amp; Icon — Tiles Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
+    <span class="brand-name">Tiles</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Tile States</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="cameras.html">Camera Support</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> Logo &amp; Icon</nav>
+      <h1 class="page-title">Logo &amp; Icon</h1>
+  <p class="page-intro">The brand mark — usage, clearance, and what not to do.</p><h2 class="section-heading" id="primary-logo">Primary Logo</h2><div class="logo-display light">
+        <img src="assets/logo/tiles-icon.svg" alt="Tiles logo" onerror="this.style.display='none'">
+      </div>
+      <div class="logo-display dark">
+        <img src="assets/logo/tiles-icon.svg" alt="Tiles logo on dark" onerror="this.style.display='none'">
+      </div><h3 class="subsection-heading" id="logo-don-ts">Logo Don'ts</h3><ul class="guide-list"><li>Don't use the icon on backgrounds where the near-black tiles won't read (medium gray)</li><li>Don't recolor the slot-color caption bars</li><li>Don't remove the red REC ring from the icon — it communicates what the app is</li></ul><div class="callout">No wordmark file found — the app icon is the brand mark.</div><h2 class="section-heading" id="app-icon">App Icon</h2><div class="callout">Four camera tiles, Ink look: true black background, borderless tiles, each tile's caption a bar in its camera's color. Camera A (red caption bar) is rolling — red ring, like the app's REC tile. The other three show a readout value, the latency mark, and ANG|SPD mode switch.</div><div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+        
+          <div style="width:120px;height:120px;border-radius:27px;background:#000000;display:flex;align-items:center;justify-content:center;border:1px solid var(--guide-border);">
+            <img src="assets/logo/final-preview.png" style="width:72px;height:72px;border-radius:16px;" alt="icon" onerror="this.style.display='none'">
+          </div>
+          <div style="width:120px;height:120px;border-radius:27px;background:#1C1C1E;display:flex;align-items:center;justify-content:center;border:1px solid var(--guide-border);">
+            <img src="assets/logo/final-preview.png" style="width:72px;height:72px;border-radius:16px;" alt="icon" onerror="this.style.display='none'">
+          </div>
+          <div style="width:120px;height:120px;border-radius:27px;background:#F2F2F2;display:flex;align-items:center;justify-content:center;border:1px solid var(--guide-border);">
+            <img src="assets/logo/final-preview.png" style="width:72px;height:72px;border-radius:16px;" alt="icon" onerror="this.style.display='none'">
+          </div>
+      </div><p style="font-size:13px;color:var(--guide-text-secondary);"><strong>Shape:</strong> Liquid Glass layered (Icon Composer compatible)</p>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+<ul class="toc-list">
+  <li class=""><a href="#primary-logo">Primary Logo</a></li>
+  <li class="toc-h3"><a href="#logo-don-ts">Logo Don'ts</a></li>
+  <li class=""><a href="#app-icon">App Icon</a></li>
+</ul>
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

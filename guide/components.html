@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Components — Toldwell Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/chevron-left.svg" alt="Toldwell logo">
+    <span class="brand-name">Toldwell</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Components</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="services.html">Work</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Toldwell</a><span>/</span> Components</nav>
+      <h1 class="page-title">Components</h1>
+  <p class="page-intro">Token-driven component specifications with live examples.</p><h2 class="section-heading" id="buttons">Buttons</h2><div class="component-demos"><div>
+          <button style="background:#1B1B1C;color:#FFFFFF;border-radius:100px;padding:12px 24px;font-size:12px;font-weight:500;letter-spacing:0.4px;text-transform:uppercase;border:none;font-family:var(--guide-font-ui);cursor:pointer;">primary</button>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">primary</div>
+        </div><div>
+          <button style="background:#F3CC92;color:#1B1B1C;border-radius:100px;padding:12px 24px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;border:none;font-family:var(--guide-font-ui);cursor:pointer;">accent</button>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">accent</div>
+        </div><div>
+          <button style="background:transparent;color:#1B1B1C;border-radius:100px;padding:12px 24px;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;border:1px solid #1B1B1C;font-family:var(--guide-font-ui);cursor:pointer;">ghost</button>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">ghost</div>
+        </div></div><div class="guide-table-wrap"><table class="guide-table">
+    <thead><tr><th>Variant</th><th>Background</th><th>Text Color</th><th>Radius</th><th>Padding</th><th>Font Family</th><th>Font Size</th><th>Font Weight</th><th>Letter Spacing</th><th>Text Transform</th><th>Border</th></tr></thead>
+    <tbody><tr>
+      <td><strong>primary</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#1B1B1C;border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>#1B1B1C</code></span></td><td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#FFFFFF;border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>#FFFFFF</code></span></td><td style="font-size:12px;"><code>100px</code></td><td style="font-size:12px;"><code>12px 24px</code></td><td style="font-size:12px;"><code>Red Hat Display</code></td><td style="font-size:12px;"><code>12px</code></td><td style="font-size:12px;"><code>500</code></td><td style="font-size:12px;"><code>0.4px</code></td><td style="font-size:12px;"><code>uppercase</code></td><td>—</td>
+    </tr><tr>
+      <td><strong>accent</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#F3CC92;border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>#F3CC92</code></span></td><td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#1B1B1C;border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>#1B1B1C</code></span></td><td style="font-size:12px;"><code>100px</code></td><td style="font-size:12px;"><code>12px 24px</code></td><td>—</td><td style="font-size:12px;"><code>12px</code></td><td style="font-size:12px;"><code>500</code></td><td>—</td><td>—</td><td>—</td>
+    </tr><tr>
+      <td><strong>ghost</strong></td>
+      <td style="font-size:12px;"><code>transparent</code></td><td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#1B1B1C;border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>#1B1B1C</code></span></td><td style="font-size:12px;"><code>100px</code></td><td style="font-size:12px;"><code>12px 24px</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td style="font-size:12px;"><code>1px solid #1B1B1C</code></td>
+    </tr>
+    </tbody>
+  </table></div><h2 class="section-heading" id="cards">Cards</h2><div class="component-demos" style="align-items:flex-start;gap:16px;flex-wrap:wrap;"><div style="background:#F2F2F2;border-radius:40px;padding:32px;box-shadow:var(--shadow-inset-card);border:1px solid var(--guide-border);min-width:160px;max-width:200px;">
+          <div style="font-size:11px;font-weight:600;color:var(--guide-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">default</div>
+          <div style="font-size:13px;color:var(--guide-text);">Toldwell card surface</div>
+        </div><div style="background:#FFFFFF;border-radius:40px;padding:32px;box-shadow:none;border:1px solid var(--guide-border);min-width:160px;max-width:200px;">
+          <div style="font-size:11px;font-weight:600;color:var(--guide-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">feature</div>
+          <div style="font-size:13px;color:var(--guide-text);">Toldwell card surface</div>
+        </div></div><h2 class="section-heading" id="tags">Tags</h2><div class="component-demos">
+        <span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Design</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Film</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Production</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Narrative</span>
+      </div>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+<ul class="toc-list">
+  <li class=""><a href="#buttons">Buttons</a></li>
+  <li class=""><a href="#cards">Cards</a></li>
+  <li class=""><a href="#tags">Tags</a></li>
+</ul>
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

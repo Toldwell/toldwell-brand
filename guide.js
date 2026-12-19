@@ -1,0 +1,2478 @@
+/**
+ * guide.js — Generated brand guide site
+ *
+ * Exports buildGuide(brand, opts) which writes a static site to <brand root>/guide/.
+ * No frameworks, no CDN JS. Only dependency: js-yaml (via build.js).
+ *
+ * Usage (via build.js --all / --brand <name>):
+ *   buildGuide(brand, { brandId, root, tokensCSS, tailwindCSS, tokensJSON, designMD, assetsDir })
+ *
+ * Or standalone:
+ *   node build.js --all
+ *   node build.js --brand tiles
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function ensureDir(p) {
+  fs.mkdirSync(p, { recursive: true });
+}
+
+function slugify(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  if (h.length < 6) return null;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+/** Luminance-based contrast check — returns 'dark' or 'light' text recommendation */
+function textOnBg(hex) {
+  const h = hex.replace('#', '');
+  if (h.length < 6) return 'dark';
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.35 ? 'dark' : 'light';
+}
+
+/** List files in a directory, optionally filtered by extension */
+function listFiles(dir, exts) {
+  if (!dir || !fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir)
+    .filter((f) => {
+      if (fs.statSync(path.join(dir, f)).isDirectory()) return false;
+      if (!exts) return true;
+      return exts.some((e) => f.toLowerCase().endsWith(e));
+    })
+    .sort();
+}
+
+/** Copy a directory recursively, optionally filtering by extension */
+function copyDir(src, dst, exts) {
+  if (!fs.existsSync(src)) return;
+  ensureDir(dst);
+  for (const entry of fs.readdirSync(src)) {
+    const sp = path.join(src, entry);
+    const dp = path.join(dst, entry);
+    if (fs.statSync(sp).isDirectory()) {
+      copyDir(sp, dp, exts);
+    } else {
+      if (exts && !exts.some((e) => entry.toLowerCase().endsWith(e))) continue;
+      fs.copyFileSync(sp, dp);
+    }
+  }
+}
+
+/** Pretty-print a key name from snake_case / kebab-case / camelCase */
+function prettyKey(k) {
+  return String(k)
+    .replace(/_/g, ' ')
+    .replace(/-/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Render an arbitrary value as a readable string for a definition list */
+function renderValue(v) {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (Array.isArray(v)) return v.map((x) => renderValue(x)).join(', ');
+  if (typeof v === 'object') {
+    return Object.entries(v).map(([k, val]) => `<strong>${esc(prettyKey(k))}:</strong> ${esc(renderValue(val))}`).join('<br>');
+  }
+  return esc(String(v));
+}
+
+/** Render any object as a definition list (generic fallback for unknown sections) */
+function renderDefList(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object') return `<p>${esc(String(obj))}</p>`;
+  if (Array.isArray(obj)) {
+    return `<ul class="guide-list">${obj.map((item) => `<li>${typeof item === 'object' ? renderDefList(item, depth + 1) : esc(String(item))}</li>`).join('')}</ul>`;
+  }
+  const entries = Object.entries(obj);
+  if (depth === 0 && entries.every(([, v]) => v && typeof v === 'object' && !Array.isArray(v))) {
+    // Table of objects
+    const allKeys = [...new Set(entries.flatMap(([, v]) => Object.keys(v)))];
+    return `<div class="guide-table-wrap"><table class="guide-table">
+      <thead><tr><th>Name</th>${allKeys.map((k) => `<th>${esc(prettyKey(k))}</th>`).join('')}</tr></thead>
+      <tbody>${entries.map(([name, row]) => `<tr><td><strong>${esc(name)}</strong></td>${allKeys.map((k) => `<td>${renderValue(row[k])}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+  return `<dl class="guide-dl">${entries.map(([k, v]) => {
+    const val = typeof v === 'object' && v !== null ? renderDefList(v, depth + 1) : `<dd>${renderValue(v)}</dd>`;
+    return `<dt>${esc(prettyKey(k))}</dt>${typeof v === 'object' && v !== null ? `<dd>${renderDefList(v, depth + 1)}</dd>` : `<dd>${renderValue(v)}</dd>`}`;
+  }).join('')}</dl>`;
+}
+
+// ─── Color groups helper (mirrors build.js colorGroups) ──────────────────────
+
+function colorGroups(brand) {
+  return Object.keys(brand.colors).filter((g) => {
+    const body = brand.colors[g];
+    return body && typeof body === 'object' && !Array.isArray(body)
+      && Object.values(body).some((d) => d && typeof d === 'object' && d.hex);
+  });
+}
+
+// ─── Theming: map brand tokens onto guide CSS variables ───────────────────────
+//
+// We read the brand's tokens.css (already written by build.js before guide runs)
+// and reference its variables directly. We also emit a small override block that
+// maps brand variables to guide-specific roles so the chrome reflects the brand.
+
+function guideThemeCSS(brand) {
+  const isTiles = brand.meta && brand.meta.name === 'Tiles' ||
+    (brand.atmosphere && brand.atmosphere.mood && brand.atmosphere.mood.includes('instrument'));
+  const dark = isTiles || (brand.surfaces && brand.surfaces.dashboard);
+
+  if (dark) {
+    return `
+  /* Guide chrome — Tiles dark instrument theme */
+  --guide-bg: #000000;
+  --guide-sidebar-bg: #0a0a0a;
+  --guide-sidebar-border: #1f1f1f;
+  --guide-content-bg: #000000;
+  --guide-card-bg: #121212;
+  --guide-card-border: #1f1f1f;
+  --guide-text: #F5F5F5;
+  --guide-text-secondary: #8F8F8F;
+  --guide-text-muted: #555555;
+  --guide-accent: #FF4540;
+  --guide-accent-subtle: rgba(255,69,64,0.12);
+  --guide-link: #F5F5F5;
+  --guide-link-hover: #FF4540;
+  --guide-nav-active-bg: #1a1a1a;
+  --guide-nav-active-text: #F5F5F5;
+  --guide-nav-hover-bg: #111111;
+  --guide-border: #1f1f1f;
+  --guide-code-bg: #1a1a1a;
+  --guide-swatch-radius: 8px;
+  --guide-radius: 8px;
+  --guide-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --guide-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --guide-font-mono: "SF Mono", "Menlo", "Monaco", monospace;
+`;
+  }
+
+  // Light theme for Toldwell (and future light brands)
+  const gold = brand.colors?.brand?.['toldwell-gold']?.hex || '#F3CC92';
+  const dark1 = brand.surfaces?.['dark-stage']?.value || brand.colors?.neutrals?.['toldwell-dark']?.hex || '#1B1B1C';
+  const canvas = brand.surfaces?.canvas?.value || '#FFFFFF';
+  const card = brand.surfaces?.card?.value || '#F2F2F2';
+
+  return `
+  /* Guide chrome — Toldwell light editorial theme */
+  --guide-bg: ${canvas};
+  --guide-sidebar-bg: #fafafa;
+  --guide-sidebar-border: #e8e8e8;
+  --guide-content-bg: ${canvas};
+  --guide-card-bg: ${card};
+  --guide-card-border: #e4e4e4;
+  --guide-text: ${dark1};
+  --guide-text-secondary: #6B6B6B;
+  --guide-text-muted: #9a9a9a;
+  --guide-accent: ${gold};
+  --guide-accent-subtle: rgba(243,204,146,0.18);
+  --guide-link: ${dark1};
+  --guide-link-hover: #3A3230;
+  --guide-nav-active-bg: ${dark1};
+  --guide-nav-active-text: #FFFFFF;
+  --guide-nav-hover-bg: #f0f0f0;
+  --guide-border: #e4e4e4;
+  --guide-code-bg: #f5f5f5;
+  --guide-swatch-radius: 16px;
+  --guide-radius: 12px;
+  --guide-font-ui: 'Red Hat Display', 'Helvetica Neue', system-ui, sans-serif;
+  --guide-font-display: 'Belwe', 'Georgia', serif;
+  --guide-font-mono: 'SFMono-Regular', 'Consolas', monospace;
+`;
+}
+
+// ─── Global CSS ───────────────────────────────────────────────────────────────
+
+function globalCSS(brand) {
+  const isTiles = brand.meta && brand.meta.name === 'Tiles' ||
+    (brand.atmosphere && brand.atmosphere.mood && brand.atmosphere.mood.includes('instrument'));
+
+  return `/* Guide global styles — generated, do not edit */
+:root {
+${guideThemeCSS(brand)}
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--guide-font-ui);
+  background: var(--guide-bg);
+  color: var(--guide-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--guide-link); text-decoration: none; }
+a:hover { color: var(--guide-link-hover); text-decoration: underline; }
+
+/* ─── Layout ─────────────────────────────────────────────────────── */
+
+.guide-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: 48px 1fr;
+  min-height: 100vh;
+}
+
+.guide-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: var(--guide-sidebar-bg);
+  border-bottom: 1px solid var(--guide-sidebar-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.guide-topbar .brand-name {
+  font-family: var(--guide-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--guide-text);
+  letter-spacing: -0.01em;
+}
+
+.guide-topbar .brand-sep {
+  color: var(--guide-text-muted);
+  font-size: 13px;
+}
+
+.guide-topbar .guide-label {
+  color: var(--guide-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.guide-topbar .topbar-logo {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+.guide-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  background: var(--guide-sidebar-bg);
+  border-right: 1px solid var(--guide-sidebar-border);
+  padding: 20px 0 40px;
+  overflow-y: auto;
+  position: sticky;
+  top: 48px;
+  height: calc(100vh - 48px);
+}
+
+.guide-main {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 0;
+  min-width: 0;
+}
+
+.guide-content {
+  padding: 48px 56px;
+  min-width: 0;
+  max-width: 860px;
+}
+
+.guide-toc {
+  padding: 48px 24px 48px 16px;
+  position: sticky;
+  top: 48px;
+  height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+/* ─── Sidebar navigation ─────────────────────────────────────────── */
+
+.nav-section {
+  margin-bottom: 24px;
+  padding: 0 12px;
+}
+
+.nav-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  padding: 0 8px;
+  margin: 0 0 6px;
+}
+
+.nav-link {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  color: var(--guide-text-secondary);
+  text-decoration: none;
+  transition: background 0.1s, color 0.1s;
+  line-height: 1.4;
+}
+
+.nav-link:hover {
+  background: var(--guide-nav-hover-bg);
+  color: var(--guide-text);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background: var(--guide-nav-active-bg);
+  color: var(--guide-nav-active-text);
+  font-weight: 500;
+}
+
+/* ─── Table of contents ──────────────────────────────────────────── */
+
+.toc-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  margin: 0 0 10px;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list a {
+  font-size: 12px;
+  color: var(--guide-text-muted);
+  display: block;
+  padding: 3px 0;
+  transition: color 0.1s;
+}
+
+.toc-list a:hover {
+  color: var(--guide-text);
+  text-decoration: none;
+}
+
+.toc-list .toc-h3 { padding-left: 12px; }
+
+/* ─── Page header ────────────────────────────────────────────────── */
+
+.page-breadcrumb {
+  font-size: 12px;
+  color: var(--guide-text-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.page-breadcrumb a {
+  color: var(--guide-text-muted);
+}
+
+.page-breadcrumb a:hover {
+  color: var(--guide-text);
+}
+
+.page-breadcrumb span { margin: 0 6px; }
+
+.page-title {
+  font-family: var(--guide-font-display);
+  font-size: 36px;
+  font-weight: ${isTiles ? '700' : '400'};
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+  color: var(--guide-text);
+}
+
+.page-intro {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--guide-text-secondary);
+  margin: 0 0 48px;
+  max-width: 640px;
+}
+
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--guide-border);
+  margin: 48px 0;
+}
+
+/* ─── Swatch cards ───────────────────────────────────────────────── */
+
+.swatch-section { margin-bottom: 48px; }
+
+.swatch-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  margin: 0 0 16px;
+}
+
+.swatch-hero {
+  display: flex;
+  align-items: flex-end;
+  padding: 32px;
+  border-radius: var(--guide-swatch-radius);
+  margin-bottom: 16px;
+  min-height: 160px;
+  cursor: pointer;
+  position: relative;
+  transition: opacity 0.15s;
+}
+
+.swatch-hero:hover { opacity: 0.92; }
+
+.swatch-hero .swatch-info { flex: 1; }
+
+.swatch-hero .swatch-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.swatch-hero .swatch-hex {
+  font-family: var(--guide-font-mono);
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.swatch-hero .swatch-role {
+  font-size: 12px;
+  opacity: 0.65;
+  margin-top: 4px;
+  max-width: 320px;
+  line-height: 1.4;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.swatch-card {
+  border-radius: var(--guide-swatch-radius);
+  overflow: hidden;
+  border: 1px solid var(--guide-card-border);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.swatch-card:hover { transform: translateY(-2px); }
+
+.swatch-card .swatch-color {
+  height: 80px;
+  position: relative;
+}
+
+.swatch-card .swatch-copy-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transition: opacity 0.15s;
+  text-transform: uppercase;
+}
+
+.swatch-card:hover .swatch-copy-hint { opacity: 0.7; }
+
+.swatch-card .swatch-meta {
+  padding: 10px 12px;
+  background: var(--guide-card-bg);
+}
+
+.swatch-card .swatch-meta .swatch-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--guide-text);
+  margin-bottom: 2px;
+}
+
+.swatch-card .swatch-meta .swatch-hex {
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
+  color: var(--guide-text-secondary);
+}
+
+.swatch-card .swatch-meta .swatch-rgb {
+  font-size: 10px;
+  color: var(--guide-text-muted);
+  margin-top: 1px;
+}
+
+.copy-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--guide-text);
+  color: var(--guide-bg);
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 1000;
+}
+
+.copy-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── Camera slot colors (Tiles) ─────────────────────────────────── */
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.slot-card {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--guide-card-border);
+}
+
+.slot-swatch {
+  height: 56px;
+}
+
+.slot-meta {
+  padding: 8px 10px;
+  background: var(--guide-card-bg);
+}
+
+.slot-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--guide-text);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.slot-hex {
+  font-family: var(--guide-font-mono);
+  font-size: 10px;
+  color: var(--guide-text-secondary);
+}
+
+/* ─── Type specimens ─────────────────────────────────────────────── */
+
+.type-specimens { display: flex; flex-direction: column; gap: 32px; }
+
+.type-specimen {
+  border-bottom: 1px solid var(--guide-border);
+  padding-bottom: 24px;
+}
+
+.type-specimen:last-child { border-bottom: none; }
+
+.type-specimen-meta {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.type-specimen-name {
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
+  color: var(--guide-text-muted);
+  background: var(--guide-code-bg);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.type-specimen-props {
+  font-size: 11px;
+  color: var(--guide-text-muted);
+}
+
+.type-specimen-use {
+  font-size: 11px;
+  color: var(--guide-text-secondary);
+  margin-left: auto;
+}
+
+.type-specimen-text {
+  color: var(--guide-text);
+  line-height: 1.1;
+}
+
+/* ─── Tile states (Tiles) ────────────────────────────────────────── */
+
+.tile-states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.tile-demo {
+  border-radius: 12px;
+  padding: 12px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 80px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+
+.tile-demo-caption {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.tile-demo-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.tile-demo-state {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* ─── Component tokens ───────────────────────────────────────────── */
+
+.component-section { margin-bottom: 40px; }
+
+.component-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  margin: 0 0 16px;
+}
+
+.component-demos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding: 24px;
+  background: var(--guide-card-bg);
+  border-radius: var(--guide-radius);
+  border: 1px solid var(--guide-card-border);
+  margin-bottom: 16px;
+}
+
+.component-token-table {
+  font-size: 12px;
+}
+
+/* ─── Shape viz ──────────────────────────────────────────────────── */
+
+.shape-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  margin-bottom: 32px;
+}
+
+.shape-item { text-align: center; }
+
+.shape-box {
+  background: var(--guide-card-bg);
+  border: 1px solid var(--guide-card-border);
+  margin: 0 auto 8px;
+}
+
+.shape-label {
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
+  color: var(--guide-text-secondary);
+}
+
+.shape-name {
+  font-size: 12px;
+  color: var(--guide-text);
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+/* ─── Spacing viz ────────────────────────────────────────────────── */
+
+.spacing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spacing-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.spacing-bar-wrap { width: 320px; flex-shrink: 0; }
+
+.spacing-bar {
+  background: var(--guide-accent);
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0.6;
+}
+
+.spacing-bar.large { opacity: 0.8; }
+
+.spacing-token {
+  font-family: var(--guide-font-mono);
+  font-size: 11px;
+  color: var(--guide-text-secondary);
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.spacing-value {
+  font-size: 12px;
+  color: var(--guide-text-muted);
+}
+
+/* ─── Do / Don't ─────────────────────────────────────────────────── */
+
+.dos-donts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.dos-donts-col {
+  border-radius: var(--guide-radius);
+  overflow: hidden;
+  border: 1px solid var(--guide-card-border);
+}
+
+.dos-donts-header {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dos-donts-header.do { background: rgba(61,138,95,0.15); color: #3D8A5F; }
+.dos-donts-header.dont { background: rgba(181,69,58,0.12); color: #B5453A; }
+
+/* Dark overrides */
+${isTiles ? `.dos-donts-header.do { background: rgba(61,204,87,0.12); color: #3DCC57; }
+.dos-donts-header.dont { background: rgba(255,69,64,0.15); color: #FF4540; }` : ''}
+
+.dos-donts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dos-donts-list li {
+  padding: 10px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border-top: 1px solid var(--guide-border);
+  display: flex;
+  gap: 10px;
+}
+
+.dos-donts-list li::before {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dos-donts-col.do .dos-donts-list li::before { content: "✓"; color: #3D8A5F; font-weight: 700; }
+.dos-donts-col.dont .dos-donts-list li::before { content: "×"; color: #B5453A; font-weight: 700; }
+
+${isTiles ? `.dos-donts-col.do .dos-donts-list li::before { color: #3DCC57; }
+.dos-donts-col.dont .dos-donts-list li::before { color: #FF4540; }` : ''}
+
+/* ─── Image grid ─────────────────────────────────────────────────── */
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.image-grid-item {
+  border-radius: var(--guide-radius);
+  overflow: hidden;
+  background: var(--guide-card-bg);
+  border: 1px solid var(--guide-card-border);
+}
+
+.image-grid-item img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+.image-grid-item .image-caption {
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--guide-text-secondary);
+  line-height: 1.4;
+}
+
+/* ─── Logo section ───────────────────────────────────────────────── */
+
+.logo-display {
+  padding: 48px;
+  border-radius: var(--guide-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  min-height: 180px;
+}
+
+.logo-display.light { background: #FFFFFF; border: 1px solid var(--guide-border); }
+.logo-display.dark { background: #1B1B1C; }
+
+.logo-display img { max-height: 64px; max-width: 320px; }
+
+/* ─── Code blocks ────────────────────────────────────────────────── */
+
+pre, code {
+  font-family: var(--guide-font-mono);
+  font-size: 12.5px;
+}
+
+pre {
+  background: var(--guide-code-bg);
+  border: 1px solid var(--guide-border);
+  border-radius: 8px;
+  padding: 20px 24px;
+  overflow-x: auto;
+  line-height: 1.6;
+  color: var(--guide-text);
+  margin: 0 0 24px;
+}
+
+code {
+  background: var(--guide-code-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  color: var(--guide-text);
+}
+
+/* ─── Tables ─────────────────────────────────────────────────────── */
+
+.guide-table-wrap { overflow-x: auto; margin-bottom: 32px; }
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.guide-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--guide-text-muted);
+  border-bottom: 1px solid var(--guide-border);
+}
+
+.guide-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--guide-border);
+  color: var(--guide-text);
+  line-height: 1.4;
+  vertical-align: top;
+}
+
+.guide-table tr:last-child td { border-bottom: none; }
+
+/* ─── Generic content ────────────────────────────────────────────── */
+
+.guide-list {
+  margin: 0 0 24px;
+  padding: 0 0 0 20px;
+  color: var(--guide-text);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.guide-list li { margin-bottom: 6px; }
+
+.guide-dl {
+  margin: 0 0 24px;
+  font-size: 14px;
+}
+
+.guide-dl dt {
+  font-weight: 600;
+  color: var(--guide-text);
+  margin-top: 12px;
+  margin-bottom: 2px;
+}
+
+.guide-dl dd {
+  margin: 0;
+  color: var(--guide-text-secondary);
+  line-height: 1.6;
+}
+
+h2.section-heading {
+  font-family: var(--guide-font-display);
+  font-size: 24px;
+  font-weight: ${isTiles ? '700' : '400'};
+  letter-spacing: -0.01em;
+  margin: 48px 0 20px;
+  color: var(--guide-text);
+  line-height: 1.2;
+}
+
+h2.section-heading:first-of-type { margin-top: 0; }
+
+h3.subsection-heading {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin: 32px 0 12px;
+  color: var(--guide-text);
+}
+
+.callout {
+  padding: 16px 20px;
+  border-left: 3px solid var(--guide-accent);
+  background: var(--guide-accent-subtle);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 24px;
+  font-size: 13.5px;
+  color: var(--guide-text);
+  line-height: 1.6;
+}
+
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.download-card {
+  border: 1px solid var(--guide-card-border);
+  border-radius: var(--guide-radius);
+  padding: 20px;
+  background: var(--guide-card-bg);
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.15s;
+}
+
+.download-card:hover {
+  border-color: var(--guide-accent);
+  text-decoration: none;
+}
+
+.download-card .dl-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.download-card .dl-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--guide-text);
+  margin-bottom: 4px;
+}
+
+.download-card .dl-desc {
+  font-size: 11px;
+  color: var(--guide-text-muted);
+  line-height: 1.4;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .guide-main { grid-template-columns: 1fr; }
+  .guide-toc { display: none; }
+  .guide-content { padding: 36px 32px; max-width: none; }
+}
+
+@media (max-width: 768px) {
+  .guide-layout { grid-template-columns: 1fr; }
+  .guide-sidebar { display: none; }
+  .guide-main { grid-column: 1; grid-row: 2; }
+  .guide-content { padding: 24px 20px; }
+  .dos-donts { grid-template-columns: 1fr; }
+  .slot-grid { grid-template-columns: repeat(2, 1fr); }
+  .swatch-grid { grid-template-columns: repeat(2, 1fr); }
+  .image-grid { grid-template-columns: 1fr 1fr; }
+  .type-specimen-use { margin-left: 0; }
+}
+
+@media (max-width: 390px) {
+  .guide-content { padding: 20px 16px; }
+  .image-grid { grid-template-columns: 1fr; }
+  .slot-grid { grid-template-columns: repeat(2, 1fr); }
+}
+`;
+}
+
+// ─── Page shell ────────────────────────────────────────────────────────────────
+
+function pageShell(brand, opts) {
+  const { title, slug, nav, content, toc, breadcrumb } = opts;
+  const name = esc(brand.meta.name);
+  const logoSrc = opts.logoSrc || null;
+
+  const topbarLogoHTML = logoSrc
+    ? `<img class="topbar-logo" src="${esc(logoSrc)}" alt="${name} logo">`
+    : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)} — ${name} Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    ${topbarLogoHTML}
+    <span class="brand-name">${name}</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    ${nav}
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      ${breadcrumb ? `<nav class="page-breadcrumb" aria-label="Breadcrumb">${breadcrumb}</nav>` : ''}
+      ${content}
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      ${toc}
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>`;
+}
+
+// ─── Navigation builder ────────────────────────────────────────────────────────
+
+function buildNav(brand, pages) {
+  const sections = [
+    {
+      title: 'Overview',
+      links: pages.filter((p) => ['overview', 'voice', 'principles'].includes(p.slug)),
+    },
+    {
+      title: 'Visual Language',
+      links: pages.filter((p) => ['color', 'typography', 'shape'].includes(p.slug)),
+    },
+    {
+      title: 'Components',
+      links: pages.filter((p) => ['components'].includes(p.slug)),
+    },
+    {
+      title: 'Identity',
+      links: pages.filter((p) => ['logo', 'imagery'].includes(p.slug)),
+    },
+    {
+      title: 'Usage',
+      links: pages.filter((p) => ['guidelines', 'agents', 'resources'].includes(p.slug)),
+    },
+  ].filter((s) => s.links.length > 0);
+
+  // Any pages not placed in a section go into 'More'
+  const placed = sections.flatMap((s) => s.links.map((l) => l.slug));
+  const extra = pages.filter((p) => !placed.includes(p.slug));
+  if (extra.length > 0) sections.push({ title: 'More', links: extra });
+
+  return sections.map((s) => `
+    <div class="nav-section">
+      <p class="nav-section-title">${esc(s.title)}</p>
+      ${s.links.map((p) => `<a class="nav-link" href="${p.slug}.html">${esc(p.title)}</a>`).join('\n      ')}
+    </div>`).join('');
+}
+
+function buildTOC(headings) {
+  if (!headings.length) return '';
+  return `<p class="toc-title">On this page</p>
+<ul class="toc-list">
+${headings.map((h) => `  <li class="${h.level === 3 ? 'toc-h3' : ''}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('\n')}
+</ul>`;
+}
+
+// ─── Page builders ────────────────────────────────────────────────────────────
+
+function buildOverviewPage(brand) {
+  const a = brand.atmosphere || {};
+  const m = brand.meta || {};
+  const narrative = brand.narrative || {};
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `
+    <h1 class="page-title">${esc(m.name || 'Brand')}</h1>
+    <p class="page-intro">${esc(m.sub_tagline || m.description || '')}</p>
+  `;
+
+  if (a.one_liner) {
+    html += `<div class="callout">${esc(a.one_liner)}</div>`;
+  }
+
+  if (a.philosophy) {
+    html += h(2, 'Philosophy');
+    html += `<p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">${esc(a.philosophy)}</p>`;
+  }
+
+  if (narrative && Object.keys(narrative).length > 0) {
+    html += h(2, 'Narrative');
+    const nKeys = { what_we_are: 'What We Are', what_we_do: 'What We Do', what_it_is: 'What It Is',
+      what_it_does: 'What It Does', what_we_reject: 'What We Reject', what_it_never_does: 'What It Never Does',
+      belief: 'Belief', promise: 'Our Promise', audience: 'Audience', parent_brand_connection: 'Parent Brand' };
+    for (const [k, label] of Object.entries(nKeys)) {
+      if (!narrative[k]) continue;
+      const val = narrative[k];
+      if (typeof val === 'object' && !Array.isArray(val)) {
+        html += `<h3 class="subsection-heading">${esc(label)}</h3>`;
+        html += renderDefList(val);
+      } else {
+        html += `<h3 class="subsection-heading">${esc(label)}</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">${esc(Array.isArray(val) ? val.join(', ') : val)}</p>`;
+      }
+    }
+    // remaining keys
+    for (const [k, v] of Object.entries(narrative)) {
+      if (Object.keys(nKeys).includes(k)) continue;
+      html += `<h3 class="subsection-heading">${esc(prettyKey(k))}</h3>`;
+      html += typeof v === 'object' ? renderDefList(v) : `<p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;">${esc(String(v))}</p>`;
+    }
+  }
+
+  // Atmosphere details
+  html += h(2, 'Atmosphere');
+  const atmProps = [['Mood', a.mood], ['Density', a.density], ['Shape Language', a.shape_language], ['Depth', a.depth]].filter(([, v]) => v);
+  html += `<dl class="guide-dl">` + atmProps.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + `</dl>`;
+
+  // Parent note (Tiles)
+  if (a.parent_note) {
+    html += `<div class="callout" style="margin-top:24px;">${esc(a.parent_note)}</div>`;
+  }
+
+  // Meta info table
+  html += h(2, 'Brand Info');
+  const metaRows = [
+    ['Name', m.name], ['Full Name', m.full_name], ['Tagline', m.tagline],
+    ['URL', m.url ? `<a href="${esc(m.url)}">${esc(m.url)}</a>` : null],
+    ['Location', m.location], ['Founded', m.founded],
+    ['Contact', m.contact_email || m.support_email],
+    ['Category', m.category],
+    ['Platforms', Array.isArray(m.platforms) ? m.platforms.join(', ') : m.platforms],
+    ['Parent Brand', m.parent_brand ? `<a href="${esc(m.parent_brand_url || '#')}">${esc(m.parent_brand)}</a>` : null],
+  ].filter(([, v]) => v);
+
+  html += `<div class="guide-table-wrap"><table class="guide-table">
+    <tbody>${metaRows.map(([k, v]) => `<tr><td style="font-weight:600;width:160px;">${esc(k)}</td><td>${v}</td></tr>`).join('')}
+    </tbody></table></div>`;
+
+  // Founders
+  if (m.founders && m.founders.length > 0) {
+    html += h(3, 'Founders');
+    html += `<ul class="guide-list">${m.founders.map((f) => `<li><strong>${esc(f.name)}</strong> — ${esc(f.role)}</li>`).join('')}</ul>`;
+  }
+
+  // Generic unknown sections
+  const knownKeys = new Set(['meta', 'atmosphere', 'colors', 'surfaces', 'typography', 'components',
+    'layout', 'depth', 'guidelines', 'responsive', 'agent', 'voice', 'narrative', 'principles',
+    'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance', 'services',
+    'process', 'clients', 'endorsements']);
+
+  const extra = Object.entries(brand).filter(([k]) => !knownKeys.has(k));
+  for (const [k, v] of extra) {
+    html += h(2, prettyKey(k));
+    html += renderDefList(v);
+  }
+
+  return { html, headings, title: 'Overview', slug: 'overview' };
+}
+
+function buildVoicePage(brand) {
+  if (!brand.voice) return null;
+  const v = brand.voice;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Voice &amp; Tone</h1>
+  <p class="page-intro">How ${esc(brand.meta.name)} communicates — personality, tone, and the words we choose.</p>`;
+
+  html += h(2, 'Personality');
+  html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+    ${(v.personality || []).map((p) => `<span style="display:inline-block;padding:6px 16px;border-radius:100px;border:1px solid var(--guide-border);font-size:13px;color:var(--guide-text);">${esc(p)}</span>`).join('')}
+  </div>`;
+
+  if (v.tone_spectrum) {
+    html += h(2, 'Tone Spectrum');
+    html += `<div class="guide-table-wrap"><table class="guide-table"><tbody>`;
+    for (const [k, val] of Object.entries(v.tone_spectrum)) {
+      const pct = (val / 10) * 100;
+      html += `<tr>
+        <td style="width:120px;font-weight:600;">${esc(prettyKey(k))}</td>
+        <td style="width:200px;">
+          <div style="background:var(--guide-border);border-radius:4px;height:6px;overflow:hidden;">
+            <div style="background:var(--guide-accent);height:100%;width:${pct}%;border-radius:4px;"></div>
+          </div>
+        </td>
+        <td style="font-family:var(--guide-font-mono);font-size:12px;color:var(--guide-text-secondary);">${val}/10</td>
+      </tr>`;
+    }
+    html += `</tbody></table></div>`;
+  }
+
+  if (v.microcopy) {
+    html += h(2, 'Microcopy Style');
+    html += `<dl class="guide-dl">`;
+    for (const [k, val] of Object.entries(v.microcopy)) {
+      html += `<dt>${esc(prettyKey(k))}</dt><dd>${esc(val)}</dd>`;
+    }
+    html += `</dl>`;
+  }
+
+  if (v.signature_phrases) {
+    html += h(2, 'Signature Phrases');
+    html += `<ul class="guide-list">` +
+      v.signature_phrases.map((p) => `<li>"${esc(p)}"</li>`).join('') +
+      `</ul>`;
+  }
+
+  if (v.app_copy_examples) {
+    html += h(2, 'Example Copy');
+    html += `<ul class="guide-list">` +
+      v.app_copy_examples.map((p) => `<li>${esc(p)}</li>`).join('') +
+      `</ul>`;
+  }
+
+  if (v.avoid) {
+    html += h(2, 'Avoid');
+    html += `<ul class="guide-list">` +
+      v.avoid.map((p) => `<li>${esc(p)}</li>`).join('') +
+      `</ul>`;
+  }
+
+  if (v.parent_note) {
+    html += `<div class="callout">${esc(v.parent_note)}</div>`;
+  }
+
+  return { html, headings, title: 'Voice & Tone', slug: 'voice' };
+}
+
+function buildPrinciplesPage(brand) {
+  if (!brand.principles || brand.principles.length === 0) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Principles</h1>
+  <p class="page-intro">The design and creative rules that guide every decision.</p>`;
+
+  html += h(2, 'Design Principles');
+  html += `<div style="display:flex;flex-direction:column;gap:0;">`;
+  brand.principles.forEach((p, i) => {
+    const src = p.source ? ` <span style="font-size:10px;color:var(--guide-text-muted);margin-left:8px;">${esc(p.source)}</span>` : '';
+    html += `<div style="padding:24px 0;border-bottom:1px solid var(--guide-border);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:6px;">${String(i + 1).padStart(2, '0')}</div>
+      <h3 style="margin:0 0 8px;font-size:18px;color:var(--guide-text);">${esc(p.name)}${src}</h3>
+      <p style="margin:0;font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:560px;">${esc(p.description)}</p>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Also render toldwell_inheritance if present
+  if (brand.toldwell_inheritance) {
+    html += h(2, 'Parent Brand Relationship');
+    html += renderDefList(brand.toldwell_inheritance);
+  }
+
+  return { html, headings, title: 'Principles', slug: 'principles' };
+}
+
+function buildColorPage(brand) {
+  const groups = colorGroups(brand);
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Color</h1>
+  <p class="page-intro">The complete color system — palette groups, semantic surfaces, and role aliases.</p>`;
+
+  for (const group of groups) {
+    const groupColors = brand.colors[group];
+    const entries = Object.entries(groupColors);
+    const isCameraSlots = group.includes('camera') || group.includes('slot');
+
+    html += h(2, prettyKey(group));
+
+    if (isCameraSlots) {
+      // Specialized slot color grid
+      html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">${esc(brand.atmosphere?.one_liner || '')} Eight camera identification colors — used as caption text in Ink look, border in Outline.</p>`;
+      html += `<div class="slot-grid">`;
+      entries.forEach(([name, def]) => {
+        const on = textOnBg(def.hex);
+        const rgb = hexToRgb(def.hex);
+        html += `<div class="slot-card" data-copy="${esc(def.hex)}" style="cursor:pointer;" title="Click to copy ${esc(def.hex)}">
+          <div class="slot-swatch" style="background:${esc(def.hex)};"></div>
+          <div class="slot-meta">
+            <div class="slot-name">${esc(name.replace('slot-', ''))}</div>
+            <div class="slot-hex">${esc(def.hex)}</div>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+      if (entries[0]) {
+        html += `<div class="guide-table-wrap"><table class="guide-table">
+          <thead><tr><th>Name</th><th>Hex</th><th>RGB</th><th>Role</th></tr></thead>
+          <tbody>${entries.map(([n, d]) => `<tr>
+            <td><strong>${esc(n)}</strong></td>
+            <td><code>${esc(d.hex)}</code></td>
+            <td style="font-family:var(--guide-font-mono);font-size:11px;color:var(--guide-text-secondary);">${hexToRgb(d.hex) || ''}</td>
+            <td style="color:var(--guide-text-secondary);">${esc(d.role || '')}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      }
+      continue;
+    }
+
+    // Hero swatch = first color in group
+    if (entries.length > 0) {
+      const [firstName, firstDef] = entries[0];
+      const on = textOnBg(firstDef.hex);
+      // Add a subtle border for very dark swatches so they're visible on dark guide backgrounds
+      const needsBorder = parseInt(firstDef.hex.replace('#','').slice(0,2), 16) < 30;
+      const borderStyle = needsBorder ? 'border:1px solid #333;' : '';
+      html += `<div class="swatch-hero" data-copy="${esc(firstDef.hex)}" style="background:${esc(firstDef.hex)};cursor:pointer;${borderStyle}" title="Click to copy">
+        <div class="swatch-info">
+          <div class="swatch-name" style="color:${on === 'dark' ? '#000' : '#fff'};">${esc(firstName)}</div>
+          <div class="swatch-hex" style="color:${on === 'dark' ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.65)'};">${esc(firstDef.hex)}</div>
+          ${firstDef.role ? `<div class="swatch-role" style="color:${on === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)'};">${esc(firstDef.role)}</div>` : ''}
+        </div>
+        <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
+      </div>`;
+    }
+
+    if (entries.length > 1) {
+      html += `<div class="swatch-grid">`;
+      entries.slice(1).forEach(([name, def]) => {
+        const on = textOnBg(def.hex);
+        const rgb = hexToRgb(def.hex);
+        const needsBorder2 = parseInt((def.hex || '').replace('#','').slice(0,2)||'ff', 16) < 30;
+        html += `<div class="swatch-card" data-copy="${esc(def.hex)}" title="Click to copy ${esc(def.hex)}">
+          <div class="swatch-color" style="background:${esc(def.hex)};${needsBorder2 ? 'border-bottom:1px solid #333;' : ''}">
+            <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
+          </div>
+          <div class="swatch-meta">
+            <div class="swatch-name">${esc(name)}</div>
+            <div class="swatch-hex">${esc(def.hex)}</div>
+            ${rgb ? `<div class="swatch-rgb">RGB ${rgb}</div>` : ''}
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    // Role note below group
+    if (entries.length > 0 && entries[0][1].role) {
+      html += `<p style="font-size:12px;color:var(--guide-text-muted);margin-top:12px;">${esc(entries[0][1].role)}</p>`;
+    }
+  }
+
+  // Surfaces
+  if (brand.surfaces) {
+    html += h(2, 'Surfaces');
+    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">Semantic surface tokens — the name describes the role, not the appearance.</p>`;
+    html += `<div class="swatch-grid">`;
+    for (const [name, def] of Object.entries(brand.surfaces)) {
+      const on = textOnBg(def.value);
+      const rgb = hexToRgb(def.value);
+      html += `<div class="swatch-card" data-copy="${esc(def.value)}" title="Click to copy ${esc(def.value)}">
+        <div class="swatch-color" style="background:${esc(def.value)};border-bottom:1px solid var(--guide-card-border);">
+          <div class="swatch-copy-hint" style="color:${on === 'dark' ? '#000' : '#fff'};">Copy</div>
+        </div>
+        <div class="swatch-meta">
+          <div class="swatch-name">${esc(name)}</div>
+          <div class="swatch-hex">${esc(def.value)}</div>
+          ${rgb ? `<div class="swatch-rgb">${esc(def.role || '')}</div>` : ''}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Role aliases
+  if (brand.colors.roles) {
+    html += h(2, 'Role Aliases');
+    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">Standard semantic roles mapped to palette entries.</p>`;
+    html += `<div class="guide-table-wrap"><table class="guide-table">
+      <thead><tr><th>Role</th><th>Maps To</th></tr></thead>
+      <tbody>${Object.entries(brand.colors.roles).map(([role, target]) =>
+        `<tr><td><code>${esc(role)}</code></td><td style="color:var(--guide-text-secondary);">${esc(target)}</td></tr>`
+      ).join('')}</tbody>
+    </table></div>`;
+  }
+
+  // Selection
+  if (brand.colors.selection) {
+    html += h(2, 'Text Selection');
+    html += `<div style="display:flex;gap:12px;margin-bottom:24px;">
+      <div style="padding:12px 20px;border-radius:8px;font-size:14px;user-select:all;background:${esc(brand.colors.selection.background)};color:${esc(brand.colors.selection.text)};">
+        Select this text to preview
+      </div>
+    </div>`;
+  }
+
+  return { html, headings, title: 'Color', slug: 'color' };
+}
+
+function buildTypographyPage(brand) {
+  const typo = brand.typography;
+  if (!typo) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Typography</h1>
+  <p class="page-intro">Typefaces, scale, and the rules that make text feel like the brand.</p>`;
+
+  // Font families
+  html += h(2, 'Typefaces');
+  for (const [role, f] of Object.entries(typo.fonts)) {
+    const weights = f.weights ? f.weights.join(', ') : (f.variants ? f.variants.join(', ') : '');
+    html += `<div style="margin-bottom:32px;padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:12px;">${esc(role)}</div>
+      <div style="font-size:40px;font-weight:400;line-height:1.1;color:var(--guide-text);margin-bottom:8px;">${esc(f.family)}</div>
+      <div style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:4px;">${esc(f.role)}</div>
+      ${weights ? `<div style="font-size:11px;color:var(--guide-text-muted);">Weights: ${esc(weights)}</div>` : ''}
+      ${f.source ? `<div style="font-size:11px;color:var(--guide-text-muted);margin-top:4px;">Source: ${esc(f.source)}</div>` : ''}
+    </div>`;
+  }
+
+  // Type scale
+  if (typo.scale && typo.scale.length > 0) {
+    html += h(2, 'Type Scale');
+    if (typo.ratio) {
+      for (const [k, v] of Object.entries(typo.ratio)) {
+        html += `<p style="font-size:12px;color:var(--guide-text-muted);margin-bottom:16px;"><strong>${esc(prettyKey(k))}:</strong> ${esc(v)}</p>`;
+      }
+    }
+
+    // Build font loading hints based on fonts in scale
+    const fontFamilies = [...new Set(typo.scale.map((s) => s.font))];
+    const googleFonts = fontFamilies.filter((f) => f === 'Instrument Serif' || f === 'Red Hat Display');
+    const fontImports = googleFonts.length
+      ? `<style>@import url('https://fonts.googleapis.com/css2?${googleFonts.map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600;700&`).join('')}display=swap');</style>`
+      : '';
+
+    html += fontImports;
+
+    html += `<div class="type-specimens">`;
+    for (const s of typo.scale) {
+      const fontStack = s.font === 'Belwe' ? `'Belwe', Georgia, serif`
+        : s.font === 'Red Hat Display' ? `'Red Hat Display', system-ui, sans-serif`
+        : s.font === 'Instrument Serif' ? `'Instrument Serif', Georgia, serif`
+        : s.font === 'SF Pro' ? `-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif`
+        : s.font === 'SF Mono' ? `"SF Mono", "Menlo", monospace`
+        : `${s.font}, system-ui, sans-serif`;
+
+      const ls = brand.typography.letter_spacing;
+      let letterSpacing = '0';
+      if (ls) {
+        if (ls[s.name]) letterSpacing = ls[s.name];
+        else if (s.name.startsWith('display')) letterSpacing = ls.display || ls['display-xxl'] || '0';
+        else if (/^h[1-5]$/.test(s.name)) letterSpacing = ls.heading || '0';
+        else if (s.name.startsWith('body')) letterSpacing = ls.body || '0';
+        else letterSpacing = ls.default || ls.label || '0';
+      }
+
+      const sampleText = s.size >= 60 ? (brand.meta.tagline || brand.meta.name || 'Display Text')
+        : s.size >= 30 ? (s.use || 'The quick brown fox')
+        : (s.use || 'The quick brown fox jumps over the lazy dog');
+
+      html += `<div class="type-specimen">
+        <div class="type-specimen-meta">
+          <span class="type-specimen-name">${esc(s.name)}</span>
+          <span class="type-specimen-props">${s.size}px · ${s.weight} · ${s.line_height} lh</span>
+          <span class="type-specimen-use">${esc(s.use || '')}</span>
+        </div>
+        <div class="type-specimen-text" style="font-family:${fontStack};font-size:${s.size > 80 ? 60 : s.size}px;font-weight:${s.weight};line-height:${s.line_height};letter-spacing:${esc(letterSpacing)};overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+          ${esc(sampleText)}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Dynamic type (Tiles)
+  if (typo.dynamic) {
+    html += h(2, 'Dynamic Scale');
+    html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">These sizes are computed at runtime from tile dimensions — no fixed token.</p>`;
+    html += renderDefList(typo.dynamic);
+  }
+
+  // Letter spacing
+  if (typo.letter_spacing && Object.keys(typo.letter_spacing).length > 0) {
+    html += h(2, 'Letter Spacing');
+    html += `<div class="guide-table-wrap"><table class="guide-table">
+      <thead><tr><th>Token</th><th>Value</th></tr></thead>
+      <tbody>${Object.entries(typo.letter_spacing).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td style="font-family:var(--guide-font-mono);font-size:12px;">${esc(v)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  // ink_vs_toldwell note (Tiles)
+  if (typo.ink_vs_toldwell) {
+    html += `<div class="callout">${esc(typo.ink_vs_toldwell.note || JSON.stringify(typo.ink_vs_toldwell))}</div>`;
+  }
+
+  return { html, headings, title: 'Typography', slug: 'typography' };
+}
+
+function buildShapePage(brand) {
+  const layout = brand.layout;
+  if (!layout) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Shape &amp; Spacing</h1>
+  <p class="page-intro">Corner radii, spacing scale, and elevation.</p>`;
+
+  html += `<div class="callout">${esc(brand.atmosphere?.shape_language || '')}</div>`;
+
+  // Radii
+  if (layout.radii) {
+    html += h(2, 'Corner Radii');
+    html += `<div class="shape-grid">`;
+    const size = 72;
+    const namedRadii = { ...(layout.radii || {}), ...(layout.named_radii || {}) };
+    for (const [name, val] of Object.entries(namedRadii)) {
+      const r = typeof val === 'number' ? val : parseInt(String(val));
+      const displayR = Math.min(r, size / 2);
+      html += `<div class="shape-item">
+        <div class="shape-name">${esc(name)}</div>
+        <div class="shape-box" style="width:${size}px;height:${size}px;border-radius:${displayR}px;"></div>
+        <div class="shape-label">${typeof val === 'number' ? val + 'px' : esc(String(val))}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Spacing
+  if (layout.spacing) {
+    html += h(2, 'Spacing Scale');
+    html += `<div class="spacing-list">`;
+    const baseUnit = layout['base-unit'] || layout.base_unit || 4;
+    const entries = Object.entries(layout.spacing);
+    const maxVal = Math.max(...entries.map(([, v]) => Number(v)));
+    for (const [k, v] of entries) {
+      const pct = Math.min((Number(v) / maxVal) * 280, 280);
+      html += `<div class="spacing-item">
+        <div class="spacing-token">--spacing-${esc(k)}</div>
+        <div class="spacing-bar-wrap">
+          <div class="spacing-bar${Number(v) >= 64 ? ' large' : ''}" style="width:${pct}px;"></div>
+        </div>
+        <div class="spacing-value">${v}px</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (layout.semantic_spacing && Object.keys(layout.semantic_spacing).length > 0) {
+    html += h(3, 'Semantic Spacing');
+    html += renderDefList(layout.semantic_spacing);
+  }
+
+  // Shadows / depth
+  const depth = brand.depth;
+  if (depth) {
+    html += h(2, 'Elevation &amp; Depth');
+    if (depth.notes) html += `<div class="callout">${esc(depth.notes)}</div>`;
+    if (depth.shadows) {
+      html += `<div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th>Token</th><th>Value</th></tr></thead>
+        <tbody>${Object.entries(depth.shadows).map(([k, v]) => `<tr>
+          <td><code>--shadow-${esc(k)}</code></td>
+          <td style="font-family:var(--guide-font-mono);font-size:11px;color:var(--guide-text-secondary);max-width:400px;word-break:break-all;">${esc(v)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    }
+  }
+
+  // Grid templates (Tiles)
+  if (layout['grid-templates']) {
+    html += h(2, 'Grid Templates');
+    html += renderDefList(layout['grid-templates']);
+  }
+
+  // Responsive breakpoints
+  if (brand.responsive) {
+    html += h(2, 'Responsive Breakpoints');
+    if (brand.responsive.notes) html += `<p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">${esc(brand.responsive.notes)}</p>`;
+    html += `<div class="guide-table-wrap"><table class="guide-table">
+      <thead><tr><th>Name</th><th>Value</th></tr></thead>
+      <tbody>${Object.entries(brand.responsive.breakpoints).map(([k, v]) =>
+        `<tr><td><strong>${esc(k)}</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">${typeof v === 'number' ? v + 'px' : esc(String(v))}</td></tr>`
+      ).join('')}</tbody>
+    </table></div>`;
+  }
+
+  return { html, headings, title: 'Shape & Spacing', slug: 'shape' };
+}
+
+function buildComponentsPage(brand) {
+  if (!brand.components) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Components</h1>
+  <p class="page-intro">Token-driven component specifications with live examples.</p>`;
+
+  for (const [group, body] of Object.entries(brand.components)) {
+    html += h(2, prettyKey(group));
+
+    if (group === 'buttons' && typeof body === 'object') {
+      html += `<div class="component-demos">`;
+      for (const [variant, def] of Object.entries(body)) {
+        if (typeof def !== 'object') continue;
+        const bg = def.background === 'transparent' ? 'transparent' : (def.background || '#ccc');
+        const color = def.text_color || (textOnBg(bg === 'transparent' ? '#fff' : bg) === 'dark' ? '#000' : '#fff');
+        const radius = def.radius || '4px';
+        const padding = def.padding || '10px 20px';
+        const fontSize = def.font_size || '14px';
+        const weight = def.font_weight || 500;
+        const ls = def.letter_spacing || '0';
+        const tt = def.text_transform || 'none';
+        const border = def.border || (bg === 'transparent' ? '1px solid currentColor' : 'none');
+        html += `<div>
+          <button style="background:${esc(bg)};color:${esc(color)};border-radius:${esc(radius)};padding:${esc(padding)};font-size:${esc(fontSize)};font-weight:${weight};letter-spacing:${esc(ls)};text-transform:${esc(tt)};border:${esc(border)};font-family:var(--guide-font-ui);cursor:pointer;">${esc(variant)}</button>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">${esc(variant)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+      html += renderComponentTokenTable(body);
+
+    } else if (group === 'cards' && typeof body === 'object') {
+      html += `<div class="component-demos" style="align-items:flex-start;gap:16px;flex-wrap:wrap;">`;
+      for (const [variant, def] of Object.entries(body)) {
+        if (typeof def !== 'object') continue;
+        const bg = def.background || '#f2f2f2';
+        const radius = def.radius || '8px';
+        const padding = def.padding || '24px';
+        const shadow = def.shadow ? `var(--shadow-${def.shadow})` : 'none';
+        html += `<div style="background:${esc(bg)};border-radius:${esc(radius)};padding:${esc(padding)};box-shadow:${esc(shadow)};border:1px solid var(--guide-border);min-width:160px;max-width:200px;">
+          <div style="font-size:11px;font-weight:600;color:var(--guide-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">${esc(variant)}</div>
+          <div style="font-size:13px;color:var(--guide-text);">${esc(brand.meta.name)} card surface</div>
+        </div>`;
+      }
+      html += `</div>`;
+
+    } else if (group === 'tags' && typeof body === 'object') {
+      const bg = body.background || '#f2f2f2';
+      const color = body.text_color || '#1B1B1C';
+      const radius = body.radius || '100px';
+      const padding = body.padding || '5px 15px';
+      const size = body.font_size || '12px';
+      html += `<div class="component-demos">
+        ${['Design', 'Film', 'Production', 'Narrative'].map((t) => `<span style="background:${esc(bg)};color:${esc(color)};border-radius:${esc(radius)};padding:${esc(padding)};font-size:${esc(size)};font-family:var(--guide-font-ui);">${esc(t)}</span>`).join('')}
+      </div>`;
+
+    } else if (group === 'tiles' && typeof body === 'object') {
+      // Tiles-specific tile component rendering
+      html += buildTileDemos(body);
+      html += renderComponentTokenTable(body);
+
+    } else if (group === 'controls' && typeof body === 'object') {
+      html += `<div class="component-demos">`;
+      for (const [variant, def] of Object.entries(body)) {
+        if (typeof def !== 'object') continue;
+        const bg = def.background || '#262626';
+        const color = def.text_color || '#F5F5F5';
+        const height = def.height || '34px';
+        const fontSize = def.font_size || '12px';
+        const weight = def.font_weight || 600;
+        html += `<div>
+          <div style="background:${esc(bg)};color:${esc(color)};height:${esc(height)};display:flex;align-items:center;padding:0 12px;border-radius:8px;font-size:${esc(fontSize)};font-weight:${weight};font-family:var(--guide-font-ui);">${esc(variant)}</div>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+
+    } else if (group === 'badges' && typeof body === 'object') {
+      html += `<div class="component-demos">`;
+      for (const [variant, def] of Object.entries(body)) {
+        if (typeof def !== 'object') continue;
+        const bg = def.background || '#FF9F0A';
+        const color = def.text_color || '#000';
+        const size = def.font_size || '10px';
+        const weight = def.font_weight || 700;
+        html += `<div>
+          <span style="background:${esc(bg)};color:${esc(color)};padding:3px 8px;border-radius:4px;font-size:${esc(size)};font-weight:${weight};font-family:var(--guide-font-ui);">${esc(variant)}</span>
+          <div style="font-size:10px;color:var(--guide-text-muted);margin-top:4px;text-align:center;">${esc(variant)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+
+    } else {
+      // Generic component group
+      html += renderDefList(body);
+    }
+
+    // details sub-key (Tiles components.details)
+    if (body.details && typeof body.details === 'object') {
+      html += h(3, 'Detail Measurements');
+      html += renderDefList(body.details);
+    }
+  }
+
+  return { html, headings, title: 'Components', slug: 'components' };
+}
+
+function buildTileDemos(tilesObj) {
+  let html = `<div class="tile-states-grid">`;
+  for (const [state, def] of Object.entries(tilesObj)) {
+    if (state === 'details') continue;
+    const bg = def.background || '#121212';
+    const color = def.text_color || '#F5F5F5';
+    const radius = def.radius || '12px';
+    const opacity = def.opacity !== undefined ? def.opacity : 1;
+    const captionColor = state === 'standby' ? '#ED4842' : color;
+    html += `<div class="tile-demo" style="background:${esc(bg)};border-radius:${esc(radius)};opacity:${opacity};padding:10px 10px 8px;">
+      <div class="tile-demo-caption" style="color:${esc(captionColor)};letter-spacing:1.4px;">${esc(state.toUpperCase())}</div>
+      <div class="tile-demo-value" style="color:${esc(color)};">
+        ${state === 'recording' ? 'STOP' : state === 'disabled' ? '—' : state === 'lock' ? '🔒' : '24p'}
+      </div>
+      <div class="tile-demo-state" style="color:${esc(color)};">${esc(state)}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderComponentTokenTable(body) {
+  if (!body || typeof body !== 'object') return '';
+  const entries = Object.entries(body).filter(([k, v]) => typeof v === 'object' && v !== null && k !== 'details');
+  if (entries.length === 0) return '';
+  const allKeys = [...new Set(entries.flatMap(([, v]) => Object.keys(v).filter((k) => k !== 'hover' && typeof v[k] !== 'object')))];
+  if (allKeys.length === 0) return '';
+  return `<div class="guide-table-wrap"><table class="guide-table">
+    <thead><tr><th>Variant</th>${allKeys.map((k) => `<th>${esc(prettyKey(k))}</th>`).join('')}</tr></thead>
+    <tbody>${entries.map(([name, def]) => `<tr>
+      <td><strong>${esc(name)}</strong></td>
+      ${allKeys.map((k) => {
+        const v = def[k];
+        if (v === undefined) return '<td>—</td>';
+        if (typeof v === 'string' && /^#/.test(v)) {
+          return `<td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${esc(v)};border:1px solid rgba(128,128,128,0.3);flex-shrink:0;"></span><code>${esc(v)}</code></span></td>`;
+        }
+        return `<td style="font-size:12px;"><code>${esc(String(v))}</code></td>`;
+      }).join('')}
+    </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function buildLogoPage(brand) {
+  const logo = brand.logo;
+  const icon = brand.icon;
+  if (!logo && !icon) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Logo &amp; Icon</h1>
+  <p class="page-intro">The brand mark — usage, clearance, and what not to do.</p>`;
+
+  if (logo) {
+    const logoFile = logo.primary_svg || logo.primary;
+    if (logoFile && !logoFile.startsWith('~')) {
+      const fname = path.basename(logoFile);
+      html += h(2, 'Primary Logo');
+      html += `<div class="logo-display light">
+        <img src="assets/logo/${esc(fname)}" alt="${esc(brand.meta.name)} logo" onerror="this.style.display='none'">
+      </div>
+      <div class="logo-display dark">
+        <img src="assets/logo/${esc(fname)}" alt="${esc(brand.meta.name)} logo on dark" onerror="this.style.display='none'">
+      </div>`;
+    }
+
+    if (logo.clear_space) {
+      html += `<p style="font-size:13px;color:var(--guide-text-secondary);"><strong>Clear space:</strong> ${esc(logo.clear_space)}</p>`;
+    }
+    if (logo.min_size) {
+      html += `<p style="font-size:13px;color:var(--guide-text-secondary);"><strong>Minimum size:</strong> ${esc(logo.min_size)}</p>`;
+    }
+    if (logo.donts && logo.donts.length > 0) {
+      html += h(3, "Logo Don'ts");
+      html += `<ul class="guide-list">` + logo.donts.map((d) => `<li>${esc(d)}</li>`).join('') + `</ul>`;
+    }
+    if (logo.wordmark === null) {
+      html += `<div class="callout">No wordmark file found — the app icon is the brand mark.</div>`;
+    }
+  }
+
+  if (icon) {
+    html += h(2, 'App Icon');
+    if (icon.description) {
+      html += `<div class="callout">${esc(icon.description)}</div>`;
+    }
+    if (icon.preview_png || icon.source_svg) {
+      const iconSrc = icon.preview_png ? `assets/logo/${esc(path.basename(icon.preview_png))}`
+        : `assets/logo/${esc(path.basename(icon.source_svg))}`;
+      html += `<div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+        ${['#000000', '#1C1C1E', '#F2F2F2'].map((bg) => `
+          <div style="width:120px;height:120px;border-radius:27px;background:${bg};display:flex;align-items:center;justify-content:center;border:1px solid var(--guide-border);">
+            <img src="${iconSrc}" style="width:72px;height:72px;border-radius:16px;" alt="icon" onerror="this.style.display='none'">
+          </div>`).join('')}
+      </div>`;
+    }
+    if (icon.shape) html += `<p style="font-size:13px;color:var(--guide-text-secondary);"><strong>Shape:</strong> ${esc(icon.shape)}</p>`;
+    if (icon.donts && icon.donts.length > 0) {
+      html += h(3, "Icon Don'ts");
+      html += `<ul class="guide-list">` + icon.donts.map((d) => `<li>${esc(d)}</li>`).join('') + `</ul>`;
+    }
+  }
+
+  return { html, headings, title: 'Logo & Icon', slug: 'logo' };
+}
+
+function buildTileStatesPage(brand) {
+  const ts = brand.tile_states;
+  if (!ts) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Tile States</h1>
+  <p class="page-intro">Every visual state a tile can be in — and what it means.</p>`;
+
+  html += `<div class="tile-states-grid">`;
+  for (const [state, def] of Object.entries(ts)) {
+    const bg = def.fill || (def.opacity !== undefined ? '#121212' : '#121212');
+    const color = def.text || '#F5F5F5';
+    const opacity = def.opacity !== undefined ? def.opacity : 1;
+    const captionColor = state === 'standby' ? '#ED4842'
+      : (def.caption && def.caption.startsWith('#')) ? def.caption : color;
+    const value = state === 'recording' ? 'STOP'
+      : state === 'disabled' ? '—'
+      : state === 'locked' ? '—'
+      : state === 'demo' ? '24p'
+      : state === 'test-mode' ? '24p'
+      : '24p';
+    html += `<div class="tile-demo" style="background:${esc(bg)};border-radius:12px;opacity:${opacity};">
+      <div class="tile-demo-caption" style="color:${esc(captionColor)};">${state === 'locked' ? 'ND' : esc(state.toUpperCase()).slice(0, 6)}</div>
+      <div class="tile-demo-value" style="color:${esc(color)};">${value}</div>
+      <div class="tile-demo-state" style="color:${esc(color)};">${esc(state)}</div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // State table
+  html += `<div class="guide-table-wrap"><table class="guide-table">
+    <thead><tr><th>State</th><th>Fill</th><th>Opacity</th><th>Description</th></tr></thead>
+    <tbody>`;
+  for (const [state, def] of Object.entries(ts)) {
+    const bg = def.fill || '#121212';
+    html += `<tr>
+      <td><strong>${esc(state)}</strong></td>
+      <td>${def.fill ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${esc(def.fill)};border:1px solid rgba(128,128,128,0.3);"></span><code>${esc(def.fill)}</code></span>` : '—'}</td>
+      <td>${def.opacity !== undefined ? def.opacity : 'full'}</td>
+      <td style="color:var(--guide-text-secondary);">${esc(def.description || '')}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div>`;
+
+  if (ts.locked && ts.locked.locked_tile_fill) {
+    html += `<div class="callout"><strong>Lock tile fill:</strong> ${esc(ts.locked.locked_tile_fill)} — yellow is the safety signal. User-overridable in Settings → Appearance.</div>`;
+  }
+
+  return { html, headings, title: 'Tile States', slug: 'components' };
+}
+
+function buildImageryPage(brand, assetsDir) {
+  const photosDir = assetsDir ? path.join(assetsDir, 'photos') : null;
+  const photos = listFiles(photosDir, ['.jpg', '.jpeg', '.png', '.webp']);
+  const screensDir = assetsDir ? path.join(assetsDir, 'screens') : null;
+  const screens = listFiles(screensDir, ['.jpg', '.jpeg', '.png', '.webp']);
+  if (photos.length === 0 && screens.length === 0) return null;
+
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Imagery</h1>
+  <p class="page-intro">Photography and screenshots that represent the brand in context.</p>`;
+
+  if (photos.length > 0) {
+    html += h(2, 'Photography');
+    html += `<div class="image-grid">`;
+    for (const f of photos) {
+      const caption = f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ');
+      html += `<div class="image-grid-item">
+        <img src="assets/photos/${esc(f)}" alt="${esc(caption)}" loading="lazy">
+        <div class="image-caption">${esc(caption)}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (screens.length > 0) {
+    html += h(2, 'App Screenshots');
+    html += `<div class="image-grid">`;
+    for (const f of screens) {
+      const caption = f.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ').replace(/^\d+-/, '');
+      html += `<div class="image-grid-item">
+        <img src="assets/screens/${esc(f)}" alt="${esc(caption)}" loading="lazy">
+        <div class="image-caption">${esc(caption)}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  return { html, headings, title: 'Imagery', slug: 'imagery' };
+}
+
+function buildGuidelinesPage(brand) {
+  const g = brand.guidelines;
+  if (!g) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Do's &amp; Don'ts</h1>
+  <p class="page-intro">The rules — what to do and what to avoid.</p>`;
+
+  html += `<div class="dos-donts">
+    <div class="dos-donts-col do">
+      <div class="dos-donts-header do">Do</div>
+      <ul class="dos-donts-list">${(g.do || []).map((item) => `<li>${esc(item.replace(/^Do[\s:]*/i, ''))}</li>`).join('')}</ul>
+    </div>
+    <div class="dos-donts-col dont">
+      <div class="dos-donts-header dont">Don't</div>
+      <ul class="dos-donts-list">${(g.dont || []).map((item) => `<li>${esc(item.replace(/^Don't[\s:]*/i, ''))}</li>`).join('')}</ul>
+    </div>
+  </div>`;
+
+  return { html, headings, title: "Do's & Don'ts", slug: 'guidelines' };
+}
+
+function buildAgentsPage(brand, opts) {
+  const agent = brand.agent;
+  if (!agent) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">For Agents</h1>
+  <p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p>`;
+
+  if (agent.quick_reference) {
+    html += h(2, 'Quick Reference');
+    html += `<pre>${esc(Object.entries(agent.quick_reference).map(([k, v]) => `${k}: ${v}`).join('\n'))}</pre>`;
+  }
+
+  if (agent.prompts && agent.prompts.length > 0) {
+    html += h(2, 'Example Prompts');
+    for (const p of agent.prompts) {
+      html += `<div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">${esc(p)}</div>`;
+    }
+  }
+
+  // Link to DESIGN.md
+  html += h(2, 'DESIGN.md');
+  html += `<p style="font-size:14px;color:var(--guide-text-secondary);margin-bottom:16px;">The machine-readable brand spec follows the <a href="https://github.com/google-labs-code/design.md">Google DESIGN.md</a> format and is intended for direct inclusion in AI agent context.</p>`;
+  html += `<a class="download-card" href="downloads/DESIGN.md" download style="display:inline-block;margin-bottom:24px;">
+    <div class="dl-icon">📄</div>
+    <div class="dl-name">DESIGN.md</div>
+    <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
+  </a>`;
+
+  return { html, headings, title: 'For Agents', slug: 'agents' };
+}
+
+function buildResourcesPage(brand, opts) {
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+
+  let html = `<h1 class="page-title">Resources</h1>
+  <p class="page-intro">Download brand assets, tokens, and design files.</p>`;
+
+  html += h(2, 'Design Tokens');
+  html += `<div class="download-grid">
+    <a class="download-card" href="downloads/tokens.css" download>
+      <div class="dl-icon">🎨</div>
+      <div class="dl-name">tokens.css</div>
+      <div class="dl-desc">CSS custom properties — drop into any project</div>
+    </a>
+    <a class="download-card" href="downloads/tokens.json" download>
+      <div class="dl-icon">📦</div>
+      <div class="dl-name">tokens.json</div>
+      <div class="dl-desc">W3C DTCG 2025.10 format — Style Dictionary</div>
+    </a>
+    <a class="download-card" href="downloads/tailwind.css" download>
+      <div class="dl-icon">💨</div>
+      <div class="dl-name">tailwind.css</div>
+      <div class="dl-desc">Tailwind v4 @theme block</div>
+    </a>
+    <a class="download-card" href="downloads/DESIGN.md" download>
+      <div class="dl-icon">🤖</div>
+      <div class="dl-name">DESIGN.md</div>
+      <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
+    </a>
+  </div>`;
+
+  if (brand.meta.url) {
+    html += h(2, 'Links');
+    const links = [
+      brand.meta.url && ['Brand Website', brand.meta.url],
+      brand.meta.app_store_url && ['App Store', brand.meta.app_store_url],
+      brand.meta.capabilities_deck && ['Capabilities Deck', brand.meta.capabilities_deck],
+      brand.meta.inquiry_form && ['Inquiry Form', brand.meta.inquiry_form],
+    ].filter(Boolean);
+    html += `<ul class="guide-list">` + links.map(([label, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('') + `</ul>`;
+  }
+
+  // Generic unknown sections that belong as reference
+  const knownKeys = new Set(['meta', 'atmosphere', 'colors', 'surfaces', 'typography', 'components',
+    'layout', 'depth', 'guidelines', 'responsive', 'agent', 'voice', 'narrative', 'principles',
+    'logo', 'icon', 'tile_states', 'cameras', 'platforms', 'toldwell_inheritance']);
+
+  // services, process, clients, endorsements → render here
+  const extra = Object.entries(brand).filter(([k]) => !knownKeys.has(k));
+  for (const [k, v] of extra) {
+    html += h(2, prettyKey(k));
+    html += renderDefList(v);
+  }
+
+  return { html, headings, title: 'Resources', slug: 'resources' };
+}
+
+// Extra pages for brand-specific rich sections
+function buildServicesPage(brand) {
+  if (!brand.services) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+  let html = `<h1 class="page-title">Services</h1>
+  <p class="page-intro">The types of work Toldwell creates.</p>`;
+  html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px;">`;
+  for (const [key, s] of Object.entries(brand.services)) {
+    html += `<div style="padding:24px;background:var(--guide-card-bg);border:1px solid var(--guide-card-border);border-radius:var(--guide-radius);">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:6px;">${esc(s.role || '')}</div>
+      <div style="font-size:17px;font-weight:600;margin-bottom:12px;color:var(--guide-text);">${esc(s.name)}</div>
+      <ul style="margin:0;padding:0 0 0 16px;font-size:12px;color:var(--guide-text-secondary);line-height:1.6;">
+        ${(s.examples || []).map((e) => `<li>${esc(e)}</li>`).join('')}
+      </ul>
+    </div>`;
+  }
+  html += `</div>`;
+  if (brand.clients) {
+    html += h(2, 'Notable Clients');
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;">`;
+    for (const [cat, list] of Object.entries(brand.clients)) {
+      html += `<div><div style="font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--guide-text-muted);margin-bottom:8px;">${esc(prettyKey(cat))}</div>
+        <ul style="margin:0;padding:0;list-style:none;">
+          ${list.map((c) => `<li style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--guide-border);color:var(--guide-text);">${esc(c)}</li>`).join('')}
+        </ul>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  if (brand.endorsements) {
+    html += h(2, 'Endorsements');
+    html += `<div style="display:flex;flex-direction:column;gap:16px;">`;
+    for (const e of brand.endorsements) {
+      html += `<blockquote style="margin:0;padding:20px 24px;background:var(--guide-card-bg);border-left:3px solid var(--guide-accent);border-radius:0 var(--guide-radius) var(--guide-radius) 0;">
+        <p style="margin:0 0 10px;font-size:14px;line-height:1.65;color:var(--guide-text);font-style:italic;">"${esc(e.quote)}"</p>
+        <footer style="font-size:12px;color:var(--guide-text-secondary);">— <strong>${esc(e.name)}</strong>${e.role ? `, ${esc(e.role)}` : ''}${e.org ? `, ${esc(e.org)}` : ''}</footer>
+      </blockquote>`;
+    }
+    html += `</div>`;
+  }
+  return { html, headings, title: 'Work', slug: 'services' };
+}
+
+function buildCamerasPage(brand) {
+  if (!brand.cameras && !brand.platforms) return null;
+  const headings = [];
+  const h = (level, text) => {
+    const id = slugify(text);
+    headings.push({ level, id, text });
+    return `<h${level} class="${level === 2 ? 'section-heading' : 'subsection-heading'}" id="${id}">${esc(text)}</h${level}>`;
+  };
+  let html = `<h1 class="page-title">Camera Support &amp; Platforms</h1>
+  <p class="page-intro">Supported cameras, protocols, and platform details.</p>`;
+
+  if (brand.cameras) {
+    html += h(2, 'Supported Cameras');
+    if (brand.cameras.note) html += `<p style="font-size:13px;color:var(--guide-text-muted);margin-bottom:16px;">${esc(brand.cameras.note)}</p>`;
+    for (const [mfr, models] of Object.entries(brand.cameras.supported || {})) {
+      html += h(3, prettyKey(mfr));
+      html += `<div class="guide-table-wrap"><table class="guide-table">
+        <thead><tr><th>Model</th><th>Protocol</th><th>Confirmed</th></tr></thead>
+        <tbody>${(Array.isArray(models) ? models : [models]).map((m) => `<tr>
+          <td>${esc(m.model || m.name || '')}</td>
+          <td style="font-size:12px;color:var(--guide-text-secondary);">${esc(m.protocol || '')}</td>
+          <td style="font-size:12px;">${esc(String(m.confirmed || ''))}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    }
+  }
+
+  if (brand.platforms) {
+    html += h(2, 'Platforms');
+    html += renderDefList(brand.platforms);
+  }
+
+  return { html, headings, title: 'Camera Support', slug: 'cameras' };
+}
+
+// ─── Index page (redirects to overview) ──────────────────────────────────────
+
+function buildIndex(brand, pages, opts) {
+  const name = esc(brand.meta.name);
+  const tagline = esc(brand.meta.tagline || '');
+  const logoSrc = opts.logoSrc || null;
+  const topbarLogoHTML = logoSrc
+    ? `<img class="topbar-logo" src="assets/logo/${esc(path.basename(logoSrc))}" alt="${name} logo">`
+    : '';
+
+  const isTiles = brand.meta && brand.meta.name === 'Tiles';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${name} Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+  <header class="guide-topbar">
+    ${topbarLogoHTML}
+    <span class="brand-name">${name}</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+  <nav class="guide-sidebar">
+    ${buildNav(brand, pages).replace(/\.\.\/([^"]+)/g, '$1')}
+  </nav>
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <h1 class="page-title" style="font-size:48px;margin-bottom:8px;">${name}</h1>
+      <p class="page-intro">${tagline}</p>
+      ${brand.atmosphere?.one_liner ? `<div class="callout" style="margin-bottom:40px;">${esc(brand.atmosphere.one_liner)}</div>` : ''}
+      <div class="download-grid">
+        ${pages.slice(0, 8).map((p) => `
+        <a class="download-card" href="${p.slug}.html">
+          <div class="dl-name">${esc(p.title)}</div>
+          <div class="dl-desc" style="margin-top:4px;"></div>
+        </a>`).join('')}
+      </div>
+    </article>
+  </main>
+</div>
+</body>
+</html>`;
+}
+
+// ─── Main export ──────────────────────────────────────────────────────────────
+
+/**
+ * buildGuide(brand, opts)
+ *
+ * opts: {
+ *   brandId: string,
+ *   root: string,          // brand root dir
+ *   guideDir: string,      // output dir (root/guide/)
+ *   tokensCSS: string,     // path to tokens.css
+ *   tailwindCSS: string,
+ *   tokensJSON: string,
+ *   designMD: string,
+ *   assetsDir: string,     // brand assets dir (root/assets/)
+ *   logoSrc: string|null,  // relative path to logo for topbar
+ * }
+ */
+function buildGuide(brand, opts) {
+  const { guideDir, root, assetsDir } = opts;
+
+  ensureDir(guideDir);
+
+  // ─── Write global CSS ───────────────────────────────────────────────────────
+  fs.writeFileSync(path.join(guideDir, '_guide.css'), globalCSS(brand));
+
+  // ─── Copy tokens.css into guide/ root (for pages to reference as ../tokens.css) ─
+  // We write tokens.css at guideDir/../tokens.css (the brand root) which already exists.
+  // The pages link to it relatively.
+
+  // ─── Copy assets into guide/assets/ ────────────────────────────────────────
+  const guideAssets = path.join(guideDir, 'assets');
+  if (assetsDir && fs.existsSync(assetsDir)) {
+    // photos, screens, logo — copy for img references
+    for (const sub of ['photos', 'screens', 'logo']) {
+      const src = path.join(assetsDir, sub);
+      if (fs.existsSync(src)) copyDir(src, path.join(guideAssets, sub));
+    }
+    // fonts
+    const fontsDir = path.join(assetsDir, 'fonts');
+    if (fs.existsSync(fontsDir)) copyDir(fontsDir, path.join(guideAssets, 'fonts'));
+  }
+
+  // Also copy root assets (toldwell-wordmark.svg etc.) if at repo root
+  const rootAssets = path.join(root, 'assets');
+  if (rootAssets !== assetsDir && fs.existsSync(rootAssets)) {
+    for (const sub of ['photos', 'logo']) {
+      const src = path.join(rootAssets, sub);
+      if (fs.existsSync(src)) copyDir(src, path.join(guideAssets, sub));
+    }
+    // Copy wordmark SVGs
+    for (const f of listFiles(rootAssets, ['.svg'])) {
+      fs.copyFileSync(path.join(rootAssets, f), path.join(guideAssets, f));
+    }
+  }
+
+  // ─── Downloads folder ───────────────────────────────────────────────────────
+  const downloads = path.join(guideDir, 'downloads');
+  ensureDir(downloads);
+  for (const [src, name] of [
+    [opts.tokensCSS, 'tokens.css'],
+    [opts.tailwindCSS, 'tailwind.css'],
+    [opts.tokensJSON, 'tokens.json'],
+    [opts.designMD, 'DESIGN.md'],
+  ]) {
+    if (src && fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(downloads, name));
+    }
+  }
+
+  // ─── Determine logo for topbar ──────────────────────────────────────────────
+  const logoSrc = opts.logoSrc || (() => {
+    // Try guide/assets/logo first
+    const logoDir = path.join(guideAssets, 'logo');
+    if (fs.existsSync(logoDir)) {
+      const svgs = listFiles(logoDir, ['.svg']);
+      const pngs = listFiles(logoDir, ['.png']);
+      if (svgs.length > 0) return `assets/logo/${svgs[0]}`;
+      if (pngs.length > 0) return `assets/logo/${pngs[0]}`;
+    }
+    // Root assets
+    const rootSvgs = listFiles(rootAssets, ['.svg']);
+    if (rootSvgs.length > 0) return `assets/${rootSvgs[0]}`;
+    return null;
+  })();
+
+  // ─── Build pages ────────────────────────────────────────────────────────────
+  const isTiles = brand.meta?.name === 'Tiles';
+
+  const rawPages = [
+    buildOverviewPage(brand),
+    buildVoicePage(brand),
+    buildPrinciplesPage(brand),
+    buildColorPage(brand),
+    buildTypographyPage(brand),
+    buildShapePage(brand),
+    isTiles ? buildTileStatesPage(brand) : buildComponentsPage(brand),
+    !isTiles ? buildComponentsPage(brand) : null,
+    buildLogoPage(brand),
+    buildImageryPage(brand, assetsDir),
+    buildGuidelinesPage(brand),
+    isTiles ? buildCamerasPage(brand) : buildServicesPage(brand),
+    buildAgentsPage(brand, opts),
+    buildResourcesPage(brand, opts),
+  ].filter(Boolean);
+
+  // Deduplicate by slug (tile states and components both use 'components')
+  const seen = new Set();
+  const pages = rawPages.filter((p) => {
+    if (seen.has(p.slug)) return false;
+    seen.add(p.slug);
+    return true;
+  });
+
+  const nav = buildNav(brand, pages);
+
+  // ─── Write pages ────────────────────────────────────────────────────────────
+  for (const page of pages) {
+    const toc = buildTOC(page.headings);
+    const breadcrumb = `<a href="index.html">${esc(brand.meta.name)}</a><span>/</span> ${esc(page.title)}`;
+    const html = pageShell(brand, {
+      title: page.title,
+      slug: page.slug,
+      nav,
+      content: page.html,
+      toc,
+      breadcrumb,
+      logoSrc,
+    });
+    fs.writeFileSync(path.join(guideDir, `${page.slug}.html`), html);
+  }
+
+  // ─── Write index ─────────────────────────────────────────────────────────
+  // Index lives at guide/index.html; nav links from index to pages/xxx.html
+  const indexHtml = buildIndex(brand, pages, { logoSrc });
+  fs.writeFileSync(path.join(guideDir, 'index.html'), indexHtml);
+
+  // ─── Write a redirect shim so guide/pages/X.html relative links work ────
+  // We already output pages into guide/pages/ and navigation uses ../X.html
+  // But the index nav generates X.html — fix it to pages/X.html from index
+  // Update: index nav already resolves via buildNav replacement above.
+
+  console.log(`  ✓ guide/ (${pages.length} pages → ${path.relative(process.cwd(), guideDir)})`);
+}
+
+module.exports = { buildGuide };

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tile States — Tiles Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
+    <span class="brand-name">Tiles</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Tile States</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="cameras.html">Camera Support</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> Tile States</nav>
+      <h1 class="page-title">Tile States</h1>
+  <p class="page-intro">Every visual state a tile can be in — and what it means.</p><div class="tile-states-grid"><div class="tile-demo" style="background:#121212;border-radius:12px;opacity:1;">
+      <div class="tile-demo-caption" style="color:#ED4842;">STANDB</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">24p</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">standby</div>
+    </div><div class="tile-demo" style="background:#FF4540;border-radius:12px;opacity:1;">
+      <div class="tile-demo-caption" style="color:#FFFFFF;">RECORD</div>
+      <div class="tile-demo-value" style="color:#FFFFFF;">STOP</div>
+      <div class="tile-demo-state" style="color:#FFFFFF;">recording</div>
+    </div><div class="tile-demo" style="background:#121212;border-radius:12px;opacity:0.28;">
+      <div class="tile-demo-caption" style="color:#F5F5F5;">DISABL</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">—</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">disabled</div>
+    </div><div class="tile-demo" style="background:#121212;border-radius:12px;opacity:0.55;">
+      <div class="tile-demo-caption" style="color:#F5F5F5;">ND</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">—</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">locked</div>
+    </div><div class="tile-demo" style="background:#4D4D4D;border-radius:12px;opacity:1;">
+      <div class="tile-demo-caption" style="color:#F5F5F5;">ENGAGE</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">24p</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">engaged</div>
+    </div><div class="tile-demo" style="background:#121212;border-radius:12px;opacity:1;">
+      <div class="tile-demo-caption" style="color:#F5F5F5;">DEMO</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">24p</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">demo</div>
+    </div><div class="tile-demo" style="background:#121212;border-radius:12px;opacity:1;">
+      <div class="tile-demo-caption" style="color:#F5F5F5;">TEST-M</div>
+      <div class="tile-demo-value" style="color:#F5F5F5;">24p</div>
+      <div class="tile-demo-state" style="color:#F5F5F5;">test-mode</div>
+    </div></div><div class="guide-table-wrap"><table class="guide-table">
+    <thead><tr><th>State</th><th>Fill</th><th>Opacity</th><th>Description</th></tr></thead>
+    <tbody><tr>
+      <td><strong>standby</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#121212;border:1px solid rgba(128,128,128,0.3);"></span><code>#121212</code></span></td>
+      <td>full</td>
+      <td style="color:var(--guide-text-secondary);">Camera connected, control available, not recording</td>
+    </tr><tr>
+      <td><strong>recording</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#FF4540;border:1px solid rgba(128,128,128,0.3);"></span><code>#FF4540</code></span></td>
+      <td>full</td>
+      <td style="color:var(--guide-text-secondary);">RecordTile only — entire tile fills red when camera is rolling</td>
+    </tr><tr>
+      <td><strong>disabled</strong></td>
+      <td>—</td>
+      <td>0.28</td>
+      <td style="color:var(--guide-text-secondary);">Camera doesn't report this property; control dims and ignores touches</td>
+    </tr><tr>
+      <td><strong>locked</strong></td>
+      <td>—</td>
+      <td>0.55</td>
+      <td style="color:var(--guide-text-secondary);">Controls are locked; value still legible; Lock tile fills locked yellow</td>
+    </tr><tr>
+      <td><strong>engaged</strong></td>
+      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#4D4D4D;border:1px solid rgba(128,128,128,0.3);"></span><code>#4D4D4D</code></span></td>
+      <td>full</td>
+      <td style="color:var(--guide-text-secondary);">ToggleTile boolean is ON (False Color, Zebra, Clean Feed, etc.)</td>
+    </tr><tr>
+      <td><strong>demo</strong></td>
+      <td>—</td>
+      <td>full</td>
+      <td style="color:var(--guide-text-secondary);">No camera connected; tile shows sample values, label reads 'demo'</td>
+    </tr><tr>
+      <td><strong>test-mode</strong></td>
+      <td>—</td>
+      <td>full</td>
+      <td style="color:var(--guide-text-secondary);">Test Mode: working demo everywhere. Yellow 'TEST' badge in top bar.</td>
+    </tr></tbody></table></div><div class="callout"><strong>Lock tile fill:</strong> #FACC1A — yellow is the safety signal. User-overridable in Settings → Appearance.</div>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

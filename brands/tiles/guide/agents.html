@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Agents — Tiles Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
+    <span class="brand-name">Tiles</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Tile States</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="cameras.html">Camera Support</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> For Agents</nav>
+      <h1 class="page-title">For Agents</h1>
+  <p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p><h2 class="section-heading" id="quick-reference">Quick Reference</h2><pre>background: #000000
+tile_fill: #121212
+primary_text: #F5F5F5
+secondary_text: #8F8F8F
+recording_red: #FF4540
+engaged_fill: #4D4D4D
+locked_yellow: #FACC1A
+tile_radius: 12pt continuous
+tile_gap: 6pt
+caption_font: SF Pro 10pt bold, uppercase, tracking 1.4
+value_font: SF Pro bold monospacedDigit, size from tile height
+display_font: none — no brand display font in the app</pre><h2 class="section-heading" id="example-prompts">Example Prompts</h2><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a Tiles-style dashboard tile: true black background, #121212 tile fill, 12pt continuous radius, uppercase 10pt bold SF Pro caption in camera's slot color (e.g. red #ED4842), bold monospacedDigit value in #F5F5F5. No border, no shadow.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Show a REC tile in recording state: #FF4540 fill, 'STOP' in white heavy SF Pro, centered in tile. Standby: black fill, red ring, 'REC' in red.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a ToggleTile (e.g. False Color) engaged: #4D4D4D fill, semibold SF Pro 15pt white label centered. Same shape as a standard tile.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Tiles on set UI: portrait iPhone, 2-column narrow grid, 6pt gaps, true black background. Identity strip (timecode + latency) across top, then ND, Shutter Dial, ISO, WB, REC.</div><h2 class="section-heading" id="design-md">DESIGN.md</h2><p style="font-size:14px;color:var(--guide-text-secondary);margin-bottom:16px;">The machine-readable brand spec follows the <a href="https://github.com/google-labs-code/design.md">Google DESIGN.md</a> format and is intended for direct inclusion in AI agent context.</p><a class="download-card" href="downloads/DESIGN.md" download style="display:inline-block;margin-bottom:24px;">
+    <div class="dl-icon">📄</div>
+    <div class="dl-name">DESIGN.md</div>
+    <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
+  </a>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+<ul class="toc-list">
+  <li class=""><a href="#quick-reference">Quick Reference</a></li>
+  <li class=""><a href="#example-prompts">Example Prompts</a></li>
+  <li class=""><a href="#design-md">DESIGN.md</a></li>
+</ul>
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

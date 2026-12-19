@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — Tiles Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
+    <span class="brand-name">Tiles</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Tile States</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="cameras.html">Camera Support</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Tiles</a><span>/</span> Overview</nav>
+      
+    <h1 class="page-title">Tiles</h1>
+    <p class="page-intro">Remote for cinema cameras</p>
+  <div class="callout">True black. Camera-colored captions. Monospaced numbers. Controls only.</div><h2 class="section-heading" id="philosophy">Philosophy</h2><p style="font-size:16px;line-height:1.75;color:var(--guide-text);max-width:600px;">Every tile represents something the connected camera actually reports. No decorative tiles. No invented values. Confirmation before destructive actions. Controls lock as a safety mode — gray but legible, never invisible.</p><h2 class="section-heading" id="narrative">Narrative</h2><h3 class="subsection-heading">What It Is</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">A native camera-control dashboard for cinema cameras. iPad, iPhone and Mac. The tool you hold while the camera rolls.</p><h3 class="subsection-heading">What It Does</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">Puts every camera's controls — exposure, REC, LUTs, monitoring, playback — on a page of tiles laid out for the job. One camera or several. Over the network, USB-C, Bluetooth, or a Wi-Fi HaLow mesh.</p><h3 class="subsection-heading">What It Never Does</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">Formats, erases, or initializes a camera's media. No code for it, anywhere.</p><h3 class="subsection-heading">Belief</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">A connected camera should behave exactly as a camera at arm's reach does. No invented values. No lag-induced mistakes.</p><h3 class="subsection-heading">Our Promise</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">The camera's own confirmation. Its own controls. As if you were standing at it.</p><h3 class="subsection-heading">Audience</h3><dl class="guide-dl"><dt>Primary</dt><dd><ul class="guide-list"><li>Focus pullers (AC/1st AC): controlling iris, ND, focus mode on the camera cart</li><li>DITs: monitoring LUTs, false color, codec on multiple cameras from base camp</li><li>DPs: checking exposure and frame rate without leaving the monitor</li><li>Video village operators: linking REC across cameras, monitoring from under a tent</li></ul></dd><dt>Secondary</dt><dd><ul class="guide-list"><li>Stream Deck / Companion operators: automating camera control from a panel</li></ul></dd></dl><h3 class="subsection-heading">Parent Brand</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;max-width:600px;">Tiles is made by Toldwell. Its App Store page and support site carry the Toldwell name. The Toldwell brand's production credibility (Chick-fil-A, Coca-Cola, Whiteboard clients) is the credential behind it.</p><h3 class="subsection-heading">Who Uses It</h3><p style="font-size:14px;color:var(--guide-text-secondary);line-height:1.65;">Focus pullers, DITs, DPs, and video village operators. Anyone who needs to reach a camera without walking to it.</p><h2 class="section-heading" id="atmosphere">Atmosphere</h2><dl class="guide-dl"><dt>Mood</dt><dd>Precision-first, instrument-grade, quietly cinematic</dd><dt>Density</dt><dd>compact</dd><dt>Shape Language</dt><dd>Continuous corner radius (12 pt, SwiftUI .continuous). Tiles read as keys — each distinct, all cohesive. No pill shapes: everything is a rounded rectangle or circle. Borderless by default (Ink look); camera-colored borders optional.</dd><dt>Depth</dt><dd>Tiles sit flat on true black; no drop shadows, no elevation. The grid IS the surface. Engaged states use a fill change, not lift.</dd></dl><div class="callout" style="margin-top:24px;">Tiles diverges significantly from Toldwell's web presence. Toldwell.com is comfortable, gold-accented, Belwe-headed. Tiles is a dark instrument UI — no Belwe, no gold, no pill buttons, no generous whitespace.</div><h2 class="section-heading" id="brand-info">Brand Info</h2><div class="guide-table-wrap"><table class="guide-table">
+    <tbody><tr><td style="font-weight:600;width:160px;">Name</td><td>Tiles</td></tr><tr><td style="font-weight:600;width:160px;">Full Name</td><td>Tiles: Camera Control</td></tr><tr><td style="font-weight:600;width:160px;">Tagline</td><td>Camera control for the set, on iPad, iPhone and Mac.</td></tr><tr><td style="font-weight:600;width:160px;">URL</td><td><a href="https://tiles.toldwell.com">https://tiles.toldwell.com</a></td></tr><tr><td style="font-weight:600;width:160px;">Contact</td><td>william@toldwell.com</td></tr><tr><td style="font-weight:600;width:160px;">Category</td><td>Photo & Video</td></tr><tr><td style="font-weight:600;width:160px;">Platforms</td><td>iPhone, iPad, Mac</td></tr><tr><td style="font-weight:600;width:160px;">Parent Brand</td><td><a href="https://toldwell.com">Toldwell</a></td></tr>
+    </tbody></table></div>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+<ul class="toc-list">
+  <li class=""><a href="#philosophy">Philosophy</a></li>
+  <li class=""><a href="#narrative">Narrative</a></li>
+  <li class=""><a href="#atmosphere">Atmosphere</a></li>
+  <li class=""><a href="#brand-info">Brand Info</a></li>
+</ul>
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

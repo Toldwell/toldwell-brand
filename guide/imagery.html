@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imagery — Toldwell Brand Guide</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="_guide.css">
+</head>
+<body>
+<div class="guide-layout">
+
+  <header class="guide-topbar">
+    <img class="topbar-logo" src="assets/chevron-left.svg" alt="Toldwell logo">
+    <span class="brand-name">Toldwell</span>
+    <span class="brand-sep">/</span>
+    <span class="guide-label">Brand Guide</span>
+  </header>
+
+  <nav class="guide-sidebar" aria-label="Brand guide navigation">
+    
+    <div class="nav-section">
+      <p class="nav-section-title">Overview</p>
+      <a class="nav-link" href="overview.html">Overview</a>
+      <a class="nav-link" href="voice.html">Voice &amp; Tone</a>
+      <a class="nav-link" href="principles.html">Principles</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Visual Language</p>
+      <a class="nav-link" href="color.html">Color</a>
+      <a class="nav-link" href="typography.html">Typography</a>
+      <a class="nav-link" href="shape.html">Shape &amp; Spacing</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Components</p>
+      <a class="nav-link" href="components.html">Components</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Identity</p>
+      <a class="nav-link" href="logo.html">Logo &amp; Icon</a>
+      <a class="nav-link" href="imagery.html">Imagery</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">Usage</p>
+      <a class="nav-link" href="guidelines.html">Do's &amp; Don'ts</a>
+      <a class="nav-link" href="agents.html">For Agents</a>
+      <a class="nav-link" href="resources.html">Resources</a>
+    </div>
+    <div class="nav-section">
+      <p class="nav-section-title">More</p>
+      <a class="nav-link" href="services.html">Work</a>
+    </div>
+  </nav>
+
+  <main class="guide-main">
+    <article class="guide-content" id="main">
+      <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="index.html">Toldwell</a><span>/</span> Imagery</nav>
+      <h1 class="page-title">Imagery</h1>
+  <p class="page-intro">Photography and screenshots that represent the brand in context.</p><h2 class="section-heading" id="photography">Photography</h2><div class="image-grid"><div class="image-grid-item">
+        <img src="assets/photos/DSC02862.jpg" alt="DSC02862" loading="lazy">
+        <div class="image-caption">DSC02862</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSC02897.jpg" alt="DSC02897" loading="lazy">
+        <div class="image-caption">DSC02897</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSC03058.jpg" alt="DSC03058" loading="lazy">
+        <div class="image-caption">DSC03058</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSCF4390.jpg" alt="DSCF4390" loading="lazy">
+        <div class="image-caption">DSCF4390</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSCF4443.jpg" alt="DSCF4443" loading="lazy">
+        <div class="image-caption">DSCF4443</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSCF7330.jpg" alt="DSCF7330" loading="lazy">
+        <div class="image-caption">DSCF7330</div>
+      </div><div class="image-grid-item">
+        <img src="assets/photos/DSCF7430.jpg" alt="DSCF7430" loading="lazy">
+        <div class="image-caption">DSCF7430</div>
+      </div></div>
+    </article>
+    <aside class="guide-toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+<ul class="toc-list">
+  <li class=""><a href="#photography">Photography</a></li>
+</ul>
+    </aside>
+  </main>
+
+</div>
+
+<div class="copy-toast" id="copy-toast" aria-live="polite"></div>
+
+<script>
+(function() {
+  // Click-to-copy hex values
+  document.querySelectorAll('[data-copy]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var text = el.getAttribute('data-copy');
+      if (!text) return;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function() {
+        var toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied ' + text;
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 1800);
+      });
+    });
+  });
+
+  // Highlight active nav link
+  var slug = location.pathname.replace(/\/$/, '').split('/').pop().replace('.html', '');
+  document.querySelectorAll('.nav-link').forEach(function(a) {
+    var href = a.getAttribute('href').replace(/\/$/, '').split('/').pop().replace('.html', '');
+    if (href === slug) a.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>
