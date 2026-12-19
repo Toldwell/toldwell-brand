@@ -1217,7 +1217,11 @@ code { background: var(--guide-code-bg); border-radius: 3px; padding: 1px 5px; }
 .download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1px; margin-bottom: 24px; }
 .download-card { border: 1px solid var(--guide-card-border); padding: 18px; background: var(--guide-card-bg); color: var(--guide-text); text-decoration: none; display: block; transition: border-color 0.15s; border-radius: 0; }
 .download-card:hover { border-color: var(--guide-accent); text-decoration: none; }
-.download-card .dl-icon { font-size: 20px; margin-bottom: 8px; }
+.download-card .dl-icon {
+  display: inline-block; margin-bottom: 10px; padding: 3px 7px;
+  font-family: var(--guide-font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border: 1px solid var(--guide-border); border-radius: 4px; color: var(--guide-text);
+}
 .download-card .dl-name { font-size: 13px; font-weight: 700; color: var(--guide-text); margin-bottom: 4px; font-family: var(--guide-font-mono); letter-spacing: 0.04em; }
 .download-card .dl-desc { font-size: 11px; color: var(--guide-text-muted); line-height: 1.4; }
 
@@ -2434,7 +2438,7 @@ function buildAgentsPage(brand, opts) {
   html += h(2, 'DESIGN.md');
   html += `<p style="font-size:14px;color:var(--guide-text-secondary);margin-bottom:16px;">The machine-readable brand spec follows the <a href="https://github.com/google-labs-code/design.md">Google DESIGN.md</a> format and is intended for direct inclusion in AI agent context.</p>`;
   html += `<a class="download-card" href="downloads/DESIGN.md" download style="display:inline-block;margin-bottom:24px;">
-    <div class="dl-icon">📄</div>
+    <div class="dl-icon">MD</div>
     <div class="dl-name">DESIGN.md</div>
     <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
   </a>`;
@@ -2456,22 +2460,22 @@ function buildResourcesPage(brand, opts) {
   html += h(2, 'Design Tokens');
   html += `<div class="download-grid">
     <a class="download-card" href="downloads/tokens.css" download>
-      <div class="dl-icon">🎨</div>
+      <div class="dl-icon">CSS</div>
       <div class="dl-name">tokens.css</div>
       <div class="dl-desc">CSS custom properties — drop into any project</div>
     </a>
     <a class="download-card" href="downloads/tokens.json" download>
-      <div class="dl-icon">📦</div>
+      <div class="dl-icon">JSON</div>
       <div class="dl-name">tokens.json</div>
       <div class="dl-desc">W3C DTCG 2025.10 format — Style Dictionary</div>
     </a>
     <a class="download-card" href="downloads/tailwind.css" download>
-      <div class="dl-icon">💨</div>
+      <div class="dl-icon">TW</div>
       <div class="dl-name">tailwind.css</div>
       <div class="dl-desc">Tailwind v4 @theme block</div>
     </a>
     <a class="download-card" href="downloads/DESIGN.md" download>
-      <div class="dl-icon">🤖</div>
+      <div class="dl-icon">MD</div>
       <div class="dl-name">DESIGN.md</div>
       <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
     </a>
