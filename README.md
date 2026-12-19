@@ -8,10 +8,10 @@ These are the canonical, machine-readable outputs. Drop them into any project th
 
 | File | Format | For |
 |------|--------|-----|
-| [`DESIGN.md`](./DESIGN.md) | Markdown (Stitch + OmD v0.1) | AI agents (Claude, Cursor, etc.) |
+| [`DESIGN.md`](./DESIGN.md) | Google DESIGN.md (alpha), linted | AI agents (Claude, Cursor, etc.) |
 | [`tokens.css`](./tokens.css) | CSS custom properties | Vanilla CSS, any framework |
 | [`tailwind.css`](./tailwind.css) | Tailwind v4 `@theme` block | Tailwind v4 projects |
-| [`tokens.json`](./tokens.json) | W3C DTCG design tokens | Style Dictionary, generic token tooling |
+| [`tokens.json`](./tokens.json) | W3C DTCG 2025.10 design tokens | Style Dictionary, generic token tooling |
 | [`tokens/`](./tokens/) | Tokens Studio sync folder | Figma (via Tokens Studio plugin) |
 
 All are generated from [`brand.yaml`](./brand.yaml) — the only file you edit by hand.
@@ -85,7 +85,15 @@ redistribution. Regenerate zips from `assets/` if the sources change.
 
 ## What's in `brand.yaml`
 
-Sections 1–9 follow the [Google Stitch DESIGN.md format](https://stitch.withgoogle.com/docs/design-md/format/). Sections 10–12 follow the [OmD v0.1 Philosophy Layer](https://github.com/kwakseongjae/oh-my-design).
+DESIGN.md follows [Google's DESIGN.md spec](https://github.com/google-labs-code/design.md) (version `alpha`): front matter for metadata, the ten canonical sections in spec order, each carrying its tokens in a fenced `yaml` block. Narrative, Principles and the Agent Quick Reference follow as extra sections, which the spec says consumers preserve. `npm run lint` runs Google's linter on every brand; CI fails on lint errors (orphaned-token warnings are expected — palette colors no component uses).
+
+We do **not** follow oh-my-design Core v2: it forbids YAML front matter, which Google's spec requires. Its voice/narrative/principles content lives in our extra sections instead.
+
+`tokens.json` follows the stable [DTCG 2025.10 format](https://www.designtokens.org/TR/2025.10/format/): colors are `{colorSpace, components, alpha, hex}` objects, dimensions are `{value, unit}`, shadows are structured, and each type-scale step has a composite `typography` token. Verified with Terrazzo's parser.
+
+### Sub-brands
+
+`node build.js --brand <name>` builds `brands/<name>/` through the same pipeline; `--all` builds everything (CI does this). See the header of `build.js` for the folder layout.
 
 | # | Section | Content |
 |---|---------|---------|

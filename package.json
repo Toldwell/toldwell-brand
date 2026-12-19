@@ -1,18 +1,27 @@
 {
   "name": "toldwell-brand",
   "version": "1.0.0",
-  "description": "Toldwell brand system — single source of truth for agents and humans",
+  "description": "Toldwell brand system \u2014 single source of truth for agents and humans",
   "main": "build.js",
   "scripts": {
     "build": "node build.js",
-    "preview": "node build.js && open docs/index.html"
+    "preview": "node build.js && open docs/index.html",
+    "lint": "for f in DESIGN.md brands/*/DESIGN.md; do [ -e \"$f\" ] || continue; design.md lint \"$f\" > /dev/null || { echo \"DESIGN.md lint failed: $f\"; design.md lint \"$f\"; exit 1; }; done; echo \"DESIGN.md lint: OK\"",
+    "build:all": "node build.js --all"
   },
-  "keywords": ["brand", "design-system", "design-md"],
+  "keywords": [
+    "brand",
+    "design-system",
+    "design-md"
+  ],
   "author": "Toldwell",
   "license": "UNLICENSED",
   "private": true,
   "type": "commonjs",
   "dependencies": {
     "js-yaml": "^4.1.1"
+  },
+  "devDependencies": {
+    "@google/design.md": "0.5.0"
   }
 }

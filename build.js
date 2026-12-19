@@ -11,27 +11,51 @@
  * Edit brand.yaml. Run `npm run build`. Both design files and site update.
  *
  * Usage:
- *   node build.js
+ *   node build.js                 # Toldwell (repo root — the live brand.toldwell.com build)
+ *   node build.js --brand tiles   # a sub-brand in brands/<name>/ (same pipeline, same template)
+ *   node build.js --all           # every brand
+ *
+ * Sub-brand layout (brands/<name>/):
+ *   brand.yaml, content.yaml, site-overrides.css   inputs, same shape as the root files
+ *   site/                                          overlaid onto site/template/ (images, logos, zips)
+ *   assets/fonts/                                  self-hosted fonts → docs/fonts/
+ *   DESIGN.md, tokens.*, tokens/, docs/            generated
  */
 
 const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 
-const ROOT = __dirname;
-const BRAND_FILE = path.join(ROOT, 'brand.yaml');
-const CONTENT_FILE = path.join(ROOT, 'content.yaml');
-const DESIGN_MD = path.join(ROOT, 'DESIGN.md');
-const TOKENS_CSS = path.join(ROOT, 'tokens.css');
-const TAILWIND_CSS = path.join(ROOT, 'tailwind.css');
-const TOKENS_JSON = path.join(ROOT, 'tokens.json');
-const OVERRIDES_CSS = path.join(ROOT, 'site-overrides.css');
-const SITE_DIR = path.join(ROOT, 'site');
+const REPO_ROOT = __dirname;
+const SITE_DIR = path.join(REPO_ROOT, 'site');
 const TEMPLATE_DIR = path.join(SITE_DIR, 'template');
-const DOCS_DIR = path.join(ROOT, 'docs');
-const FONTS_DIR = path.join(ROOT, 'assets', 'fonts');
-const DOCS_FONTS_DIR = path.join(DOCS_DIR, 'fonts');
-const SWAP_RUNTIME_JS = path.join(ROOT, 'swap-runtime.js');
+const SWAP_RUNTIME_JS = path.join(REPO_ROOT, 'swap-runtime.js');
+
+// Per-brand paths. Toldwell lives at the repo root (unchanged layout, so CI,
+// GitHub Pages and the Tokens Studio sync path keep working); sub-brands live
+// in brands/<name>/. Set by configure() before anything runs.
+let BRAND_ID, ROOT, BRAND_FILE, CONTENT_FILE, DESIGN_MD, TOKENS_CSS, TAILWIND_CSS,
+  TOKENS_JSON, OVERRIDES_CSS, OVERLAY_DIR, DOCS_DIR, FONTS_DIR, DOCS_FONTS_DIR, FIGMA_TOKENS_DIR;
+
+function configure(brandId) {
+  BRAND_ID = brandId;
+  ROOT = brandId === 'toldwell' ? REPO_ROOT : path.join(REPO_ROOT, 'brands', brandId);
+  if (!fs.existsSync(path.join(ROOT, 'brand.yaml'))) {
+    throw new Error(`No brand.yaml for brand "${brandId}" at ${ROOT}`);
+  }
+  BRAND_FILE = path.join(ROOT, 'brand.yaml');
+  CONTENT_FILE = path.join(ROOT, 'content.yaml');
+  DESIGN_MD = path.join(ROOT, 'DESIGN.md');
+  TOKENS_CSS = path.join(ROOT, 'tokens.css');
+  TAILWIND_CSS = path.join(ROOT, 'tailwind.css');
+  TOKENS_JSON = path.join(ROOT, 'tokens.json');
+  OVERRIDES_CSS = path.join(ROOT, 'site-overrides.css');
+  OVERLAY_DIR = brandId === 'toldwell' ? null : path.join(ROOT, 'site');
+  DOCS_DIR = path.join(ROOT, 'docs');
+  FONTS_DIR = path.join(ROOT, 'assets', 'fonts');
+  DOCS_FONTS_DIR = path.join(DOCS_DIR, 'fonts');
+  FIGMA_TOKENS_DIR = path.join(ROOT, 'tokens');
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -155,298 +179,304 @@ function flattenTokens(brand) {
 }
 
 // ─── Emit: DESIGN.md ──────────────────────────────────────────────────────────
+//
+// Google DESIGN.md format (github.com/google-labs-code/design.md, version
+// "alpha"): YAML front matter for metadata, then the ten canonical `##`
+// sections in spec order, each carrying its tokens as an interleaved ```yaml
+// block. Brand-only sections (narrative, principles, agent prompts) follow
+// as unknown sections, which the spec says consumers must preserve.
+// Lint: `npm run lint` (@google/design.md).
 
-function emitDesignMd(brand) {
-  const t = flattenTokens(brand);
+function designTokens(brand) {
+  // Hex → token path, so component tokens can reference colors instead of
+  // repeating literals.
+  const colorPath = {};
+  const colors = {};
+  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+    if (!brand.colors[group]) continue;
+    colors[group] = {};
+    for (const [name, def] of Object.entries(brand.colors[group])) {
+      colors[group][name] = def.hex;
+      const key = def.hex.toUpperCase();
+      if (!colorPath[key]) colorPath[key] = `colors.${group}.${name}`;
+    }
+  }
+  if (brand.surfaces) {
+    colors.surface = {};
+    for (const [name, def] of Object.entries(brand.surfaces)) colors.surface[name] = def.value;
+  }
+  if (brand.colors.selection) {
+    colors.selection = { text: brand.colors.selection.text, background: brand.colors.selection.background };
+  }
+  // Role aliases (Google's recommended names) → references into the palette.
+  for (const [role, target] of Object.entries(brand.colors.roles || {})) {
+    colors[role] = `{colors.${target}}`;
+  }
+  const ref = (v) => {
+    const key = String(v).toUpperCase();
+    return colorPath[key] ? `{${colorPath[key]}}` : v;
+  };
 
-  const lines = [];
-  const p = (s = '') => lines.push(s);
-
-  p(`# DESIGN.md — ${brand.meta.name}`);
-  p('');
-  p(`> ${brand.meta.tagline}`);
-  p(`>`);
-  p(`> ${brand.meta.description}`);
-  p(`>`);
-  p(`> Generated from \`brand.yaml\` — do not edit directly.`);
-  p('');
-  p('---');
-  p('');
-
-  // 1. Atmosphere
-  p('## 1. Visual Theme & Atmosphere');
-  p('');
-  p(`**Mood:** ${brand.atmosphere.mood}`);
-  p('');
-  p(`**Density:** ${brand.atmosphere.density}`);
-  p('');
-  p(`**Shape language:** ${brand.atmosphere.shape_language}`);
-  p('');
-  p(`**Depth:** ${brand.atmosphere.depth}`);
-  p('');
-  p(`**Philosophy:** ${brand.atmosphere.philosophy}`);
-  p('');
-  if (brand.atmosphere.one_liner) {
-    p(`**One-liner:** ${brand.atmosphere.one_liner}`);
-    p('');
+  const typography = {};
+  for (const s of brand.typography.scale) {
+    const ls = letterSpacingFor(s.name, brand.typography.letter_spacing || {});
+    typography[s.name] = {
+      fontFamily: s.font,
+      fontSize: `${s.size}px`,
+      fontWeight: s.weight,
+      lineHeight: s.line_height,
+      ...(ls !== undefined ? { letterSpacing: ls } : {}),
+    };
   }
 
-  // 2. Colors — grouped
-  p('## 2. Color Palette');
+  const px = (v) => (typeof v === 'number' ? `${v}px` : v);
+  const rounded = {};
+  for (const [k, v] of Object.entries(brand.layout.radii || {})) rounded[k] = px(v);
+  if (brand.layout.named_radii) {
+    rounded.component = {};
+    for (const [k, v] of Object.entries(brand.layout.named_radii)) rounded.component[k] = px(v);
+  }
+  const radiusRef = (v) => {
+    const hit = Object.entries(brand.layout.radii || {}).find(([, r]) => px(r) === px(v));
+    return hit ? `{rounded.${hit[0]}}` : v;
+  };
+
+  const spacing = {};
+  for (const [k, v] of Object.entries(brand.layout.spacing || {})) spacing[`s${k}`] = px(v);
+  if (brand.layout.semantic_spacing) {
+    spacing.semantic = {};
+    for (const [k, v] of Object.entries(brand.layout.semantic_spacing)) spacing.semantic[k.replace(/_/g, '-')] = px(v);
+  }
+
+  const motion = brand.motion && brand.motion.tokens ? brand.motion.tokens : null;
+
+  // Components: flatten buttons / cards / tags (+ any extra groups) into
+  // spec component keys, mapping our property names to Google's.
+  const components = {};
+  const propMap = {
+    background: 'backgroundColor', text_color: 'textColor', radius: 'rounded',
+    padding: 'padding', size: 'size', height: 'height', width: 'width',
+  };
+  const typeRef = (def) => {
+    if (!def.font_size) return null;
+    const size = parseFloat(def.font_size);
+    const step = brand.typography.scale.find((s) => s.size === size && (!def.font_weight || s.weight === def.font_weight))
+      || brand.typography.scale.find((s) => s.size === size);
+    return step ? `{typography.${step.name}}` : null;
+  };
+  const addComponent = (key, def) => {
+    const out = {};
+    for (const [k, v] of Object.entries(def)) {
+      if (k === 'hover' || typeof v === 'object') continue;
+      const mapped = propMap[k];
+      if (!mapped) continue;
+      if (v === 'transparent') continue; // no fill — omit rather than emit a 0-alpha color
+      if (mapped === 'backgroundColor' || mapped === 'textColor') out[mapped] = ref(v);
+      else if (mapped === 'rounded') out[mapped] = radiusRef(v);
+      else out[mapped] = v;
+    }
+    const t = typeRef(def);
+    if (t) out.typography = t;
+    components[key] = out;
+    if (def.hover) {
+      const h = {};
+      if (def.hover.background) h.backgroundColor = ref(def.hover.background);
+      if (def.hover.text_color) h.textColor = ref(def.hover.text_color);
+      components[`${key}-hover`] = h;
+    }
+  };
+  const groupName = { buttons: 'button', cards: 'card', tags: 'tag' };
+  for (const [group, body] of Object.entries(brand.components || {})) {
+    const prefix = groupName[group] || group.replace(/s$/, '');
+    const isLeaf = Object.values(body).every((v) => typeof v !== 'object' || v === null);
+    if (isLeaf) addComponent(prefix, body);
+    else for (const [variant, def] of Object.entries(body)) addComponent(`${prefix}-${variant}`, def);
+  }
+
+  return { colors, typography, rounded, spacing, motion, components };
+}
+
+function emitDesignMd(brand) {
+  const tk = designTokens(brand);
+  const lines = [];
+  const p = (s = '') => lines.push(s);
+  const block = (obj) => {
+    p('```yaml');
+    p(yaml.dump(obj, { lineWidth: -1, quotingType: '"', noRefs: true }).trimEnd());
+    p('```');
+    p('');
+  };
+
+  // Front matter — metadata only; token groups live in their sections.
+  const fm = { version: 'alpha', name: brand.meta.name, description: brand.meta.tagline };
+  if (!tk.motion) {
+    fm.omitted = [{ section: 'motion', reason: (brand.motion && brand.motion.omitted_reason) || 'No motion tokens defined for this brand yet.' }];
+  }
+  p('---');
+  p(yaml.dump(fm, { lineWidth: -1, quotingType: '"' }).trimEnd());
+  p('---');
+  p('');
+  p(`# ${brand.meta.name}`);
+  p('');
+  p(`> ${brand.meta.description}`);
+  p('>');
+  p('> Generated from `brand.yaml` — do not edit directly.');
+  p('');
+
+  // 1. Overview
+  const a = brand.atmosphere;
+  p('## Overview');
+  p('');
+  if (a.one_liner) { p(`**${a.one_liner}**`); p(''); }
+  p(a.philosophy);
+  p('');
+  p(`- **Mood:** ${a.mood}`);
+  p(`- **Density:** ${a.density}`);
+  p(`- **Shape language:** ${a.shape_language}`);
+  p(`- **Depth:** ${a.depth}`);
+  p('');
+
+  // 2. Colors
+  p('## Colors');
   p('');
   for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
     if (!brand.colors[group]) continue;
-    const label = group[0].toUpperCase() + group.slice(1);
-    p(`### ${label}`);
+    p(`### ${group[0].toUpperCase() + group.slice(1)}`);
     p('');
-    p('| Token | Hex | Role |');
-    p('|-------|-----|------|');
-    for (const [name, def] of Object.entries(brand.colors[group])) {
-      p(`| \`${group}.${name}\` | \`${def.hex}\` | ${def.role} |`);
-    }
+    for (const [name, def] of Object.entries(brand.colors[group])) p(`- **${name}** \`${def.hex}\` — ${def.role}`);
     p('');
   }
-  if (brand.colors.selection) {
-    p(`**Text selection:** \`${brand.colors.selection.text}\` on \`${brand.colors.selection.background}\``);
-    p('');
-  }
-
-  // 2a. Surfaces
   if (brand.surfaces) {
-    p('## 2a. Surfaces');
+    p('### Surfaces');
     p('');
-    p('Semantic surface tokens — name describes role, not appearance.');
+    p('Semantic surface tokens — the name describes the role, not the appearance.');
     p('');
-    p('| Token | Value | Role |');
-    p('|-------|-------|------|');
-    for (const [name, def] of Object.entries(brand.surfaces)) {
-      p(`| \`surface.${name}\` | \`${def.value}\` | ${def.role} |`);
-    }
+    for (const [name, def] of Object.entries(brand.surfaces)) p(`- **${name}** \`${def.value}\` — ${def.role}`);
     p('');
   }
+  block({ colors: tk.colors });
 
   // 3. Typography
-  p('## 3. Typography');
-  p('');
-  p('### Font Families');
+  p('## Typography');
   p('');
   for (const [role, f] of Object.entries(brand.typography.fonts)) {
     const w = f.weights ? f.weights.join(', ') : (f.variants ? f.variants.join(', ') : '');
-    p(`- **${f.family}** (${role}) — ${w}`);
-    p(`  ${f.role}`);
+    p(`- **${f.family}** (${role}${w ? `; ${w}` : ''}) — ${f.role}`);
   }
   p('');
-
   if (brand.typography.ratio) {
-    p('### Type Scale Ratio');
-    p('');
-    if (brand.typography.ratio.body) p(`- **Body:** ${brand.typography.ratio.body}`);
-    if (brand.typography.ratio.display) p(`- **Display:** ${brand.typography.ratio.display}`);
+    for (const [k, v] of Object.entries(brand.typography.ratio)) p(`- **Scale (${k}):** ${v}`);
     p('');
   }
+  p('| Token | Use |');
+  p('|-------|-----|');
+  for (const s of brand.typography.scale) p(`| \`${s.name}\` | ${s.use} |`);
+  p('');
+  block({ typography: tk.typography });
 
-  p('### Type Scale');
+  // 4. Layout (incl. responsive)
+  const l = brand.layout;
+  p('## Layout');
   p('');
-  p('| Token | Size | Line Height | Weight | Font | Use |');
-  p('|-------|------|-------------|--------|------|-----|');
-  for (const s of brand.typography.scale) {
-    p(`| \`${s.name}\` | ${s.size}px | ${s.line_height} | ${s.weight} | ${s.font} | ${s.use} |`);
+  p(`Base unit ${l.base_unit}px, max content width ${l.max_width}px, ${l.density} density.`);
+  if (brand.responsive) {
+    p('');
+    p(`**Breakpoints:** ${Object.entries(brand.responsive.breakpoints).map(([k, v]) => `${k} ${v}px`).join(' · ')}`);
+    if (brand.responsive.notes) { p(''); p(brand.responsive.notes); }
   }
   p('');
+  block({ spacing: tk.spacing });
 
-  if (brand.typography.weights && Object.keys(brand.typography.weights).length) {
-    p('### Weights');
-    p('');
-    p('| Token | Value |');
-    p('|-------|-------|');
-    for (const [k, v] of Object.entries(brand.typography.weights)) {
-      p(`| \`weight.${k}\` | ${v} |`);
-    }
-    p('');
-  }
-
-  if (brand.typography.letter_spacing && Object.keys(brand.typography.letter_spacing).length) {
-    p('### Letter Spacing');
-    p('');
-    p('| Token | Value |');
-    p('|-------|-------|');
-    for (const [k, v] of Object.entries(brand.typography.letter_spacing)) {
-      p(`| \`tracking.${k}\` | \`${v}\` |`);
-    }
-    p('');
-  }
-
-  // 4. Components
-  p('## 4. Components');
+  // 5. Elevation & Depth (no token schema in the spec — prose + CSS values)
+  p('## Elevation & Depth');
   p('');
-  const c = brand.components;
-  p('### Buttons');
-  p('');
-  for (const [variant, def] of Object.entries(c.buttons)) {
-    p(`**${variant}:**`);
-    for (const [k, v] of Object.entries(def)) {
-      if (k === 'hover') {
-        p(`- hover.background: \`${def.hover.background}\``);
-      } else {
-        p(`- ${k}: \`${v}\``);
-      }
-    }
-    p('');
-  }
-  p('### Cards');
-  p('');
-  for (const [variant, def] of Object.entries(c.cards)) {
-    p(`**${variant}:**`);
-    for (const [k, v] of Object.entries(def)) {
-      p(`- ${k}: \`${v}\``);
-    }
-    p('');
-  }
-  p('### Tags');
-  p('');
-  for (const [k, v] of Object.entries(c.tags)) {
-    p(`- ${k}: \`${v}\``);
-  }
+  if (brand.depth.notes) { p(brand.depth.notes); p(''); }
+  for (const [k, v] of Object.entries(brand.depth.shadows)) p(`- **${k}:** \`${v}\``);
   p('');
 
-  // 5. Layout
-  p('## 5. Layout');
+  // 6. Shapes
+  p('## Shapes');
   p('');
-  p(`**Base unit:** ${brand.layout.base_unit}px`);
+  p(a.shape_language);
   p('');
-  p(`**Max width:** ${brand.layout.max_width}px`);
-  p('');
-  p(`**Density:** ${brand.layout.density}`);
-  p('');
-  p('### Spacing Scale');
-  p('');
-  p('| Token | Value |');
-  p('|-------|-------|');
-  for (const [k, v] of Object.entries(brand.layout.spacing)) {
-    p(`| \`spacing.${k}\` | ${v}px |`);
-  }
-  p('');
-  if (brand.layout.semantic_spacing) {
-    p('### Semantic Spacing');
+  block({ rounded: tk.rounded });
+
+  // 7. Motion
+  if (tk.motion) {
+    p('## Motion & Micro-interaction');
     p('');
-    p('| Purpose | Value |');
-    p('|---------|-------|');
-    for (const [k, v] of Object.entries(brand.layout.semantic_spacing)) {
-      p(`| ${k.replace(/_/g, ' ')} | ${v}px |`);
-    }
-    p('');
-  }
-  p('### Border Radii');
-  p('');
-  p('| Token | Value |');
-  p('|-------|-------|');
-  for (const [k, v] of Object.entries(brand.layout.radii)) {
-    p(`| \`radius.${k}\` | ${v}px |`);
-  }
-  p('');
-  if (brand.layout.named_radii) {
-    p('### Named Radii (per component)');
-    p('');
-    p('| Component | Radius |');
-    p('|-----------|--------|');
-    for (const [k, v] of Object.entries(brand.layout.named_radii)) {
-      p(`| \`radius.${k}\` | ${v}px |`);
-    }
-    p('');
+    if (brand.motion.description) { p(brand.motion.description); p(''); }
+    block({ motion: tk.motion });
   }
 
-  // 6. Depth
-  p('## 6. Depth & Elevation');
+  // 8. Voice & Content Strategy
+  const v = brand.voice;
+  p('## Voice & Content Strategy');
   p('');
-  p('### Shadows');
+  p(`**Personality:** ${v.personality.join(', ')}.`);
   p('');
-  p('| Token | Value |');
-  p('|-------|-------|');
-  for (const [k, v] of Object.entries(brand.depth.shadows)) {
-    p(`| \`shadow.${k}\` | \`${v}\` |`);
+  const ts = v.tone_spectrum;
+  if (ts) {
+    p(`**Tone spectrum (0-10):** formal ${ts.formal} · playful ${ts.playful} · technical ${ts.technical} · emotional ${ts.emotional}`);
+    p('');
   }
+  for (const [k, val] of Object.entries(v.microcopy || {})) p(`- **${k.replace(/_/g, ' ')}:** ${val}`);
   p('');
-  if (brand.depth.notes) p(`> ${brand.depth.notes}`);
+  if (v.signature_phrases) {
+    p('**Signature phrases:**');
+    p('');
+    for (const s of v.signature_phrases) p(`- "${s}"`);
+    p('');
+  }
+  p('**Avoid:**');
+  p('');
+  for (const s of v.avoid) p(`- ${s}`);
   p('');
 
-  // 7. Guidelines
-  p(`## 7. Do's and Don'ts`);
+  // 9. Components
+  p('## Components');
   p('');
-  p('### Do');
+  p('Component tokens reference the palette, type scale and radii above. `-hover` keys are the hover state of the same component.');
   p('');
-  for (const item of brand.guidelines.do) p(`- ${item}`);
+  block({ components: tk.components });
+
+  // 10. Do's and Don'ts
+  p("## Do's and Don'ts");
   p('');
-  p(`### Don't`);
-  p('');
+  for (const item of brand.guidelines.do) p(`- Do: ${item.replace(/^Do\s+/i, '')}`);
   for (const item of brand.guidelines.dont) p(`- ${item}`);
   p('');
 
-  // 8. Responsive
-  p('## 8. Responsive Behavior');
-  p('');
-  p('| Breakpoint | Width |');
-  p('|------------|-------|');
-  for (const [k, v] of Object.entries(brand.responsive.breakpoints)) {
-    p(`| ${k} | ${v}px |`);
-  }
-  p('');
-  if (brand.responsive.notes) {
-    p(`> ${brand.responsive.notes}`);
+  // Brand extensions (unknown sections — preserved by consumers)
+  if (brand.narrative) {
+    p('## Brand Narrative');
+    p('');
+    for (const [k, val] of Object.entries(brand.narrative)) p(`- **${k.replace(/_/g, ' ')}:** ${val}`);
     p('');
   }
-
-  // 9. Agent guide
-  p('## 9. Agent Quick Reference');
-  p('');
-  p('| Token | Value |');
-  p('|-------|-------|');
-  for (const [k, v] of Object.entries(brand.agent.quick_reference)) {
-    p(`| ${k} | \`${v}\` |`);
+  if (brand.principles) {
+    p('## Principles');
+    p('');
+    for (const pr of brand.principles) p(`- **${pr.name}:** ${pr.description}`);
+    p('');
   }
-  p('');
-  p('### Ready-to-Use Prompts');
-  p('');
-  for (const prompt of brand.agent.prompts) p(`- ${prompt}`);
-  p('');
-
-  // 10. Voice
-  p('## 10. Voice & Tone');
-  p('');
-  p(`**Personality:** ${brand.voice.personality.join(', ')}`);
-  p('');
-  const ts = brand.voice.tone_spectrum;
-  p(`**Tone spectrum:** Formal ${ts.formal}/10 · Playful ${ts.playful}/10 · Technical ${ts.technical}/10 · Emotional ${ts.emotional}/10`);
-  p('');
-  p(`**CTA style:** ${brand.voice.microcopy.cta_style}`);
-  p('');
-  p(`**Error style:** ${brand.voice.microcopy.error_style}`);
-  p('');
-  p(`**Avoid:** ${brand.voice.avoid.join(', ')}`);
-  p('');
-
-  // 11. Narrative
-  p('## 11. Brand Narrative');
-  p('');
-  p(`**What we are:** ${brand.narrative.what_we_are}`);
-  p('');
-  p(`**What we reject:** ${brand.narrative.what_we_reject}`);
-  p('');
-  p(`**Core belief:** ${brand.narrative.belief}`);
-  p('');
-
-  // 12. Principles
-  p('## 12. Principles');
-  p('');
-  for (const pr of brand.principles) {
-    p(`- **${pr.name}:** ${pr.description}`);
+  if (brand.agent) {
+    p('## Agent Quick Reference');
+    p('');
+    for (const [k, val] of Object.entries(brand.agent.quick_reference || {})) p(`- ${k}: \`${val}\``);
+    p('');
+    if (brand.agent.prompts) {
+      p('### Ready-to-use prompts');
+      p('');
+      for (const pr of brand.agent.prompts) p(`- ${pr}`);
+      p('');
+    }
   }
-  p('');
 
   p('---');
   p('');
   p('*Generated from `brand.yaml` by `build.js`. Edit the yaml, not this file.*');
   p('');
-
   return lines.join('\n');
 }
 
@@ -680,12 +710,47 @@ function emitTailwindCss(brand) {
   return lines.join('\n');
 }
 
+// ─── DTCG 2025.10 value helpers ──────────────────────────────────────────────
+// Stable spec: https://www.designtokens.org/TR/2025.10/format/
+// color  → { colorSpace, components[0..1], alpha, hex }
+// dimension → { value, unit }
+
+function dtcgColor(css) {
+  const s = String(css).trim();
+  let r, g, b, a = 1;
+  let m;
+  if ((m = s.match(/^#([0-9a-f]{3,8})$/i))) {
+    let h = m[1];
+    if (h.length <= 4) h = h.split('').map((c) => c + c).join('');
+    r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+    if (h.length === 8) a = +(parseInt(h.slice(6, 8), 16) / 255).toFixed(3);
+  } else if ((m = s.match(/^rgba?\(([^)]+)\)$/i))) {
+    const parts = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    [r, g, b] = parts; if (parts.length > 3) a = parts[3];
+  } else {
+    throw new Error(`dtcgColor: unsupported color "${css}"`);
+  }
+  const hex2 = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+  return {
+    colorSpace: 'srgb',
+    components: [r, g, b].map((n) => +(n / 255).toFixed(4)),
+    alpha: a,
+    hex: `#${hex2(r)}${hex2(g)}${hex2(b)}`,
+  };
+}
+
+function dtcgDim(v) {
+  if (typeof v === 'number') return { value: v, unit: 'px' };
+  const m = String(v).trim().match(/^(-?[\d.]+)(px|rem)?$/);
+  if (!m) throw new Error(`dtcgDim: unsupported dimension "${v}"`);
+  return { value: Number(m[1]), unit: m[2] || 'px' };
+}
+
 // ─── Emit: tokens.json (W3C Design Tokens spec) ───────────────────────────────
 
 function emitTokensJson(brand) {
   const out = {
-    $schema: 'https://schemas.dtcg.org/tokens/v1.0/',
-    $description: `${brand.meta.name} design tokens — generated from brand.yaml`,
+    $description: `${brand.meta.name} design tokens — W3C DTCG 2025.10 format, generated from brand.yaml`,
     color: {},
     surface: {},
     font: {},
@@ -705,7 +770,7 @@ function emitTokensJson(brand) {
     out.color[group] = {};
     for (const [name, def] of Object.entries(brand.colors[group])) {
       out.color[group][name] = {
-        $value: def.hex,
+        $value: dtcgColor(def.hex),
         $type: 'color',
         $description: def.role,
       };
@@ -713,15 +778,15 @@ function emitTokensJson(brand) {
   }
   if (brand.colors.selection) {
     out.color.selection = {
-      text: { $value: brand.colors.selection.text, $type: 'color', $description: 'Text selection foreground' },
-      background: { $value: brand.colors.selection.background, $type: 'color', $description: 'Text selection background' },
+      text: { $value: dtcgColor(brand.colors.selection.text), $type: 'color', $description: 'Text selection foreground' },
+      background: { $value: dtcgColor(brand.colors.selection.background), $type: 'color', $description: 'Text selection background' },
     };
   }
 
   // Surfaces
   for (const [name, def] of Object.entries(brand.surfaces || {})) {
     out.surface[name] = {
-      $value: def.value,
+      $value: dtcgColor(def.value),
       $type: 'color',
       $description: def.role,
     };
@@ -739,7 +804,7 @@ function emitTokensJson(brand) {
   // Text scale
   for (const s of brand.typography.scale) {
     out.text[s.name] = {
-      $value: `${s.size}px`,
+      $value: dtcgDim(s.size),
       $type: 'dimension',
       $description: s.use,
     };
@@ -756,23 +821,23 @@ function emitTokensJson(brand) {
 
   // Tracking
   for (const [k, v] of Object.entries(brand.typography.letter_spacing || {})) {
-    out.tracking[k] = { $value: v, $type: 'dimension' };
+    out.tracking[k] = { $value: dtcgDim(v), $type: 'dimension' };
   }
 
   // Spacing
   for (const [k, v] of Object.entries(brand.layout.spacing || {})) {
-    out.spacing[k] = { $value: `${v}px`, $type: 'dimension' };
+    out.spacing[k] = { $value: dtcgDim(v), $type: 'dimension' };
   }
   for (const [k, v] of Object.entries(brand.layout.semantic_spacing || {})) {
-    out.spacing[k] = { $value: `${v}px`, $type: 'dimension' };
+    out.spacing[k.replace(/_/g, '-')] = { $value: dtcgDim(v), $type: 'dimension' };
   }
 
   // Radii
   for (const [k, v] of Object.entries(brand.layout.radii || {})) {
-    out.radius[k] = { $value: v === 0 ? '0' : `${v}px`, $type: 'dimension' };
+    out.radius[k] = { $value: dtcgDim(v), $type: 'dimension' };
   }
   for (const [k, v] of Object.entries(brand.layout.named_radii || {})) {
-    out.radius[k] = { $value: `${v}px`, $type: 'dimension' };
+    out.radius[k] = { $value: dtcgDim(v), $type: 'dimension' };
   }
 
   // Shadows — structured per the W3C DTCG shadow type (CSS strings don't
@@ -783,11 +848,11 @@ function emitTokensJson(brand) {
     const layers = parseShadow(v, k);
     if (!layers) continue;
     const dtcg = layers.map((l) => ({
-      color: l.color,
-      offsetX: l.offsetX,
-      offsetY: l.offsetY,
-      blur: l.blur,
-      spread: l.spread,
+      color: dtcgColor(l.color),
+      offsetX: dtcgDim(l.offsetX),
+      offsetY: dtcgDim(l.offsetY),
+      blur: dtcgDim(l.blur),
+      spread: dtcgDim(l.spread),
       inset: l.inset,
     }));
     out.shadow[k] = {
@@ -798,7 +863,26 @@ function emitTokensJson(brand) {
 
   // Breakpoints
   for (const [k, v] of Object.entries(brand.responsive.breakpoints || {})) {
-    out.breakpoint[k] = { $value: `${v}px`, $type: 'dimension' };
+    out.breakpoint[k] = { $value: dtcgDim(v), $type: 'dimension' };
+  }
+
+  // Composite typography tokens (DTCG §9 typography type), one per scale step
+  out.typography = {};
+  const fontByFamily = Object.fromEntries(
+    Object.entries(brand.typography.fonts).map(([role, f]) => [f.family, role]));
+  for (const s of brand.typography.scale) {
+    const ls = letterSpacingFor(s.name, brand.typography.letter_spacing || {});
+    out.typography[s.name] = {
+      $type: 'typography',
+      $value: {
+        fontFamily: fontByFamily[s.font] ? `{font.${fontByFamily[s.font]}}` : s.font,
+        fontSize: `{text.${s.name}}`,
+        fontWeight: s.weight,
+        lineHeight: s.line_height,
+        ...(ls !== undefined ? { letterSpacing: dtcgDim(ls) } : {}),
+      },
+      $description: s.use,
+    };
   }
 
   return JSON.stringify(out, null, 2) + '\n';
@@ -841,7 +925,6 @@ function parseShadow(css, name) {
   });
 }
 
-const FIGMA_TOKENS_DIR = path.join(ROOT, 'tokens');
 
 // Map a type-scale step name to its tracking token (documented mapping —
 // mirror any change here in the README's Figma section).
@@ -853,6 +936,12 @@ function trackingForStep(name, tracking) {
   if (name.startsWith('body')) return pick('body');
   if (name === 'caption') return pick('label');
   return pick('default');
+}
+
+// Literal letter-spacing for a scale step (same mapping as trackingForStep).
+function letterSpacingFor(name, tracking) {
+  const ref = trackingForStep(name, tracking);
+  return ref ? tracking[ref.slice('{tracking.'.length, -1)] : undefined;
 }
 
 function emitFigmaTokens(brand) {
@@ -962,8 +1051,8 @@ function emitFigmaTokens(brand) {
   write('$metadata.json', { tokenSetOrder: ['core', 'semantic', 'typography'] });
   write('$themes.json', [
     {
-      id: 'toldwell',
-      name: 'Toldwell',
+      id: BRAND_ID,
+      name: brand.meta.name,
       selectedTokenSets: { core: 'enabled', semantic: 'enabled', typography: 'enabled' },
     },
   ]);
@@ -1070,9 +1159,14 @@ function buildSite(brand, content) {
     return buf;
   });
 
-  // Restore CNAME
+  // Sub-brand overlay: brands/<name>/site/* replaces/adds files on top of the
+  // shared template (its own photos, logos, zips, favicon). HTML is never
+  // overlaid — content.yaml swaps are the only way page text changes.
+  if (OVERLAY_DIR && fs.existsSync(OVERLAY_DIR)) copyDir(OVERLAY_DIR, DOCS_DIR);
+
+  // Restore CNAME (only the live Toldwell site has a domain)
   if (cname) fs.writeFileSync(cnamePath, cname);
-  else fs.writeFileSync(cnamePath, 'brand.toldwell.com\n');
+  else if (BRAND_ID === 'toldwell') fs.writeFileSync(cnamePath, 'brand.toldwell.com\n');
 }
 
 // Drop the design files (and the hand-edited overrides) into docs/ so they're
@@ -1115,7 +1209,25 @@ function emitSwapRuntime(content) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 function main() {
-  console.log('Toldwell brand build');
+  const args = process.argv.slice(2);
+  let brands = ['toldwell'];
+  if (args.includes('--all')) {
+    const dir = path.join(REPO_ROOT, 'brands');
+    const subs = fs.existsSync(dir)
+      ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'brand.yaml')))
+      : [];
+    brands = ['toldwell', ...subs];
+  } else if (args.includes('--brand')) {
+    brands = [args[args.indexOf('--brand') + 1]];
+  }
+  for (const b of brands) {
+    configure(b);
+    buildBrand();
+  }
+}
+
+function buildBrand() {
+  console.log(`Brand build: ${BRAND_ID}`);
   console.log('────────────────────');
   console.log('Loading brand.yaml...');
   const brand = loadBrand();

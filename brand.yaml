@@ -92,6 +92,17 @@ colors:
     text: "#FFFFFF"
     background: "#1B1B1C"
 
+  # Role aliases (Google DESIGN.md recommended names) → palette paths.
+  # Emitted as {colors.<path>} references in DESIGN.md.
+  roles:
+    primary: neutrals.toldwell-dark
+    secondary: neutrals.mid-gray
+    tertiary: brand.toldwell-gold
+    neutral: neutrals.surface-light
+    surface: surface.canvas
+    on-surface: neutrals.toldwell-dark
+    error: semantic.error
+
 # ─── 2a. Surfaces (semantic surface naming) ────────────────────────────────────
 
 surfaces:
