@@ -475,6 +475,39 @@ cameras:
 # ─── 12. App Icon ───────────────────────────────────────────────────────────────
 
 photos:
+  - file: bts-addo-cameras-prompter.jpg
+    caption: "Two cinema cameras on tripods, one behind a teleprompter, set up in front of a white bounce on the McDonald's set."
+    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+  - file: bts-addo-set-wide.jpg
+    caption: "A camera on a slider dolly shooting a three-person booth scene on the McDonald's set, with LED panels overhead."
+    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+  - file: bts-addo-arri-monitor.jpg
+    caption: "An on-camera monitor on an ARRI body, showing the booth scene in frame."
+    credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
+  - file: bts-lee-camera-cart.jpg
+    caption: "Camera team building the rig on a cart outside a Lee University building."
+    credit: "Toldwell — Lee University anthem film, November 2026"
+  - file: bts-lee-piano-monitor.jpg
+    caption: "The operator's monitor framing a close-up of hands on piano keys."
+    credit: "Toldwell — Lee University anthem film, November 2026"
+  - file: bts-lee-piano-stage.jpg
+    caption: "A pianist on a lit stage, with the camera and a diffusion frame in the foreground."
+    credit: "Toldwell — Lee University anthem film, November 2026"
+  - file: bts-outlaws-bike-rig.jpg
+    caption: "A cinema camera rigged low on the side of a motorcycle on a speed-rail mount."
+    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+  - file: bts-outlaws-monitor-road.jpg
+    caption: "A SmallHD monitor in the chase vehicle showing a rider on a mountain road at 23.98 fps."
+    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+  - file: bts-outlaws-chase.jpg
+    caption: "A crew member in a Toldwell cap rides in the chase vehicle ahead of a motorcycle on a mountain road."
+    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+  - file: bts-outlaws-lake.jpg
+    caption: "Crew rigging a camera onto a motorcycle in a lakeside parking lot."
+    credit: "Toldwell — In The Black, The Outlaws, November 2026"
+  - file: bts-outlaws-garage.jpg
+    caption: "A garage set dressed with a red muscle car and a workbench, lit from inside."
+    credit: "Toldwell — In The Black, The Outlaws, November 2026"
   - file: bts-addo-ipad-stand.jpg
     caption: "iPad on a stand running Tiles with three ALEXA Mini LFs connected (A, B and C cams), all at 23.976 fps, EI 800, 6500K, ARRI 709, ProRes 422 HQ."
     credit: "Toldwell — ADDO / McDonald's Heart of Hospitality, December 2026"
@@ -619,6 +652,23 @@ toldwell_inheritance:
 # Source: README.md, App Store listing.md, design-style-guide.md
 
 guide:
+  # Page heroes in page order. Not every header shows the app: production and camera
+  # frames are as much the brand as the dashboard (Will, 2026-12-19).
+  index_hero: bts-addo-ipad-stand.jpg
+  heroes:
+    - bts-addo-ipad-set.jpg        # 01 overview
+    - bts-outlaws-chase.jpg        # 02 voice
+    - bts-lee-piano-stage.jpg      # 03 principles
+    - bts-outlaws-monitor-road.jpg # 04 color
+    - bts-addo-arri-monitor.jpg    # 05 typography
+    - bts-addo-cameras-prompter.jpg # 06 shape & spacing
+    - bts-pyxis-cart.jpg           # 07 tile states
+    - bts-lee-camera-cart.jpg      # 08 logo & icon
+    - bts-outlaws-lake.jpg         # 09 imagery
+    - bts-lee-piano-monitor.jpg    # 10 do's & don'ts
+    - bts-alexa-mini.jpg           # 11 camera support
+    - bts-outlaws-bike-rig.jpg     # 12 for agents
+    - bts-outlaws-garage.jpg       # 13 resources
   sections:
     # Will writes real headlines. These are plain labels with factual intros from
     # README, App Store listing, and design-style-guide.md.

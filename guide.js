@@ -162,6 +162,12 @@ function pickPhotos(assetsDir, pageSlug, count) {
   return result;
 }
 
+/** Ordered hero pool: yaml guide.heroes (existing files only), then any remaining photos. */
+function heroOrder(brand, photos) {
+  const want = ((brand.guide || {}).heroes || []).filter((f) => photos.includes(f));
+  return want.length ? want : photos;
+}
+
 /** Render a hero band: accent-bg with optional photo + hatch overlay + big title */
 function heroHTML(brand, pageTitle, pageNum, heroPhoto, assetsSubdir) {
   const imgHTML = heroPhoto
@@ -2686,7 +2692,9 @@ function buildIndex(brand, pages, opts) {
   // Index hero: prefer bts-* landscape photos (clear regions for text)
   const allPhotos = listFiles(opts.guideAssets ? path.join(opts.guideAssets, 'photos') : null, ['.jpg','.jpeg','.png','.webp']);
   const btsFirst = allPhotos.filter(f => f.startsWith('bts-'));
-  const heroPhoto = (btsFirst.length ? btsFirst : allPhotos)[0] || null;
+  const g = brand.guide || {};
+  const heroPhoto = (g.index_hero && allPhotos.includes(g.index_hero)) ? g.index_hero
+    : heroOrder(brand, btsFirst.length ? btsFirst : allPhotos)[0] || null;
   const heroImgSrc = heroPhoto ? `assets/photos/${esc(heroPhoto)}` : null;
 
   const brandNameUpper = (brand.meta.name || '').toUpperCase();
@@ -2916,7 +2924,10 @@ function buildGuide(brand, opts) {
   // Hero pool: BTS photos only. Screens are shown whole in imagery/showcase blocks, never cropped behind text.
   const screens = listFiles(path.join(guideAssets, 'screens'), ['.png', '.jpg']);
   const btsPhotos = listFiles(path.join(guideAssets, 'photos'), ['.jpg', '.jpeg', '.png', '.webp']);
-  const heroPool = btsPhotos; // always photos for heroes — good dark backgrounds
+  // Hero order comes from yaml guide.heroes when set (photo filenames), so a brand can
+  // mix product shots with plain production/camera frames; per-section guide.sections.<slug>.hero
+  // overrides. Falls back to every photo in assets/photos.
+  const heroPool = heroOrder(brand, btsPhotos);
   const bandPool = btsPhotos;
   const capMap = photoCaptionMap(brand);
 
@@ -2927,7 +2938,9 @@ function buildGuide(brand, opts) {
     const pageNum = String(idx + 1).padStart(2, '0');
     // Deterministic photo per page — wrap around pool
     const heroPoolIdx = idx % (heroPool.length || 1);
-    const heroPhoto = heroPool.length ? heroPool[heroPoolIdx] : null;
+    const secHero = (((brand.guide || {}).sections || {})[page.slug] || {}).hero;
+    const heroPhoto = (secHero && btsPhotos.includes(secHero)) ? secHero
+      : (heroPool.length ? heroPool[heroPoolIdx] : null);
     // Determine which subdir the photo lives in
     const heroDir = 'photos'; // heroes always use BTS photos, never screens
     const bandPhoto = bandPool.length ? bandPool[(idx + 2) % bandPool.length] : null;
