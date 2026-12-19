@@ -1,0 +1,34 @@
+{
+  "surface": {
+    "dashboard": {
+      "$value": "{color.brand.tiles-black}",
+      "$type": "color",
+      "$description": "App background and safe-area fill. True black."
+    },
+    "chrome": {
+      "$value": "{color.brand.tiles-black}",
+      "$type": "color",
+      "$description": "Top bar, edit bar. Same black as the background in Ink."
+    },
+    "tile": {
+      "$value": "{color.brand.tiles-tile}",
+      "$type": "color",
+      "$description": "Every tile's fill. Near-black, distinct from background."
+    },
+    "sheet": {
+      "$value": "#1C1C1E",
+      "$type": "color",
+      "$description": "Settings, Add Camera, Control API, LUT import — always .dark regardless of Appearance picks."
+    }
+  },
+  "selection": {
+    "text": {
+      "$value": "{color.brand.tiles-black}",
+      "$type": "color"
+    },
+    "background": {
+      "$value": "{color.brand.tiles-text}",
+      "$type": "color"
+    }
+  }
+}

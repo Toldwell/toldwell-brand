@@ -122,6 +122,17 @@ function copyDir(src, dst, transform = null) {
   }
 }
 
+// Palette groups = every key under `colors:` whose entries carry a `hex`
+// (brand, accent, neutrals, semantic for Toldwell; any names for sub-brands).
+// `selection` and `roles` have their own shapes and are handled separately.
+function colorGroups(brand) {
+  return Object.keys(brand.colors).filter((g) => {
+    const body = brand.colors[g];
+    return body && typeof body === 'object' && !Array.isArray(body)
+      && Object.values(body).some((d) => d && typeof d === 'object' && d.hex);
+  });
+}
+
 // ─── Token flattening ─────────────────────────────────────────────────────────
 // Walks the brand.yaml structure and produces flat key→value pairs for emit.
 
@@ -138,7 +149,7 @@ function flattenTokens(brand) {
   };
 
   // Colors: brand / accent / neutrals / semantic
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     for (const [name, def] of Object.entries(brand.colors[group])) {
       tokens.colors[`${group}-${name}`] = { hex: def.hex, role: def.role, group, name };
@@ -192,7 +203,7 @@ function designTokens(brand) {
   // repeating literals.
   const colorPath = {};
   const colors = {};
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     colors[group] = {};
     for (const [name, def] of Object.entries(brand.colors[group])) {
@@ -242,7 +253,7 @@ function designTokens(brand) {
   };
 
   const spacing = {};
-  for (const [k, v] of Object.entries(brand.layout.spacing || {})) spacing[`s${k}`] = px(v);
+  for (const [k, v] of Object.entries(brand.layout.spacing || {})) spacing[/^\d/.test(k) ? `s${k}` : k.replace(/_/g, '-')] = px(v);
   if (brand.layout.semantic_spacing) {
     spacing.semantic = {};
     for (const [k, v] of Object.entries(brand.layout.semantic_spacing)) spacing.semantic[k.replace(/_/g, '-')] = px(v);
@@ -339,7 +350,7 @@ function emitDesignMd(brand) {
   // 2. Colors
   p('## Colors');
   p('');
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     p(`### ${group[0].toUpperCase() + group.slice(1)}`);
     p('');
@@ -496,7 +507,7 @@ function emitTokensCss(brand) {
 
   // Colors
   p('  /* ─── Colors ───────────────────────────────────────────────────────── */');
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     p(`  /* ${group} */`);
     for (const [name, def] of Object.entries(brand.colors[group])) {
@@ -620,7 +631,7 @@ function emitTailwindCss(brand) {
 
   // Colors
   p('  /* Colors */');
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     for (const [name, def] of Object.entries(brand.colors[group])) {
       p(`  --color-${group}-${name}: ${def.hex};`);
@@ -765,7 +776,7 @@ function emitTokensJson(brand) {
   };
 
   // Colors
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     out.color[group] = {};
     for (const [name, def] of Object.entries(brand.colors[group])) {
@@ -952,7 +963,7 @@ function emitFigmaTokens(brand) {
   };
   const hexToCorePath = {};
 
-  for (const group of ['brand', 'accent', 'neutrals', 'semantic']) {
+  for (const group of colorGroups(brand)) {
     if (!brand.colors[group]) continue;
     core.color[group] = {};
     for (const [name, def] of Object.entries(brand.colors[group])) {
@@ -1013,8 +1024,10 @@ function emitFigmaTokens(brand) {
   // — typography.json: composite text styles → Figma text styles —
   const typography = { 'text-style': {} };
   for (const s of brand.typography.scale) {
-    const fontRole = s.font === brand.typography.fonts.display?.family ? 'display'
-      : s.font === brand.typography.fonts.editorial?.family ? 'editorial' : 'body';
+    // First font role whose family matches the step's font.
+    const fontRole = Object.keys(brand.typography.fonts)
+      .find((r) => brand.typography.fonts[r].family === s.font);
+    if (!fontRole) throw new Error(`type step "${s.name}": font "${s.font}" is not in typography.fonts`);
     const weightName = weightToName[s.weight];
     const value = {
       fontFamily: `{font.${fontRole}}`,
@@ -1256,6 +1269,12 @@ function buildBrand() {
   emitFigmaTokens(brand);
   console.log('  ✓ tokens/ (Tokens Studio sets: core, semantic, typography)');
 
+  if (BRAND_ID !== 'toldwell' && !fs.existsSync(CONTENT_FILE)) {
+    console.log('  (no content.yaml — skipping the Cipherly site; see guide/ for the generated guide)');
+    console.log('');
+    console.log('Done.');
+    return;
+  }
   console.log('Building site (site/template → docs/)...');
   buildSite(brand, content);
   copyDesignFilesToSite();

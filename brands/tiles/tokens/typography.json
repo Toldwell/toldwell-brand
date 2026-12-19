@@ -1,0 +1,81 @@
+{
+  "text-style": {
+    "value-text-max": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.bold}",
+        "fontSize": "{text.value-text-max}",
+        "lineHeight": "{leading.value-text-max}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap (Theme.swift:299)"
+    },
+    "button-label": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.semibold}",
+        "fontSize": "{text.button-label}",
+        "lineHeight": "{leading.button-label}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "Single-button tile labels (False Color, Lock)"
+    },
+    "readout": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.semibold}",
+        "fontSize": "{text.readout}",
+        "lineHeight": "{leading.readout}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "Values beside captions, clip count"
+    },
+    "segment": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.semibold}",
+        "fontSize": "{text.segment}",
+        "lineHeight": "{leading.segment}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "Segmented control options"
+    },
+    "button-label-short": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.semibold}",
+        "fontSize": "{text.button-label-short}",
+        "lineHeight": "{leading.button-label-short}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "Short button labels"
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.bold}",
+        "fontSize": "{text.caption}",
+        "lineHeight": "{leading.caption}",
+        "letterSpacing": "{tracking.caption}"
+      },
+      "$type": "typography",
+      "$description": "Tile captions, badges, chips — uppercase"
+    },
+    "chevron": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontWeight": "{weight.bold}",
+        "fontSize": "{text.chevron}",
+        "lineHeight": "{leading.chevron}",
+        "letterSpacing": "{tracking.default}"
+      },
+      "$type": "typography",
+      "$description": "⌄ (menu) and › (window) glyphs"
+    }
+  }
+}

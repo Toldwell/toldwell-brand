@@ -1,0 +1,11 @@
+[
+  {
+    "id": "tiles",
+    "name": "Tiles",
+    "selectedTokenSets": {
+      "core": "enabled",
+      "semantic": "enabled",
+      "typography": "enabled"
+    }
+  }
+]

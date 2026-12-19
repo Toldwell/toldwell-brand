@@ -1,0 +1,335 @@
+{
+  "color": {
+    "brand": {
+      "tiles-black": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "App background and chrome. True black — not Toldwell's near-black #1B1B1C. Ink look."
+      },
+      "tiles-tile": {
+        "$value": "#121212",
+        "$type": "color",
+        "$description": "Tile fill. The faintest lift off black so tiles read on a dark wallpaper."
+      },
+      "tiles-text": {
+        "$value": "#F5F5F5",
+        "$type": "color",
+        "$description": "Primary value text. Slightly off-white for comfort against true black."
+      }
+    },
+    "semantic": {
+      "recording": {
+        "$value": "#FF4540",
+        "$type": "color",
+        "$description": "REC ring, STOP fill, status dot recording, battery/media warning. Never used for anything else."
+      },
+      "timecode": {
+        "$value": "#F5F5F5",
+        "$type": "color",
+        "$description": "Timecode value, status dot connected, PillToggle 'on' tint, link-on button. In Ink: same as text."
+      },
+      "engaged": {
+        "$value": "#4D4D4D",
+        "$type": "color",
+        "$description": "Whole-tile fill when a ToggleTile is on (False Color, Zebra, Clean Feed, etc.). Distinct from recording red and from camera slot colors."
+      },
+      "locked": {
+        "$value": "#FACC1A",
+        "$type": "color",
+        "$description": "Controls-locked state: Lock tile fill, top-bar padlock. Yellow in every look. User-overridable via Settings → Appearance."
+      },
+      "needle": {
+        "$value": "#F5F5F5",
+        "$type": "color",
+        "$description": "Shutter dial needle. Blue in Outline."
+      },
+      "secondary-text": {
+        "$value": "#8F8F8F",
+        "$type": "color",
+        "$description": "Disabled values, chevrons, inactive pill text, captions in Outline. Muted but still legible."
+      },
+      "accent": {
+        "$value": "#F5F5F5",
+        "$type": "color",
+        "$description": "Selected page tab and its text background. In Ink: white tab, black text."
+      }
+    },
+    "controls": {
+      "control": {
+        "$value": "#262626",
+        "$type": "color",
+        "$description": "Segmented control track, pill background, camera-switcher chip"
+      },
+      "control-selected": {
+        "$value": "#4D4D4D",
+        "$type": "color",
+        "$description": "Active segment inside MiniSegmented"
+      },
+      "dial-ring": {
+        "$value": "#333333",
+        "$type": "color",
+        "$description": "Shutter dial ring"
+      },
+      "dial-tick": {
+        "$value": "#808080",
+        "$type": "color",
+        "$description": "Shutter dial ticks"
+      },
+      "track": {
+        "$value": "#2B2B2B",
+        "$type": "color",
+        "$description": "Slider track background (Kelvin, tint, iris)"
+      },
+      "rec-fill": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "Unlit REC button's fill (inside its red ring)"
+      }
+    },
+    "camera-slot-colors": {
+      "slot-red": {
+        "$value": "#ED4842",
+        "$type": "color",
+        "$description": "Camera A (default first camera)"
+      },
+      "slot-blue": {
+        "$value": "#2B80FA",
+        "$type": "color",
+        "$description": "Camera B"
+      },
+      "slot-yellow": {
+        "$value": "#FACC1A",
+        "$type": "color",
+        "$description": "Camera C"
+      },
+      "slot-green": {
+        "$value": "#3DCC57",
+        "$type": "color",
+        "$description": "Camera D"
+      },
+      "slot-orange": {
+        "$value": "#FA8F28",
+        "$type": "color",
+        "$description": "Camera E"
+      },
+      "slot-purple": {
+        "$value": "#A86BF2",
+        "$type": "color",
+        "$description": "Camera F"
+      },
+      "slot-teal": {
+        "$value": "#38C7CC",
+        "$type": "color",
+        "$description": "Camera G"
+      },
+      "slot-pink": {
+        "$value": "#FA619E",
+        "$type": "color",
+        "$description": "Camera H"
+      }
+    },
+    "appearance-custom": {
+      "daylight-tile": {
+        "$value": "#FFFFFF",
+        "$type": "color",
+        "$description": "Custom tile (daylight preset)"
+      },
+      "daylight-background": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "Custom background (daylight preset)"
+      },
+      "daylight-text": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "Custom text (daylight preset)"
+      }
+    }
+  },
+  "font": {
+    "ui": {
+      "$value": "SF Pro",
+      "$type": "fontFamilies",
+      "$description": "Everything in the app: values, captions, readouts, buttons. Tabular digits keep columns steady on set. No brand or custom fonts."
+    },
+    "mono": {
+      "$value": "SF Mono",
+      "$type": "fontFamilies",
+      "$description": "Values in the legacy Outline look only. Not the shipped default since 2026-10-15."
+    }
+  },
+  "text": {
+    "value-text-max": {
+      "$value": "22px",
+      "$type": "fontSizes",
+      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap (Theme.swift:299)"
+    },
+    "button-label": {
+      "$value": "15px",
+      "$type": "fontSizes",
+      "$description": "Single-button tile labels (False Color, Lock)"
+    },
+    "readout": {
+      "$value": "12px",
+      "$type": "fontSizes",
+      "$description": "Values beside captions, clip count"
+    },
+    "segment": {
+      "$value": "12px",
+      "$type": "fontSizes",
+      "$description": "Segmented control options"
+    },
+    "button-label-short": {
+      "$value": "12px",
+      "$type": "fontSizes",
+      "$description": "Short button labels"
+    },
+    "caption": {
+      "$value": "10px",
+      "$type": "fontSizes",
+      "$description": "Tile captions, badges, chips — uppercase"
+    },
+    "chevron": {
+      "$value": "10px",
+      "$type": "fontSizes",
+      "$description": "⌄ (menu) and › (window) glyphs"
+    }
+  },
+  "leading": {
+    "value-text-max": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "button-label": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "readout": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "segment": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "button-label-short": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "caption": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    },
+    "chevron": {
+      "$value": "120%",
+      "$type": "lineHeights"
+    }
+  },
+  "weight": {
+    "regular": {
+      "$value": "400",
+      "$type": "fontWeights"
+    },
+    "medium": {
+      "$value": "500",
+      "$type": "fontWeights"
+    },
+    "semibold": {
+      "$value": "600",
+      "$type": "fontWeights"
+    },
+    "bold": {
+      "$value": "700",
+      "$type": "fontWeights"
+    },
+    "heavy": {
+      "$value": "800",
+      "$type": "fontWeights"
+    }
+  },
+  "tracking": {
+    "caption": {
+      "$value": "1.4px",
+      "$type": "letterSpacing"
+    },
+    "default": {
+      "$value": "0px",
+      "$type": "letterSpacing"
+    }
+  },
+  "spacing": {
+    "tile-gap": {
+      "$value": "6px",
+      "$type": "spacing"
+    },
+    "tile-gap-outline": {
+      "$value": "8px",
+      "$type": "spacing"
+    },
+    "tile-inset": {
+      "$value": "10px",
+      "$type": "spacing"
+    },
+    "tile-inset-v": {
+      "$value": "7px",
+      "$type": "spacing"
+    },
+    "column-gap": {
+      "$value": "20px",
+      "$type": "spacing"
+    },
+    "dashboard-padding": {
+      "$value": "16px",
+      "$type": "spacing"
+    },
+    "caption-height": {
+      "$value": "14px",
+      "$type": "spacing"
+    },
+    "caption-gap": {
+      "$value": "3px",
+      "$type": "spacing"
+    }
+  },
+  "radius": {
+    "tile": {
+      "$value": "12px",
+      "$type": "borderRadius"
+    },
+    "tile-outline": {
+      "$value": "9px",
+      "$type": "borderRadius"
+    },
+    "none": {
+      "$value": "0px",
+      "$type": "borderRadius"
+    }
+  },
+  "shadow": {},
+  "breakpoint": {
+    "compact-width": {
+      "$value": "500px",
+      "$type": "dimension"
+    },
+    "wide-min-width": {
+      "$value": "480px",
+      "$type": "dimension"
+    },
+    "iphone-portrait": {
+      "$value": "393px",
+      "$type": "dimension"
+    },
+    "ipad-mini-portrait": {
+      "$value": "744px",
+      "$type": "dimension"
+    },
+    "ipad-pro-11": {
+      "$value": "1194px",
+      "$type": "dimension"
+    },
+    "mac": {
+      "$value": "980px",
+      "$type": "dimension"
+    }
+  }
+}
