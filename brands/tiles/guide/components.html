@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
-    <span class="brand-name">Tiles</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="">
+      <span class="brand-name">Tiles</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Tile States</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -38,122 +56,48 @@
   <main class="guide-main">
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
-    <img class="page-hero-img" src="assets/photos/bts-pyxis-cart.jpg" alt="iPad on a camera cart in Outline look with a Blackmagic PYXIS 12K connected, showing ISO 800, 23.98 fps, 6200K." onerror="this.style.display='none'">
+    <img class="page-hero-img" src="assets/photos/bts-pyxis-cart.jpg" alt="A PYXIS 12K page in white-tile colors on an iPad mini on a camera cart, filter cases below it." onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">07</div>
+      <div class="page-hero-num">TILES // 07</div>
       <h1 class="page-hero-title">Tile States</h1>
     </div>
   </div>
       <div class="section-nav" role="navigation" aria-label="Sections">
-        <div class="section-nav-inner"><a class="section-nav-link" href="#locked-page-example">Locked Page Example</a></div>
+        <div class="section-nav-inner"><a class="section-nav-link" href="#states">States</a><a class="section-nav-link" href="#a-locked-page">A Locked Page</a></div>
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">07 // TILE STATES</span>
-    <h1 class="section-display-title">Tile States</h1>
+    
     <p class="section-intro">Every tile represents something the connected camera actually reports. Controls dim (opacity 0.28) and stop accepting touches the moment the camera stops reporting that property.</p>
-  </div><h1 class="page-title">Tile States</h1><p class="page-intro">Every visual state a tile can be in — and what it means.</p><div class="tile-states-grid"><div style="opacity:1;">
-      <div class="tile-demo" style="background:#121212;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#ED4842;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">SHUTTER</div>
-        <div class="tile-demo-value" style="color:#F5F5F5;">1/50</div>
-        <div class="tile-demo-state" style="color:#F5F5F5;">standby</div>
-      </div>
-    </div><div style="opacity:1;">
-      <div class="tile-demo" style="background:#FF4540;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">REC</div>
-        <div class="tile-demo-value" style="color:#FFFFFF;">STOP</div>
-        <div class="tile-demo-state" style="color:#FFFFFF;">recording</div>
-      </div>
-    </div><div style="opacity:0.28;">
-      <div class="tile-demo" style="background:#121212;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#8F8F8F;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">ND</div>
-        <div class="tile-demo-value" style="color:#F5F5F5;">—</div>
-        <div class="tile-demo-state" style="color:#F5F5F5;">disabled</div>
-      </div>
-    </div><div style="opacity:0.55;">
-      <div class="tile-demo" style="background:#FACC1A;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#000000;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">ND</div>
-        <div class="tile-demo-value" style="color:#000000;">—</div>
-        <div class="tile-demo-state" style="color:#000000;">locked</div>
-      </div>
-    </div><div style="opacity:1;">
-      <div class="tile-demo" style="background:#4D4D4D;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#F5F5F5;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">FALSE CLR</div>
-        <div class="tile-demo-value" style="color:#F5F5F5;">ON</div>
-        <div class="tile-demo-state" style="color:#F5F5F5;">engaged</div>
-      </div>
-    </div><div style="opacity:1;">
-      <div class="tile-demo" style="background:#121212;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#ED4842;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">ISO</div>
-        <div class="tile-demo-value" style="color:#F5F5F5;">800</div>
-        <div class="tile-demo-state" style="color:#F5F5F5;">demo</div>
-      </div>
-    </div><div style="opacity:1;">
-      <div class="tile-demo" style="background:#121212;border-radius:12px;">
-        <div class="tile-demo-caption" style="color:#ED4842;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:9px;">ISO</div>
-        <div class="tile-demo-value" style="color:#F5F5F5;">800</div>
-        <div class="tile-demo-state" style="color:#F5F5F5;">test-mode</div>
-      </div>
-    </div></div><div class="guide-table-wrap"><table class="guide-table">
-    <thead><tr><th>State</th><th>Fill</th><th>Opacity</th><th>Description</th></tr></thead>
-    <tbody><tr>
-      <td><strong>standby</strong></td>
-      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#121212;border:1px solid rgba(128,128,128,0.3);"></span><code>#121212</code></span></td>
-      <td>full</td>
-      <td style="color:var(--guide-text-secondary);">Camera connected, control available, not recording</td>
-    </tr><tr>
-      <td><strong>recording</strong></td>
-      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#FF4540;border:1px solid rgba(128,128,128,0.3);"></span><code>#FF4540</code></span></td>
-      <td>full</td>
-      <td style="color:var(--guide-text-secondary);">RecordTile only — entire tile fills red when camera is rolling</td>
-    </tr><tr>
-      <td><strong>disabled</strong></td>
-      <td>—</td>
-      <td>0.28</td>
-      <td style="color:var(--guide-text-secondary);">Camera doesn't report this property; control dims and ignores touches</td>
-    </tr><tr>
-      <td><strong>locked</strong></td>
-      <td>—</td>
-      <td>0.55</td>
-      <td style="color:var(--guide-text-secondary);">Controls are locked; value still legible; Lock tile fills locked yellow</td>
-    </tr><tr>
-      <td><strong>engaged</strong></td>
-      <td><span style="display:inline-flex;align-items:center;gap:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#4D4D4D;border:1px solid rgba(128,128,128,0.3);"></span><code>#4D4D4D</code></span></td>
-      <td>full</td>
-      <td style="color:var(--guide-text-secondary);">ToggleTile boolean is ON (False Color, Zebra, Clean Feed, etc.)</td>
-    </tr><tr>
-      <td><strong>demo</strong></td>
-      <td>—</td>
-      <td>full</td>
-      <td style="color:var(--guide-text-secondary);">No camera connected; tile shows sample values, label reads 'demo'</td>
-    </tr><tr>
-      <td><strong>test-mode</strong></td>
-      <td>—</td>
-      <td>full</td>
-      <td style="color:var(--guide-text-secondary);">Test Mode: working demo everywhere. Yellow 'TEST' badge in top bar.</td>
-    </tr></tbody></table></div><div class="callout"><strong>Lock tile fill:</strong> #FACC1A — yellow is the safety signal. User-overridable in Settings → Appearance.</div><div class="photo-band"><img src="assets/photos/bts-lee-camera-cart.jpg" alt="Camera team building the rig on a cart outside a Lee University building." loading="lazy" onerror="this.style.display='none'"></div>
-<h2 class="section-heading" id="locked-page-example">Locked Page Example</h2><p style="font-size:13px;color:var(--guide-text-secondary);margin-bottom:16px;">When controls are locked, the Lock tile fills #FACC1A at full opacity. All other tiles render at opacity 0.55 — legible, but unmistakably locked.</p><div style="background:#000;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(4,88px);gap:6px;max-width:420px;">
-      <!-- Dimmed tiles -->
-      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
-        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#ED4842;">SHUTTER</div>
-        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">1/50</div>
-      </div>
-      <!-- Lock tile — full yellow -->
-      <div style="background:#FACC1A;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;position:relative;">
-        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#000;">LOCK</div>
-        <div style="font-size:20px;font-weight:700;color:#000;">🔒</div>
-      </div>
-      <!-- Dimmed tile -->
-      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
-        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2B80FA;">ISO</div>
-        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">800</div>
-      </div>
-      <div style="opacity:0.55;background:#121212;border-radius:12px;padding:10px;width:88px;min-height:72px;display:flex;flex-direction:column;gap:4px;font-family:-apple-system,system-ui,sans-serif;">
-        <div style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2B80FA;">ND</div>
-        <div style="font-size:20px;font-weight:700;color:#F5F5F5;font-variant-numeric:tabular-nums;">—</div>
-      </div>
-    </div>
+  </div><h2 class="section-heading" id="states">States</h2><div class="state-list"><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-rec" style="background:#000000;color:#FF453B;box-shadow:inset 0 0 0 5px #FF453B;">REC</span></div></div></div>
+      <div><h3>Standby</h3><p>Camera connected, control available, not recording.</p><p class="state-spec">Fill #121212</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-rec" style="background:#FF453B;color:#FFFFFF;">STOP</span></div></div></div>
+      <div><h3>Recording</h3><p>The tile keeps its fill. The round button inside it fills red and reads STOP.</p><p class="state-spec">Button #FF453B</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#4D4D4D;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-label" style="color:#F5F5F5;"><i class="tile-demo-dot"></i>False Color</span></div></div></div>
+      <div><h3>Engaged</h3><p>A switch is on: False Color, Zebra, Frame Guides. The whole tile lifts to gray.</p><p class="state-spec">Fill #4D4D4D</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:0.28;"><span class="tile-demo-caption" style="color:#ED4742;">ND</span><span class="tile-demo-value">—</span></div></div></div>
+      <div><h3>Disabled</h3><p>The camera isn’t reporting this property. The content dims, the tile stays, and touches are ignored.</p><p class="state-spec">Fill #121212, Content at 0.28</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:0.55;"><span class="tile-demo-caption" style="color:#ED4742;">ISO</span><span class="tile-demo-value">800</span></div></div></div>
+      <div><h3>Locked</h3><p>Controls are locked. Controls dim; readouts, a rolling STOP and the Lock tile don’t.</p><p class="state-spec">Fill #121212, Content at 0.55</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-label"><b style="color:#ED4742;font-size:22px;">A</b><span style="color:#8F8F8F;">FX3 demo</span></span></div></div></div>
+      <div><h3>Demo</h3><p>No camera connected. Tiles show sample values, and the camera’s name ends in ’demo’.</p><p class="state-spec">Fill #121212</p></div>
+    </div><div class="state-row">
+      <div aria-hidden="true"><div class="tile-demo tile-demo--bar"><span style="background:#FACC1A;">TEST</span></div></div>
+      <div><h3>Test Mode</h3><p>Every camera is a working demo. A yellow TEST badge sits in the top bar.</p><p class="state-spec">Badge #FACC1A</p></div>
+    </div></div><div class="photo-band"><img src="assets/photos/bts-lee-piano-stage.jpg" alt="A pianist on a lit stage, with the camera and a diffusion frame in the foreground." loading="lazy" onerror="this.style.display='none'"></div>
+<h2 class="section-heading" id="a-locked-page">A Locked Page</h2><p class="section-note">Lock is the one yellow tile. The controls around it dim to 0.55; the camera's own readouts, here media and latency, stay bright.</p><div class="locked-page" role="img" aria-label="Six tiles on a locked page: REC, ISO and shutter dimmed, media and latency at full brightness, Lock in yellow">
+    <div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:0.55;"><span class="tile-demo-rec" style="background:#000000;color:#FF453B;box-shadow:inset 0 0 0 5px #FF453B;">REC</span></div></div><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:0.55;"><span class="tile-demo-caption" style="color:#ED4742;">ISO</span><span class="tile-demo-value">800</span></div></div><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:0.55;"><span class="tile-demo-caption" style="color:#ED4742;">SHUTTER</span><span class="tile-demo-value">180°</span></div></div>
+    <div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-caption" style="color:#ED4742;">MEDIA</span><span class="tile-demo-value">142m</span></div></div><div class="tile-demo" style="background:#121212;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-caption" style="color:#ED4742;">LATENCY</span><span class="tile-demo-value">38 ms</span></div></div><div class="tile-demo" style="background:#FACC1A;"><div class="tile-demo-in" style="opacity:1;"><span class="tile-demo-label" style="color:#000000;"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" aria-hidden="true"><path d="M3.5 7V4.5a3.5 3.5 0 0 1 7 0V7" stroke="currentColor" stroke-width="1.8"/><rect x="1" y="7" width="12" height="8.5" rx="2" fill="currentColor"/></svg> Lock</span></div></div>
+  </div><p class="section-note">People can pick another Lock color in Settings, under Appearance.</p>
+        <nav class="page-turn" aria-label="More pages"><a href="shape.html"><span>Previous</span><strong>Shape &amp; Spacing</strong></a><a href="logo.html"><span>Next</span><strong>Logo &amp; Icon</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -204,7 +148,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

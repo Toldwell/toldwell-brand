@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="Toldwell logo">
-    <span class="brand-name">Toldwell</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="">
+      <span class="brand-name">Toldwell</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Components</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="services.html"><span class="nav-num">11</span>Work</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/DSCF7330.jpg" alt="" onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">06</div>
+      <div class="page-hero-num">TOLDWELL // 06</div>
       <h1 class="page-hero-title">Shape &amp; Spacing</h1>
     </div>
   </div>
@@ -50,11 +69,9 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">06 // SHAPE &amp; SPACING</span>
-    <h1 class="section-display-title">Shape &amp; Spacing</h1>
     
-  </div><h1 class="page-title">Shape &amp; Spacing</h1><p class="page-intro">Corner radii, spacing scale, and elevation.</p><div class="callout">Pill-rounded for actions (100px), softly rounded surfaces (40px), generous whitespace. Sharp edges only when intentional.</div><div class="photo-band"><img src="assets/photos/DSC02862.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
-<h2 class="section-heading" id="corner-radii">Corner Radii</h2><div class="shape-grid"><div class="shape-item">
+    <p class="section-intro">Corner radii, spacing scale, and elevation.</p>
+  </div><div class="callout">Pill-rounded for actions (100px), softly rounded surfaces (40px), generous whitespace. Sharp edges only when intentional.</div><h2 class="section-heading" id="corner-radii">Corner Radii</h2><div class="shape-grid"><div class="shape-item">
         <div class="shape-name">none</div>
         <div class="shape-box" style="width:72px;height:72px;border-radius:0px;"></div>
         <div class="shape-label">0px</div>
@@ -90,7 +107,8 @@
         <div class="shape-name">inputs</div>
         <div class="shape-box" style="width:72px;height:72px;border-radius:36px;"></div>
         <div class="shape-label">40px</div>
-      </div></div><h2 class="section-heading" id="spacing-scale">Spacing Scale</h2><div class="spacing-list"><div class="spacing-item">
+      </div></div><div class="photo-band"><img src="assets/photos/DSC02862.jpg" alt="" loading="lazy" onerror="this.style.display='none'"></div>
+<h2 class="section-heading" id="spacing-scale">Spacing Scale</h2><div class="spacing-list"><div class="spacing-item">
         <div class="spacing-token">--spacing-4</div>
         <div class="spacing-bar-wrap">
           <div class="spacing-bar" style="width:8.75px;"></div>
@@ -187,6 +205,7 @@
       <thead><tr><th>Name</th><th>Value</th></tr></thead>
       <tbody><tr><td><strong>mobile</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">390px</td></tr><tr><td><strong>tablet</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">768px</td></tr><tr><td><strong>desktop</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">1200px</td></tr><tr><td><strong>wide</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">1440px</td></tr></tbody>
     </table></div>
+        <nav class="page-turn" aria-label="More pages"><a href="typography.html"><span>Previous</span><strong>Typography</strong></a><a href="components.html"><span>Next</span><strong>Components</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -237,7 +256,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

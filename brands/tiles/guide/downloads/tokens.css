@@ -11,7 +11,7 @@
   --color-brand-tiles-tile: #121212;
   --color-brand-tiles-text: #F5F5F5;
   /* semantic */
-  --color-semantic-recording: #FF4540;
+  --color-semantic-recording: #FF453B;
   --color-semantic-timecode: #F5F5F5;
   --color-semantic-engaged: #4D4D4D;
   --color-semantic-locked: #FACC1A;
@@ -26,11 +26,11 @@
   --color-controls-track: #2B2B2B;
   --color-controls-rec-fill: #000000;
   /* camera-slot-colors */
-  --color-camera-slot-colors-slot-red: #ED4842;
+  --color-camera-slot-colors-slot-red: #ED4742;
   --color-camera-slot-colors-slot-blue: #2B80FA;
   --color-camera-slot-colors-slot-yellow: #FACC1A;
   --color-camera-slot-colors-slot-green: #3DCC57;
-  --color-camera-slot-colors-slot-orange: #FA8F28;
+  --color-camera-slot-colors-slot-orange: #FA8F29;
   --color-camera-slot-colors-slot-purple: #A86BF2;
   --color-camera-slot-colors-slot-teal: #38C7CC;
   --color-camera-slot-colors-slot-pink: #FA619E;

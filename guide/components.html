@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="Toldwell logo">
-    <span class="brand-name">Toldwell</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="">
+      <span class="brand-name">Toldwell</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Components</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="services.html"><span class="nav-num">11</span>Work</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/DSCF7430.jpg" alt="" onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">07</div>
+      <div class="page-hero-num">TOLDWELL // 07</div>
       <h1 class="page-hero-title">Components</h1>
     </div>
   </div>
@@ -50,10 +69,9 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">07 // COMPONENTS</span>
-    <h1 class="section-display-title">Components</h1>
     
-  </div><h1 class="page-title">Components</h1><p class="page-intro">Token-driven component specifications with live examples.</p><h2 class="section-heading" id="buttons">Buttons</h2><div class="component-demos"><div>
+    <p class="section-intro">Token-driven component specifications with live examples.</p>
+  </div><h2 class="section-heading" id="buttons">Buttons</h2><div class="component-demos"><div>
           <button style="background:#1B1B1C;color:#FFFFFF;border-radius:100px;padding:12px 24px;font-size:12px;font-weight:500;letter-spacing:0.4px;text-transform:uppercase;border:none;font-family:var(--guide-font-ui);cursor:pointer;">primary</button>
           <div style="font-size:11px;color:var(--guide-text-muted);margin-top:6px;text-align:center;">primary</div>
         </div><div>
@@ -85,6 +103,7 @@
         </div></div><h2 class="section-heading" id="tags">Tags</h2><div class="component-demos">
         <span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Design</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Film</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Production</span><span style="background:#F2F2F2;color:#1B1B1C;border-radius:100px;padding:5px 15px;font-size:12px;font-family:var(--guide-font-ui);">Narrative</span>
       </div>
+        <nav class="page-turn" aria-label="More pages"><a href="shape.html"><span>Previous</span><strong>Shape &amp; Spacing</strong></a><a href="logo.html"><span>Next</span><strong>Logo &amp; Icon</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -135,7 +154,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="Toldwell logo">
-    <span class="brand-name">Toldwell</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="">
+      <span class="brand-name">Toldwell</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Components</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="services.html"><span class="nav-num">11</span>Work</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/DSCF4443.jpg" alt="" onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">12</div>
+      <div class="page-hero-num">TOLDWELL // 12</div>
       <h1 class="page-hero-title">For Agents</h1>
     </div>
   </div>
@@ -50,10 +69,9 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">12 // FOR AGENTS</span>
-    <h1 class="section-display-title">For Agents</h1>
     
-  </div><h1 class="page-title">For Agents</h1><p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p><h2 class="section-heading" id="quick-reference">Quick Reference</h2><pre>primary: #1B1B1C
+    <p class="section-intro">Machine-readable quick reference and ready-to-use prompts.</p>
+  </div><h2 class="section-heading" id="quick-reference">Quick Reference</h2><pre>primary: #1B1B1C
 accent: #F3CC92
 canvas: #FFFFFF
 surface-card: #F2F2F2
@@ -67,6 +85,7 @@ type_ratio: Major Third (1.25) from 12px</pre><h2 class="section-heading" id="ex
     <div class="dl-name">DESIGN.md</div>
     <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
   </a>
+        <nav class="page-turn" aria-label="More pages"><a href="services.html"><span>Previous</span><strong>Work</strong></a><a href="resources.html"><span>Next</span><strong>Resources</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -117,7 +136,7 @@ type_ratio: Major Third (1.25) from 12px</pre><h2 class="section-heading" id="ex
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

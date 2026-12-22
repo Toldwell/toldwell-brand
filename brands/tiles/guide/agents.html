@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
-    <span class="brand-name">Tiles</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="">
+      <span class="brand-name">Tiles</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Tile States</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/bts-outlaws-bike-rig.jpg" alt="A cinema camera rigged low on the side of a motorcycle on a speed-rail mount." onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">12</div>
+      <div class="page-hero-num">TILES // 12</div>
       <h1 class="page-hero-title">For Agents</h1>
     </div>
   </div>
@@ -50,25 +69,25 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">12 // FOR AGENTS</span>
-    <h1 class="section-display-title">For Agents</h1>
+    
     <p class="section-intro">DESIGN.md and tokens.css are structured for AI agents building Tiles-compatible UI. Semantic token names describe role, not appearance.</p>
-  </div><h1 class="page-title">For Agents</h1><p class="page-intro">Machine-readable quick reference and ready-to-use prompts for AI design agents.</p><h2 class="section-heading" id="quick-reference">Quick Reference</h2><pre>background: #000000
+  </div><h2 class="section-heading" id="quick-reference">Quick Reference</h2><pre>background: #000000
 tile_fill: #121212
 primary_text: #F5F5F5
 secondary_text: #8F8F8F
-recording_red: #FF4540
+recording_red: #FF453B
 engaged_fill: #4D4D4D
 locked_yellow: #FACC1A
 tile_radius: 12pt continuous
 tile_gap: 6pt
 caption_font: SF Pro 10pt bold, uppercase, tracking 1.4
 value_font: SF Pro bold monospacedDigit, size from tile height
-display_font: none — no brand display font in the app</pre><h2 class="section-heading" id="example-prompts">Example Prompts</h2><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a Tiles-style dashboard tile: true black background, #121212 tile fill, 12pt continuous radius, uppercase 10pt bold SF Pro caption in camera's slot color (e.g. red #ED4842), bold monospacedDigit value in #F5F5F5. No border, no shadow.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Show a REC tile in recording state: #FF4540 fill, 'STOP' in white heavy SF Pro, centered in tile. Standby: black fill, red ring, 'REC' in red.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a ToggleTile (e.g. False Color) engaged: #4D4D4D fill, semibold SF Pro 15pt white label centered. Same shape as a standard tile.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Tiles on set UI: portrait iPhone, 2-column narrow grid, 6pt gaps, true black background. Identity strip (timecode + latency) across top, then ND, Shutter Dial, ISO, WB, REC.</div><h2 class="section-heading" id="design-md">DESIGN.md</h2><p style="font-size:14px;color:var(--guide-text-secondary);margin-bottom:16px;">The machine-readable brand spec follows the <a href="https://github.com/google-labs-code/design.md">Google DESIGN.md</a> format and is intended for direct inclusion in AI agent context.</p><a class="download-card" href="downloads/DESIGN.md" download style="display:inline-block;margin-bottom:24px;">
+display_font: none — no brand display font in the app</pre><h2 class="section-heading" id="example-prompts">Example Prompts</h2><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a Tiles-style dashboard tile: true black background, #121212 tile fill, 12pt continuous radius, uppercase 10pt bold SF Pro caption in camera's slot color (e.g. red #ED4742), bold monospacedDigit value in #F5F5F5. No border, no shadow.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Show a REC tile while recording: the tile stays #121212 with a filled #FF453B circle centered in it, 'STOP' inside in white heavy SF Pro. Standby: the same circle with black fill, a red ring and 'REC' in red.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Design a ToggleTile (e.g. False Color) engaged: #4D4D4D fill, semibold SF Pro 15pt white label centered. Same shape as a standard tile.</div><div style="margin-bottom:16px;padding:16px 20px;background:var(--guide-code-bg);border:1px solid var(--guide-border);border-radius:8px;font-size:13px;line-height:1.65;color:var(--guide-text);">Tiles on set UI: portrait iPhone, 2-column narrow grid, 6pt gaps, true black background. Identity strip (timecode + latency) across top, then ND, Shutter Dial, ISO, WB, REC.</div><h2 class="section-heading" id="design-md">DESIGN.md</h2><p style="font-size:14px;color:var(--guide-text-secondary);margin-bottom:16px;">The machine-readable brand spec follows the <a href="https://github.com/google-labs-code/design.md">Google DESIGN.md</a> format and is intended for direct inclusion in AI agent context.</p><a class="download-card" href="downloads/DESIGN.md" download style="display:inline-block;margin-bottom:24px;">
     <div class="dl-icon">MD</div>
     <div class="dl-name">DESIGN.md</div>
     <div class="dl-desc">AI agent context — Google DESIGN.md format</div>
   </a>
+        <nav class="page-turn" aria-label="More pages"><a href="cameras.html"><span>Previous</span><strong>Camera Support</strong></a><a href="resources.html"><span>Next</span><strong>Resources</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -119,7 +138,7 @@ display_font: none — no brand display font in the app</pre><h2 class="section-
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

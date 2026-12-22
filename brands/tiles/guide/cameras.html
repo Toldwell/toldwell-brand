@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
-    <span class="brand-name">Tiles</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="">
+      <span class="brand-name">Tiles</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Tile States</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -38,10 +56,11 @@
   <main class="guide-main">
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
-    <img class="page-hero-img" src="assets/photos/bts-alexa-mini.jpg" alt="iPad on a CAMVATE mount showing Tiles in Ink look with an ALEXA Mini connected, ISO 800, 24 fps." onerror="this.style.display='none'">
+    <img class="page-hero-img" src="assets/photos/bts-alexa-mini.jpg" alt="An iPad mini on an ALEXA Mini's rig, under the camera's monitor, showing the camera's page." onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">11</div>
+      <div class="page-hero-num">TILES // 11</div>
       <h1 class="page-hero-title">Camera Support</h1>
     </div>
   </div>
@@ -50,47 +69,47 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">11 // CAMERA SUPPORT</span>
-    <h1 class="section-display-title">Camera Support</h1>
+    
     <p class="section-intro">Sony, Blackmagic, ARRI. PTP-IP, Web Remote, REST API, Bluetooth. Run one camera or several from the same page.</p>
-  </div><h1 class="page-title">Camera Support &amp; Platforms</h1><p class="page-intro">Supported cameras, protocols, and platform details.</p><h2 class="section-heading" id="supported-cameras">Supported Cameras</h2><p style="font-size:13px;color:var(--guide-text-muted);margin-bottom:16px;">README.md:44–53 — protocol per family, confirmed-on-hardware column</p><h3 class="subsection-heading" id="sony">Sony</h3><div class="guide-table-wrap"><table class="guide-table">
-        <thead><tr><th>Model</th><th>Protocol</th><th>Confirmed</th></tr></thead>
+  </div><h2 class="section-heading" id="supported-cameras">Supported Cameras</h2><p class="section-note">The last column lists the bodies Tiles has been run against. The others share a protocol with a checked body, except Bluetooth, which hasn't been checked yet.</p><h3 class="subsection-heading" id="sony">Sony</h3><div class="guide-table-wrap"><table class="guide-table guide-table--stack">
+        <thead><tr><th>Model</th><th>Protocol</th><th>Checked on a camera</th></tr></thead>
         <tbody><tr>
-          <td>FX3, FX3A, FX30, FX2, FX5, FX6</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">PTP-IP (Camera Remote), USB-C</td>
-          <td style="font-size:12px;">FX3, FX30, FX5, FX6</td>
+          <td><strong>FX3, FX3A, FX30, FX2, FX5, FX6</strong></td>
+          <td data-label="Protocol">PTP-IP (Camera Remote), USB-C</td>
+          <td data-label="Checked on a camera">FX3, FX30, FX5, FX6</td>
         </tr><tr>
-          <td>BURANO</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">PTP-IP</td>
-          <td style="font-size:12px;">true</td>
+          <td><strong>BURANO</strong></td>
+          <td data-label="Protocol">PTP-IP</td>
+          <td data-label="Checked on a camera">Yes, over a Wi-Fi HaLow mesh</td>
         </tr><tr>
-          <td>VENICE, VENICE 2</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">Web Remote</td>
-          <td style="font-size:12px;">VENICE 2</td>
+          <td><strong>VENICE, VENICE 2</strong></td>
+          <td data-label="Protocol">Web Remote</td>
+          <td data-label="Checked on a camera">VENICE 2</td>
         </tr></tbody>
-      </table></div><h3 class="subsection-heading" id="blackmagic">Blackmagic</h3><div class="guide-table-wrap"><table class="guide-table">
-        <thead><tr><th>Model</th><th>Protocol</th><th>Confirmed</th></tr></thead>
+      </table></div><h3 class="subsection-heading" id="blackmagic">Blackmagic</h3><div class="guide-table-wrap"><table class="guide-table guide-table--stack">
+        <thead><tr><th>Model</th><th>Protocol</th><th>Checked on a camera</th></tr></thead>
         <tbody><tr>
-          <td>PYXIS 12K, URSA Cine</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">REST API, USB-C</td>
-          <td style="font-size:12px;">PYXIS 12K</td>
+          <td><strong>PYXIS 12K, URSA Cine</strong></td>
+          <td data-label="Protocol">REST API, USB-C</td>
+          <td data-label="Checked on a camera">PYXIS 12K</td>
         </tr><tr>
-          <td>URSA Mini Pro 12K, Pocket, PYXIS, URSA Cine (BT)</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">Bluetooth LE</td>
-          <td style="font-size:12px;"></td>
+          <td><strong>URSA Mini Pro 12K, Pocket, PYXIS, URSA Cine (BT)</strong></td>
+          <td data-label="Protocol">Bluetooth LE</td>
+          <td data-label="Checked on a camera">Not yet</td>
         </tr></tbody>
-      </table></div><h3 class="subsection-heading" id="arri">Arri</h3><div class="guide-table-wrap"><table class="guide-table">
-        <thead><tr><th>Model</th><th>Protocol</th><th>Confirmed</th></tr></thead>
+      </table></div><h3 class="subsection-heading" id="arri">Arri</h3><div class="guide-table-wrap"><table class="guide-table guide-table--stack">
+        <thead><tr><th>Model</th><th>Protocol</th><th>Checked on a camera</th></tr></thead>
         <tbody><tr>
-          <td>ALEXA Mini, Mini LF, ALEXA 35, AMIRA</td>
-          <td style="font-size:12px;color:var(--guide-text-secondary);">Web Remote + CAP</td>
-          <td style="font-size:12px;">ALEXA Mini, ALEXA Mini LF</td>
+          <td><strong>ALEXA Mini, Mini LF, ALEXA 35, AMIRA</strong></td>
+          <td data-label="Protocol">Web Remote + CAP</td>
+          <td data-label="Checked on a camera">ALEXA Mini, ALEXA Mini LF</td>
         </tr></tbody>
       </table></div><div class="photo-band"><img src="assets/photos/bts-outlaws-chase.jpg" alt="A crew member in a Toldwell cap rides in the chase vehicle ahead of a motorcycle on a mountain road." loading="lazy" onerror="this.style.display='none'"></div>
-<h2 class="section-heading" id="platforms">Platforms</h2><div class="guide-cards guide-cards--wide"><div class="guide-card"><div class="guide-card-title">iOS iPadOS</div><dl class="guide-kv"><dt>Min Version</dt><dd>17</dd><dt>UI Framework</dt><dd>SwiftUI</dd><dt>Xcode</dt><dd>26</dd></dl></div><div class="guide-card"><div class="guide-card-title">macOS</div><dl class="guide-kv"><dt>Min Version</dt><dd>14</dd><dt>Catalyst</dt><dd>No</dd></dl></div><div class="guide-card"><div class="guide-card-title">Integrations</div><div class="guide-table-wrap"><table class="guide-table">
+<h2 class="section-heading" id="platforms">Platforms</h2><div class="guide-cards guide-cards--wide"><div class="guide-card"><div class="guide-card-title">iOS and iPadOS</div><dl class="guide-kv"><dt>Min Version</dt><dd>17</dd><dt>UI Framework</dt><dd>SwiftUI</dd><dt>Xcode</dt><dd>26</dd></dl></div><div class="guide-card"><div class="guide-card-title">macOS</div><dl class="guide-kv"><dt>Min Version</dt><dd>14</dd><dt>Catalyst</dt><dd>No</dd></dl></div><div class="guide-card"><div class="guide-card-title">Integrations</div><div class="guide-table-wrap"><table class="guide-table">
       <thead><tr><th>Name</th><th>Path</th><th>Ports</th><th>Discovery</th><th>Header</th></tr></thead>
       <tbody><tr><td><strong>Stream Deck plugin</strong></td><td>integrations/streamdeck/</td><td>51800, 51801</td><td></td><td></td></tr><tr><td><strong>Bitfocus Companion module</strong></td><td>integrations/companion-module/</td><td></td><td></td><td></td></tr><tr><td><strong>Control API (WebSocket + HTTP)</strong></td><td></td><td></td><td>Bonjour</td><td>X-TWCC-Token</td></tr></tbody>
     </table></div></div></div>
+        <nav class="page-turn" aria-label="More pages"><a href="guidelines.html"><span>Previous</span><strong>Do's &amp; Don'ts</strong></a><a href="agents.html"><span>Next</span><strong>For Agents</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -141,7 +160,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

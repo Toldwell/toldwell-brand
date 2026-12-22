@@ -3,7 +3,7 @@
 # Source of truth for Tiles-specific tokens: Packages/CameraKit/Sources/DashboardUI/Theme.swift,
 #   docs/design-style-guide.md, assets/app-store/listing.md, assets/app-icon/README.md
 # Toldwell parent brand: ~/Projects/toldwell-brand/brand.yaml
-# Last updated: 2026-12-19
+# Last updated: 2026-12-21
 
 meta:
   name: Tiles
@@ -28,7 +28,7 @@ meta:
 atmosphere:
   mood: "Precision-first, instrument-grade, quietly cinematic"
   density: compact                 # compact | moderate | comfortable — tile grid is information-dense
-  shape_language: "Continuous corner radius (12 pt, SwiftUI .continuous). Tiles read as keys — each distinct, all cohesive. No pill shapes: everything is a rounded rectangle or circle. Borderless by default (Ink look); camera-colored borders optional."  # Theme.swift:71
+  shape_language: "Continuous corner radius (12 pt, SwiftUI .continuous). Tiles read as keys — each distinct, all cohesive. Tiles are never pills. Borderless by default (Ink look); camera-colored borders optional."  # Theme.swift:71
   depth: "Tiles sit flat on true black; no drop shadows, no elevation. The grid IS the surface. Engaged states use a fill change, not lift."
   philosophy: "Every tile represents something the connected camera actually reports. No decorative tiles. No invented values. Confirmation before destructive actions. Controls lock as a safety mode — gray but legible, never invisible."  # design-style-guide.md:10-14
   one_liner: "True black. Camera-colored captions. Monospaced numbers. Controls only."
@@ -43,7 +43,7 @@ colors:
   brand:
     tiles-black:
       hex: "#000000"               # Theme.swift:66 — background: .black, chrome: .black
-      role: "App background and chrome. True black — not Toldwell's near-black #1B1B1C. Ink look."
+      role: "App background and chrome. True black, where Toldwell uses near-black #1B1B1C. Ink look."
     tiles-tile:
       hex: "#121212"               # white 0.07 ≈ #121212 — Theme.swift:66 tile: Color(white: 0.07)
       role: "Tile fill. The faintest lift off black so tiles read on a dark wallpaper."
@@ -53,7 +53,7 @@ colors:
 
   semantic:
     recording:
-      hex: "#FF4540"               # Theme.swift:68 — Color(red:1.0, green:0.27, blue:0.23) ≈ #FF4540
+      hex: "#FF453B"               # Theme.swift:68 — Color(red:1.0, green:0.27, blue:0.23) ≈ #FF453B
       role: "REC ring, STOP fill, status dot recording, battery/media warning. Never used for anything else."
     timecode:
       hex: "#F5F5F5"               # Ink: white 0.96 — Theme.swift:68. Same as text; green in Outline.
@@ -98,7 +98,7 @@ colors:
     # Eight colors used to identify cameras A–H. In Ink, these appear as caption text color.
     # In Outline, as tile border color. Never used as tile fills.  # Theme.swift:452-468
     slot-red:
-      hex: "#ED4842"               # Color(red:0.93, green:0.28, blue:0.26) — Theme.swift:455
+      hex: "#ED4742"               # Color(red:0.93, green:0.28, blue:0.26) — Theme.swift:455
       role: "Camera A (default first camera)"
     slot-blue:
       hex: "#2B80FA"               # Color(red:0.17, green:0.50, blue:0.98) — Theme.swift:456
@@ -110,7 +110,7 @@ colors:
       hex: "#3DCC57"               # Color(red:0.24, green:0.80, blue:0.34) — Theme.swift:458
       role: "Camera D"
     slot-orange:
-      hex: "#FA8F28"               # Color(red:0.98, green:0.56, blue:0.16) — Theme.swift:459
+      hex: "#FA8F29"               # Color(red:0.98, green:0.56, blue:0.16) — Theme.swift:459
       role: "Camera E"
     slot-purple:
       hex: "#A86BF2"               # Color(red:0.66, green:0.42, blue:0.95) — Theme.swift:460
@@ -172,22 +172,22 @@ typography:
     ui:
       family: "SF Pro"
       weights: [600, 700, 800]
-      source: "Apple system font — .default design with .monospacedDigit() on values (Theme.swift:71)"
+      source: "Apple system font — .default design with .monospacedDigit() on values"  # Theme.swift:71
       role: "Everything in the app: values, captions, readouts, buttons. Tabular digits keep columns steady on set. No brand or custom fonts."
     mono:
       family: "SF Mono"
       weights: [600, 700]
-      source: "Apple system font — .monospaced design (Theme.swift:87)"
+      source: "Apple system font — .monospaced design"  # Theme.swift:87
       role: "Values in the legacy Outline look only. Not the shipped default since 2026-10-15."
 
   ratio:
-    body: "No modular scale — fixed sizes for chrome, tile values sized from tile height (Theme.swift:290-313)"
+    body: "No modular scale — fixed sizes for chrome, tile values sized from tile height"  # Theme.swift:290-313
 
   # Sizes that are computed per tile at runtime, so they have no fixed token.
   dynamic:
     - { name: "value", weight: 700, use: "Tile's main value — grows with tile height, capped per kind" }
     - { name: "hero", weight: 800, use: "REC / STOP — sized to the button" }
-    - { name: "identity", weight: 600, use: "Timecode, battery, card, latency strip — 10-32pt from tile size (Theme.swift:313)" }
+    - { name: "identity", weight: 600, use: "Timecode, battery, card, latency strip — 10-32pt from tile size" }  # Theme.swift:313
 
   weights:
     regular: 400
@@ -199,13 +199,13 @@ typography:
   scale:
     # design-style-guide.md §2 Type scale. Line heights are SwiftUI's default
     # for SF Pro (~1.2) — Tiles never sets one explicitly.
-    - { name: "value-text-max",     size: 22, line_height: 1.2, weight: 700, font: "SF Pro", use: "Text values (codec, bitrate, LUT name, clip) — fixed cap (Theme.swift:299)" }
-    - { name: "button-label",       size: 15, line_height: 1.2, weight: 600, font: "SF Pro", use: "Single-button tile labels (False Color, Lock)" }
-    - { name: "readout",            size: 12, line_height: 1.2, weight: 600, font: "SF Pro", use: "Values beside captions, clip count" }
-    - { name: "segment",            size: 12, line_height: 1.2, weight: 600, font: "SF Pro", use: "Segmented control options" }
-    - { name: "button-label-short", size: 12, line_height: 1.2, weight: 600, font: "SF Pro", use: "Short button labels" }
-    - { name: "caption",            size: 10, line_height: 1.2, weight: 700, font: "SF Pro", use: "Tile captions, badges, chips — uppercase" }
-    - { name: "chevron",            size: 10, line_height: 1.2, weight: 700, font: "SF Pro", use: "⌄ (menu) and › (window) glyphs" }
+    - { name: "value-text-max",     size: 22, line_height: 1.2, weight: 700, font: "SF Pro", sample: "BRAW 8:1", use: "Text values (codec, bitrate, LUT name, clip) — fixed cap" }  # Theme.swift:299
+    - { name: "button-label",       size: 15, line_height: 1.2, weight: 600, font: "SF Pro", sample: "False Color", use: "Single-button tile labels (False Color, Lock)" }
+    - { name: "readout",            size: 12, line_height: 1.2, weight: 600, font: "SF Pro", sample: "5600K", use: "Values beside captions, clip count" }
+    - { name: "segment",            size: 12, line_height: 1.2, weight: 600, font: "SF Pro", sample: "Live   Review", use: "Segmented control options" }
+    - { name: "button-label-short", size: 12, line_height: 1.2, weight: 600, font: "SF Pro", sample: "Lock", use: "Short button labels" }
+    - { name: "caption",            size: 10, line_height: 1.2, weight: 700, font: "SF Pro", sample: "DE-SQUEEZE", use: "Tile captions, badges, chips — uppercase" }
+    - { name: "chevron",            size: 10, line_height: 1.2, weight: 700, font: "SF Pro", sample: "⌄   ›", use: "⌄ (menu) and › (window) glyphs" }
 
   letter_spacing:
     caption: "1.4px"               # Theme.swift:72 captionTracking, in points (Outline: 0.6)
@@ -223,14 +223,16 @@ components:
       text_color: "#F5F5F5"
       radius: "12px"               # Theme.swift:71 corner:12, .continuous
       padding: "7px 10px"          # Theme.swift:273-275 insetV / inset
-    recording:
-      background: "#FF4540"        # RecordTile rolling: whole tile red
+    # RecordTile: the tile keeps its own fill in every state; only the round button inside it changes
+    # (RecordingTiles.swift:41-65). Diameter is 0.62 of the tile's shorter side.
+    rec-button-rolling:
+      background: "#FF453B"        # filled circle
       text_color: "#FFFFFF"        # "STOP"
-      radius: "12px"
-    rec-standby:
+      radius: "9999px"
+    rec-button-standby:
       background: "#000000"        # Theme.swift:70 recFill (Ink) inside a red ring
-      text_color: "#FF4540"        # "REC" in red
-      radius: "12px"
+      text_color: "#FF453B"        # "REC" in red
+      radius: "9999px"
     engaged:
       background: "#4D4D4D"        # Theme.swift:69 engaged (white 0.30)
       text_color: "#F5F5F5"
@@ -251,11 +253,11 @@ components:
       text_color: "#F5F5F5"
     slider-track:
       background: "#2B2B2B"        # Theme.swift:70 track (white 0.17)
-      height: "4px"                # TODO — not in Theme.swift; visual estimate
+      height: "4px"                # Components.swift:501
   badges:
     rec-failed:
       background: "#FF9F0A"        # SwiftUI .orange (RecordingTiles.swift:19 badgeColor: .orange) — Apple dark-mode systemOrange
-      text_color: "#000000"
+      text_color: "#FFFFFF"        # Components.swift Tile badge: Color.white
       font_size: "10px"
       font_weight: 700
 
@@ -334,11 +336,11 @@ guidelines:
     - "Use true black (#000000) as the app background — unlike Toldwell.com, which reserves pure black for video overlays"
     - "Use the tile fill (#121212, white 0.07) for all tiles — not pure black, not white"
     - "Use camera slot colors only for captions and badge text — never as tile fills or large backgrounds"
-    - "Use recording red (#FF4540) only for REC states — it means exactly one thing"
+    - "Use recording red (#FF453B) only for REC states — it means exactly one thing"
     - "Use the continuous corner radius (.continuous SwiftUI modifier) — not simple rounded corners"
     - "Show a value as '—' when the camera hasn't reported it — never invent a value"
     - "Show tiles at opacity 0.28 when disabled (camera doesn't report that property)"
-    - "Show tiles at opacity 0.55 when controls are locked (still legible, but reads as locked)"
+    - "Show controls at opacity 0.55 when the page is locked. Readouts (timecode, battery, latency), a rolling STOP and the Lock tile stay at full brightness"
     - "Every tile caption: uppercase, 10pt bold, tracking 1.4"
     - "Use SF Pro with monospacedDigit for all values — steady columns are essential on set"
     - "Use the engaged fill (#4D4D4D) for whole-tile toggles that are ON — not blue, not green"
@@ -350,7 +352,7 @@ guidelines:
     - "Don't use drop shadows or elevation — Tiles is flat"
     - "Don't use the system ColorPicker (UIColorPickerViewController) — it has come up empty on iPad; use ColourPickerPanel"
     - "Don't clip or overlap tile content — go to one-line mode or drop least-essential parts instead"
-    - "Don't use the recording red (#FF4540) for anything except REC/STOP states and battery/media warnings"
+    - "Don't use the recording red (#FF453B) for anything except REC/STOP states and battery/media warnings"
     - "Don't use the Outline look as a reference for new design — Ink is the shipped default since 2026-10-15"
     - "Don't use sheets with the page's custom colors — sheets always use the standard look (.dark)"
     - "Don't use 44pt HIG minimum for small in-tile controls — information density is intentional, documented tradeoff"
@@ -375,7 +377,7 @@ agent:
     tile_fill: "#121212"
     primary_text: "#F5F5F5"
     secondary_text: "#8F8F8F"
-    recording_red: "#FF4540"
+    recording_red: "#FF453B"
     engaged_fill: "#4D4D4D"
     locked_yellow: "#FACC1A"
     tile_radius: "12pt continuous"
@@ -385,8 +387,8 @@ agent:
     display_font: "none — no brand display font in the app"  # TODO inherited — no Tiles source
 
   prompts:
-    - "Design a Tiles-style dashboard tile: true black background, #121212 tile fill, 12pt continuous radius, uppercase 10pt bold SF Pro caption in camera's slot color (e.g. red #ED4842), bold monospacedDigit value in #F5F5F5. No border, no shadow."
-    - "Show a REC tile in recording state: #FF4540 fill, 'STOP' in white heavy SF Pro, centered in tile. Standby: black fill, red ring, 'REC' in red."
+    - "Design a Tiles-style dashboard tile: true black background, #121212 tile fill, 12pt continuous radius, uppercase 10pt bold SF Pro caption in camera's slot color (e.g. red #ED4742), bold monospacedDigit value in #F5F5F5. No border, no shadow."
+    - "Show a REC tile while recording: the tile stays #121212 with a filled #FF453B circle centered in it, 'STOP' inside in white heavy SF Pro. Standby: the same circle with black fill, a red ring and 'REC' in red."
     - "Design a ToggleTile (e.g. False Color) engaged: #4D4D4D fill, semibold SF Pro 15pt white label centered. Same shape as a standard tile."
     - "Tiles on set UI: portrait iPhone, 2-column narrow grid, 6pt gaps, true black background. Identity strip (timecode + latency) across top, then ND, Shutter Dial, ISO, WB, REC."
 
@@ -404,7 +406,7 @@ voice:
     cta_style: "Imperative, specific, camera-vocabulary. 'Add Camera', 'Record All', 'Copy Activity Log'. Never salesy."
     value_style: "Show exactly what the camera reports. '—' when unknown. Units are the camera's own (°, mm, dB, EI)."
     error_style: "Direct, never alarming. 'No cameras found' not 'Error connecting'. Paste the activity log."
-    confirmation_style: "One dialog for frame-rate changes that restart the camera. Everything else: immediate."
+    confirmation_style: "Ask before a change that restarts the camera, switches its shooting mode or overwrites a saved look. Exposure and monitoring changes: immediate."
   app_copy_examples:                # From listing.md and UI strings in the codebase
     - "EVERY CAMERA ON ONE PAGE"
     - "LAID OUT YOUR WAY"
@@ -423,7 +425,7 @@ voice:
 narrative:
   what_it_is: "A native camera-control dashboard for cinema cameras. iPad, iPhone and Mac. The tool you hold while the camera rolls."
   who_uses_it: "Focus pullers, DITs, DPs, and video village operators. Anyone who needs to reach a camera without walking to it."
-  what_it_does: "Puts every camera's controls — exposure, REC, LUTs, monitoring, playback — on a page of tiles laid out for the job. One camera or several. Over the network, USB-C, Bluetooth, or a Wi-Fi HaLow mesh."
+  what_it_does: "Puts every camera's controls (exposure, REC, LUTs, monitoring, playback) on a page of tiles laid out for the job. One camera or several. Over the network, USB-C, Bluetooth, or a Wi-Fi HaLow mesh."
   what_it_never_does: "Formats, erases, or initializes a camera's media. No code for it, anywhere."
   belief: "A connected camera should behave exactly as a camera at arm's reach does. No invented values. No lag-induced mistakes."
   audience:
@@ -463,14 +465,14 @@ cameras:
   supported:
     sony:
       - { model: "FX3, FX3A, FX30, FX2, FX5, FX6", protocol: "PTP-IP (Camera Remote), USB-C", confirmed: "FX3, FX30, FX5, FX6" }
-      - { model: "BURANO", protocol: "PTP-IP", confirmed: true }
+      - { model: "BURANO", protocol: "PTP-IP", confirmed: "Yes, over a Wi-Fi HaLow mesh" }
       - { model: "VENICE, VENICE 2", protocol: "Web Remote", confirmed: "VENICE 2" }
     blackmagic:
       - { model: "PYXIS 12K, URSA Cine", protocol: "REST API, USB-C", confirmed: "PYXIS 12K" }
-      - { model: "URSA Mini Pro 12K, Pocket, PYXIS, URSA Cine (BT)", protocol: "Bluetooth LE", confirmed: false }
+      - { model: "URSA Mini Pro 12K, Pocket, PYXIS, URSA Cine (BT)", protocol: "Bluetooth LE", confirmed: "Not yet" }
     arri:
       - { model: "ALEXA Mini, Mini LF, ALEXA 35, AMIRA", protocol: "Web Remote + CAP", confirmed: "ALEXA Mini, ALEXA Mini LF" }
-  note: "README.md:44–53 — protocol per family, confirmed-on-hardware column"
+  note: "The last column lists the bodies Tiles has been run against. The others share a protocol with a checked body, except Bluetooth, which hasn't been checked yet."  # README.md:44–53
 
 # ─── 12. App Icon ───────────────────────────────────────────────────────────────
 
@@ -515,52 +517,52 @@ photos:
     caption: "The same three-camera Tiles dashboard on set, with the McDonald's set lit up behind it."
     credit: "Toldwell, ADDO / McDonald's Heart of Hospitality, December 2026"
   - file: bts-alexa-mini.jpg
-    caption: "iPad on a CAMVATE mount showing Tiles in Ink look with an ALEXA Mini connected, ISO 800, 24 fps."
+    caption: "An iPad mini on an ALEXA Mini's rig, under the camera's monitor, showing the camera's page."
     credit: "Toldwell"
   - file: bts-camera-cart.jpg
-    caption: "iPad mounted on a camera cart alongside a SmallHD monitor, Tiles in Outline look with a Sony VENICE 2 connected."
+    caption: "Tiles on an iPad mini on a camera cart, under the focus puller's monitor."
     credit: "Toldwell"
   - file: bts-car-rig.jpg
-    caption: "iPad mounted in a car interior showing Tiles in Outline look with a Sony VENICE 2 connected, next to a Preston/inertia-wheel focus system."
+    caption: "Tiles in white-tile colors on an iPad mini inside a car, beside the monitor and above a set of wheels."
     credit: "Toldwell"
   - file: bts-pyxis-cart.jpg
-    caption: "iPad on a camera cart in Outline look with a Blackmagic PYXIS 12K connected, showing ISO 800, 23.98 fps, 6200K."
+    caption: "A PYXIS 12K page in white-tile colors on an iPad mini on a camera cart, filter cases below it."
     credit: "Toldwell"
   - file: bts-three-cameras.jpg
-    caption: "iPad in a CAMVATE mount showing Tiles controlling three Sony FX cameras simultaneously, all in REC with STOP buttons visible."
+    caption: "An iPad mini in a cage, held during an interview: an FX5, an FX3 and an FX30 on one page, all three rolling."
     credit: "Toldwell"
   - file: bts-video-village.jpg
-    caption: "iPad mounted at a video village position in Outline look alongside a SmallHD monitor, showing ISO 800 and camera settings."
+    caption: "Tiles in white-tile colors beside the monitor, under a tent during a car scene."
     credit: "Toldwell"
   - file: ipad-edit.jpg
     kind: device   # app capture in a device frame: shown whole, never cropped
-    caption: "iPad Pro showing the Tiles edit mode with the tile layout grid for a Sony VENICE 2, Ink look."
+    caption: "Edit mode on an iPad: a PYXIS 12K page with every tile showing its remove and resize handles."
     credit: "Toldwell"
   - file: ipad-pyxis.jpg
     kind: device   # app capture in a device frame: shown whole, never cropped
-    caption: "iPad Pro showing Tiles in Ink look connected to a Blackmagic PYXIS 12K: ISO 800, 60→24 fps off-speed, BRAW 8:1, 9K 16:9."
+    caption: "A Blackmagic PYXIS 12K page on an iPad: ISO 800, 60→24 fps off-speed, BRAW 8:1, 9K 16:9."
     credit: "Toldwell"
   - file: ipad-two-cameras.jpg
     kind: device   # app capture in a device frame: shown whole, never cropped
-    caption: "iPad Pro showing Tiles in Ink look controlling two Sony VENICE 2 cameras side by side, both in REC at ISO 800, 180°, 24 fps."
+    caption: "Two Sony VENICE 2 cameras side by side on an iPad, both in standby at ISO 800, 180°, 24 fps."
     credit: "Toldwell"
   - file: iphone-fx3.jpg
     kind: device   # app capture in a device frame: shown whole, never cropped
-    caption: "iPhone showing Tiles in Ink look connected to a Sony FX3: ISO 800, 180° shutter, 23.98 fps, XAVC S-I 4K."
+    caption: "A Sony FX3 page on an iPhone: ISO 800, 180° shutter, 23.98 fps, XAVC S-I 4K."
     credit: "Toldwell"
   - file: iphone-two-cameras.jpg
     kind: device   # app capture in a device frame: shown whole, never cropped
-    caption: "iPhone showing Tiles in Ink look with two Sony cameras (FX3 and FX6) on the same page, both at ISO 800."
+    caption: "An FX3 and an FX6 on one iPhone page, shown one camera at a time."
     credit: "Toldwell"
 
 icon:
-  description: "Four camera tiles, Ink look: true black background, borderless tiles, each tile's caption a bar in its camera's color. Camera A (red caption bar) is rolling — red ring, like the app's REC tile. The other three show a readout value, the latency mark, and ANG|SPD mode switch."  # assets/app-icon/README.md
+  description: "Four camera tiles, Ink look: true black background, borderless tiles, each tile's caption a bar in its camera's color. Camera A carries the red REC ring. The other three show a readout value, the latency mark and a two-way switch."  # assets/app-icon/README.md
   source_svg: "assets/app-icon/tiles-icon.svg"           # layered vector master
   layer_files:
     - "assets/app-icon/layers/1-background.svg"
     - "assets/app-icon/layers/2-tiles.svg"
     - "assets/app-icon/layers/3-glyphs.svg"
-  preview_png: "assets/app-icon/final-preview.png"
+  preview_png: "assets/logo/tiles-icon-1024.png"        # ios-1024.png from the app's asset catalog
   shipped_assets: "App/CameraControl/Assets.xcassets/AppIcon.appiconset/"
   ios_1024: "App/CameraControl/Assets.xcassets/AppIcon.appiconset/ios-1024.png"  # README.md:19 — full bleed, no alpha
   mac_sizes: "mac-16 to mac-1024.png (rounded body with shadow)"
@@ -589,13 +591,13 @@ principles:
     description: "If the camera hasn't reported, the value shows '—'. Never fill in what the camera didn't say."
     source: "design-style-guide.md:12"
   - name: "Confirmation Before Destructive"
-    description: "Frame-rate changes that restart the camera require a confirmation dialog. Nothing else does."
-    source: "design-style-guide.md:13"
+    description: "The app asks first when a change restarts the camera, switches its shooting mode or overwrites a saved look. Exposure and monitoring changes apply immediately."
+    source: "design-style-guide.md:13; ExposureTiles.swift:483, RecordingTiles.swift:148, FX6Tiles.swift:26, LUTImportView.swift:279"
   - name: "Lock is Legible"
-    description: "Locked controls gray (0.55 opacity) but every value stays legible. A locked page reads as locked — not broken."
+    description: "Locked controls gray to 0.55 opacity, and readouts keep full brightness. Every value stays legible, so a locked page reads as locked, not broken."
     source: "design-style-guide.md:14"
   - name: "One System for Variation"
-    description: "Everything a tile can look like comes from size, style, and options — and nothing else. No numbers inside a single tile file."
+    description: "Everything a tile can look like comes from size, style and options, and nothing else. No numbers inside a single tile file."
     source: "design-style-guide.md:16-18"
   - name: "Built for Long Links"
     description: "Small requests, latency readout on every page, cameras that reconnect by themselves. The app is designed for a mesh hop across a set, not ideal Wi-Fi."
@@ -606,39 +608,43 @@ principles:
 
 tile_states:
   standby:
-    description: "Camera connected, control available, not recording"
+    description: "Camera connected, control available, not recording."
     fill: "#121212"
     text: "#F5F5F5"
-    caption: "slot color (e.g. #ED4842 for Camera A)"
-  recording:
-    fill: "#FF4540"                # recording red
-    text: "#FFFFFF"                # 'STOP' in white
-    description: "RecordTile only — entire tile fills red when camera is rolling"
-  disabled:
-    opacity: 0.28
-    description: "Camera doesn't report this property; control dims and ignores touches"
-  locked:
-    opacity: 0.55
-    description: "Controls are locked; value still legible; Lock tile fills locked yellow"
-    locked_tile_fill: "#FACC1A"    # SlotColor.yellow
-    locked_tile_text: "#000000"    # black (contrasting on yellow)
+    caption: "slot color (e.g. #ED4742 for Camera A)"
+  recording:                       # RecordingTiles.swift:41-50
+    description: "The tile keeps its fill. The round button inside it fills red and reads STOP."
+    fill: "#121212"
+    button_fill: "#FF453B"
+    button_text: "#FFFFFF"
   engaged:
+    description: "A switch is on: False Color, Zebra, Frame Guides. The whole tile lifts to gray."
     fill: "#4D4D4D"                # Theme.swift:69 engaged (white 0.30)
     text: "#F5F5F5"
-    description: "ToggleTile boolean is ON (False Color, Zebra, Clean Feed, etc.)"
+  disabled:
+    description: "The camera isn't reporting this property. The content dims, the tile stays, and touches are ignored."
+    fill: "#121212"
+    opacity: 0.28                  # content only, not the tile fill (Components.swift:296)
+  locked:
+    description: "Controls are locked. Controls dim; readouts, a rolling STOP and the Lock tile don't."
+    fill: "#121212"
+    opacity: 0.55                  # content only, not the tile fill (Components.swift:296)
+    locked_tile_fill: "#FACC1A"    # SlotColor.yellow
+    locked_tile_text: "#000000"    # black (contrasting on yellow)
   demo:
-    description: "No camera connected; tile shows sample values, label reads 'demo'"
-    visual: "Same as standby — same look, different data"
+    description: "No camera connected. Tiles show sample values, and the camera's name ends in 'demo'."
+    fill: "#121212"
+    text: "#F5F5F5"
   test-mode:
-    description: "Test Mode: working demo everywhere. Yellow 'TEST' badge in top bar."
-    badge_color: "#FACC1A"         # edit bar's yellow = locked yellow
+    description: "Every camera is a working demo. A yellow TEST badge sits in the top bar."
+    badge_color: "#FACC1A"         # SlotColor.yellow (DashboardView.swift:671)
 
 # ─── Inheritance Summary ─────────────────────────────────────────────────────────
 
 toldwell_inheritance:
   inherited:
     - "Parent brand name and attribution: 'made by Toldwell'"
-    - "Contact: william@toldwell.com (same person)"
+    - "Contact: william@toldwell.com"
     - "Copyright: Toldwell LLC"
     - "Brand voice principles (story-first, earned warmth, direct CTA style)"
     - "App Store category gravity (Toldwell's production credibility as the brand credential)"
@@ -675,44 +681,31 @@ guide:
     - bts-outlaws-bike-rig.jpg     # 12 for agents
     - bts-outlaws-garage.jpg       # 13 resources
   sections:
-    # Will writes real headlines. These are plain labels with factual intros from
-    # README, App Store listing, and design-style-guide.md.
+    # The page title sits on the photo. Add `headline:` here only for a real written line;
+    # it shows under the photo, above the intro. Intros are factual (README, App Store listing).
     overview:
-      headline: "Overview"
       intro: "Tiles puts a cinema camera's controls on a page of tiles you lay out yourself, on iPad, iPhone and Mac."
     color:
-      headline: "Color"
       intro: "Background is true black (#000000). Recording state is red. Each camera slot carries its own color in captions and badges."
     typography:
-      headline: "Typography"
       intro: "SF Pro with monospacedDigit on every numeric value. Columns stay stable when numbers change. All system fonts."
     components:
-      headline: "Tile States"
       intro: "Every tile represents something the connected camera actually reports. Controls dim (opacity 0.28) and stop accepting touches the moment the camera stops reporting that property."
     imagery:
-      headline: "Imagery"
       intro: "Tiles in use on set. Focus pullers, camera carts, video village."
     voice:
-      headline: "Voice and Tone"
       intro: "On-set vocabulary. The app speaks in camera terms: exposure, REC, codec, timecode. Not consumer language."
     principles:
-      headline: "Principles"
       intro: "Controls only. No decorative tiles, no status-only tiles that look like controls, no placeholders."
     guidelines:
-      headline: "Guidelines"
       intro: "Rules that protect the instrument feel. Each rule traces back to a specific camera behavior or on-set constraint."
     shape:
-      headline: "Shape and Spacing"
       intro: "12 pt continuous corner radius throughout. 6 pt gaps between tiles. One radius, one gap."
     cameras:
-      headline: "Camera Support"
       intro: "Sony, Blackmagic, ARRI. PTP-IP, Web Remote, REST API, Bluetooth. Run one camera or several from the same page."
     logo:
-      headline: "Logo and Icon"
-      intro: "The app icon is the brand mark. Four tiles in Ink look with one camera slot active."
+      intro: "The app icon is the brand mark. Four tiles, four camera colors, one red REC ring."
     agents:
-      headline: "For Agents"
       intro: "DESIGN.md and tokens.css are structured for AI agents building Tiles-compatible UI. Semantic token names describe role, not appearance."
     resources:
-      headline: "Resources"
       intro: "Download tokens.css, tokens.json, tailwind.css, and DESIGN.md. All files are generated from brand.yaml."

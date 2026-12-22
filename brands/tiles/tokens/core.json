@@ -4,7 +4,7 @@
       "tiles-black": {
         "$value": "#000000",
         "$type": "color",
-        "$description": "App background and chrome. True black — not Toldwell's near-black #1B1B1C. Ink look."
+        "$description": "App background and chrome. True black, where Toldwell uses near-black #1B1B1C. Ink look."
       },
       "tiles-tile": {
         "$value": "#121212",
@@ -19,7 +19,7 @@
     },
     "semantic": {
       "recording": {
-        "$value": "#FF4540",
+        "$value": "#FF453B",
         "$type": "color",
         "$description": "REC ring, STOP fill, status dot recording, battery/media warning. Never used for anything else."
       },
@@ -88,7 +88,7 @@
     },
     "camera-slot-colors": {
       "slot-red": {
-        "$value": "#ED4842",
+        "$value": "#ED4742",
         "$type": "color",
         "$description": "Camera A (default first camera)"
       },
@@ -108,7 +108,7 @@
         "$description": "Camera D"
       },
       "slot-orange": {
-        "$value": "#FA8F28",
+        "$value": "#FA8F29",
         "$type": "color",
         "$description": "Camera E"
       },
@@ -162,7 +162,7 @@
     "value-text-max": {
       "$value": "22px",
       "$type": "fontSizes",
-      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap (Theme.swift:299)"
+      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap"
     },
     "button-label": {
       "$value": "15px",

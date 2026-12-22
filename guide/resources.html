@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="Toldwell logo">
-    <span class="brand-name">Toldwell</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/toldwell-wordmark.svg" alt="">
+      <span class="brand-name">Toldwell</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Components</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="services.html"><span class="nav-num">11</span>Work</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/DSCF7330.jpg" alt="" onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">13</div>
+      <div class="page-hero-num">TOLDWELL // 13</div>
       <h1 class="page-hero-title">Resources</h1>
     </div>
   </div>
@@ -50,10 +69,9 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">13 // RESOURCES</span>
-    <h1 class="section-display-title">Resources</h1>
     
-  </div><h1 class="page-title">Resources</h1><p class="page-intro">Download brand assets, tokens, and design files.</p><h2 class="section-heading" id="design-tokens">Design Tokens</h2><div class="download-grid">
+    <p class="section-intro">Download brand assets, tokens, and design files.</p>
+  </div><h2 class="section-heading" id="design-tokens">Design Tokens</h2><div class="download-grid">
     <a class="download-card" href="downloads/tokens.css" download>
       <div class="dl-icon">CSS</div>
       <div class="dl-name">tokens.css</div>
@@ -84,6 +102,7 @@
       <thead><tr><th>Quote</th><th>Name</th><th>Role</th><th>Org</th></tr></thead>
       <tbody><tr><td><strong>After working with Toldwell across multiple sectors and industries: their team's superpower is taking complex ideas and shaping them into narratives that are not only beautiful on camera, but move people toward action.</strong></td><td>Eric Brown</td><td>CVO &amp; Cofounder</td><td>Whiteboard</td></tr><tr><td><strong>Toldwell is a trusted partner. They are both a strategic advisor and world class tactician. They collaborated closely with our team and delivered a highly engaging end result. Toldwell is a joy to work with.</strong></td><td>Andrew Walker</td><td>Director of Operations</td><td>Addo</td></tr><tr><td><strong>Toldwell over-delivered with their prompt responsiveness and demonstrated exceptional quality in their work. They delivered a final product that was not only high in quality but also richly imaginative and tailored to our specific needs.</strong></td><td>Adam Boeselager</td><td>Cofounder</td><td>Legacybox</td></tr><tr><td><strong>Toldwell partnered with us to tell the stories of two important and complex initiatives. They worked seamlessly with our team and the end product exceeded our expectations.</strong></td><td>Maeghan Jones</td><td></td><td>Community Foundation of Greater Chattanooga</td></tr><tr><td><strong>Toldwell took the time to understand us and our industry before just jumping in. Their process and expertise made me feel comfortable and that has led to strong results.</strong></td><td>Patrick Wells</td><td>CEO</td><td>StoneLoads</td></tr></tbody>
     </table></div>
+        <nav class="page-turn" aria-label="More pages"><a href="agents.html"><span>Previous</span><strong>For Agents</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -134,7 +153,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

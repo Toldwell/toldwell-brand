@@ -13,10 +13,28 @@
 <div class="guide-layout">
 
   <header class="guide-topbar">
-    <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="Tiles logo">
-    <span class="brand-name">Tiles</span>
-    <span class="brand-sep">/</span>
-    <span class="guide-label">Brand Guide</span>
+    <a class="topbar-home" href="index.html">
+      <img class="topbar-logo" src="assets/logo/tiles-icon.svg" alt="">
+      <span class="brand-name">Tiles</span>
+      <span class="brand-sep">/</span>
+      <span class="guide-label">Brand Guide</span>
+    </a>
+    <details class="mobile-nav">
+      <summary>Menu</summary>
+      <nav class="mobile-nav-panel" aria-label="Pages"><div class="nav-section" style="padding-top:8px;"><a class="nav-link" href="overview.html"><span class="nav-num">01</span>Overview</a>
+    <a class="nav-link" href="voice.html"><span class="nav-num">02</span>Voice &amp; Tone</a>
+    <a class="nav-link" href="principles.html"><span class="nav-num">03</span>Principles</a>
+    <a class="nav-link" href="color.html"><span class="nav-num">04</span>Color</a>
+    <a class="nav-link" href="typography.html"><span class="nav-num">05</span>Typography</a>
+    <a class="nav-link" href="shape.html"><span class="nav-num">06</span>Shape &amp; Spacing</a>
+    <a class="nav-link" href="components.html"><span class="nav-num">07</span>Tile States</a>
+    <a class="nav-link" href="logo.html"><span class="nav-num">08</span>Logo &amp; Icon</a>
+    <a class="nav-link" href="imagery.html"><span class="nav-num">09</span>Imagery</a>
+    <a class="nav-link" href="guidelines.html"><span class="nav-num">10</span>Do's &amp; Don'ts</a>
+    <a class="nav-link" href="cameras.html"><span class="nav-num">11</span>Camera Support</a>
+    <a class="nav-link" href="agents.html"><span class="nav-num">12</span>For Agents</a>
+    <a class="nav-link" href="resources.html"><span class="nav-num">13</span>Resources</a></div><div class="nav-goto"><a href="https://tiles.toldwell.com" target="_blank" rel="noopener">GO TO WEBSITE ↗</a></div></nav>
+    </details>
   </header>
 
   <nav class="guide-sidebar" aria-label="Brand guide navigation">
@@ -39,9 +57,10 @@
     <article class="guide-content has-hero has-section-opener" id="main">
       <div class="page-hero">
     <img class="page-hero-img" src="assets/photos/bts-addo-cameras-prompter.jpg" alt="Two cinema cameras on tripods, one behind a teleprompter, set up in front of a white bounce on the McDonald's set." onerror="this.style.display='none'">
+    <div class="page-hero-scrim"></div>
     <div class="page-hero-hatch"></div>
     <div class="page-hero-inner">
-      <div class="page-hero-num">06</div>
+      <div class="page-hero-num">TILES // 06</div>
       <h1 class="page-hero-title">Shape &amp; Spacing</h1>
     </div>
   </div>
@@ -50,11 +69,9 @@
       </div>
       <div class="guide-content-body">
         <div class="section-opener">
-    <span class="section-kicker">06 // SHAPE &amp; SPACING</span>
-    <h1 class="section-display-title">Shape and Spacing</h1>
+    
     <p class="section-intro">12 pt continuous corner radius throughout. 6 pt gaps between tiles. One radius, one gap.</p>
-  </div><h1 class="page-title">Shape &amp; Spacing</h1><p class="page-intro">Corner radii, spacing scale, and elevation.</p><div class="callout">Continuous corner radius (12 pt, SwiftUI .continuous). Tiles read as keys: each distinct, all cohesive. No pill shapes: everything is a rounded rectangle or circle. Borderless by default (Ink look); camera-colored borders optional.</div><div class="photo-band"><img src="assets/photos/bts-car-rig.jpg" alt="iPad mounted in a car interior showing Tiles in Outline look with a Sony VENICE 2 connected, next to a Preston/inertia-wheel focus system." loading="lazy" onerror="this.style.display='none'"></div>
-<h2 class="section-heading" id="corner-radii">Corner Radii</h2><div class="shape-grid"><div class="shape-item">
+  </div><div class="callout">Continuous corner radius (12 pt, SwiftUI .continuous). Tiles read as keys: each distinct, all cohesive. Tiles are never pills. Borderless by default (Ink look); camera-colored borders optional.</div><h2 class="section-heading" id="corner-radii">Corner Radii</h2><div class="shape-grid"><div class="shape-item">
         <div class="shape-name">tile</div>
         <div class="shape-box" style="width:72px;height:72px;border-radius:12px;"></div>
         <div class="shape-label">12px</div>
@@ -66,7 +83,8 @@
         <div class="shape-name">none</div>
         <div class="shape-box" style="width:72px;height:72px;border-radius:0px;"></div>
         <div class="shape-label">0px</div>
-      </div></div><h2 class="section-heading" id="spacing-scale">Spacing Scale</h2><div class="spacing-list"><div class="spacing-item">
+      </div></div><div class="photo-band"><img src="assets/photos/bts-lee-piano-monitor.jpg" alt="The operator's monitor framing a close-up of hands on piano keys." loading="lazy" onerror="this.style.display='none'"></div>
+<h2 class="section-heading" id="spacing-scale">Spacing Scale</h2><div class="spacing-list"><div class="spacing-item">
         <div class="spacing-token">--spacing-tile-gap</div>
         <div class="spacing-bar-wrap">
           <div class="spacing-bar" style="width:84px;"></div>
@@ -127,6 +145,7 @@
       <thead><tr><th>Name</th><th>Value</th></tr></thead>
       <tbody><tr><td><strong>compact-width</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">500px</td></tr><tr><td><strong>wide-min-width</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">480px</td></tr><tr><td><strong>iphone-portrait</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">393px</td></tr><tr><td><strong>ipad-mini-portrait</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">744px</td></tr><tr><td><strong>ipad-pro-11</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">1194px</td></tr><tr><td><strong>mac</strong></td><td style="font-family:var(--guide-font-mono);font-size:12px;">980px</td></tr></tbody>
     </table></div>
+        <nav class="page-turn" aria-label="More pages"><a href="typography.html"><span>Previous</span><strong>Typography</strong></a><a href="components.html"><span>Next</span><strong>Tile States</strong></a></nav>
       </div>
     </article>
     <!-- toc removed: section nav handles in-page navigation -->
@@ -177,7 +196,7 @@
       });
     });
     document.addEventListener('mouseleave', function() { cursor.classList.remove('on'); });
-    var growSels = 'a, button, [data-copy], .swatch-card, .swatch-hero, .download-card, .nav-link';
+    var growSels = 'a, button, summary, [data-copy]';
     document.querySelectorAll(growSels).forEach(function(el) {
       el.addEventListener('mouseenter', function() { cursor.classList.add('grow'); });
       el.addEventListener('mouseleave', function() { cursor.classList.remove('grow'); });

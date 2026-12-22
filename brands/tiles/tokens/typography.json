@@ -9,7 +9,7 @@
         "letterSpacing": "{tracking.default}"
       },
       "$type": "typography",
-      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap (Theme.swift:299)"
+      "$description": "Text values (codec, bitrate, LUT name, clip) — fixed cap"
     },
     "button-label": {
       "$value": {
