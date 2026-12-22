@@ -11,7 +11,8 @@ waiver_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '.impecca
 try:
     with open(out_path) as f:
         raw = f.read().strip()
-    findings = json.loads(raw) if raw else []
+    # Impeccable prints [] when clean. Empty output means it never ran.
+    findings = json.loads(raw)
 except (FileNotFoundError, json.JSONDecodeError) as e:
     print(f'check-impeccable: could not read findings: {e}')
     sys.exit(1)

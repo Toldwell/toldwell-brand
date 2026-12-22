@@ -12,6 +12,9 @@ on:
       - 'site/template/**'
       - 'brands/**'
       - 'guide.js'
+      - 'package.json'
+      - 'scripts/**'
+      - '.github/workflows/build.yml'
 
 permissions:
   contents: write
@@ -35,7 +38,7 @@ jobs:
       - run: npm run lint
 
       - name: Design lint (Impeccable) — Tiles guide
-        run: npx impeccable detect --config .impeccable.json --json brands/tiles/guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py
+        run: npm run detect:check
 
       - name: Commit generated files
         run: |

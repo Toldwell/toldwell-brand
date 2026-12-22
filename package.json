@@ -1,7 +1,7 @@
 {
   "name": "toldwell-brand",
   "version": "1.0.0",
-  "description": "Toldwell brand system \u2014 single source of truth for agents and humans",
+  "description": "Toldwell brand system — single source of truth for agents and humans",
   "main": "build.js",
   "scripts": {
     "build": "node build.js",
@@ -9,8 +9,9 @@
     "lint": "for f in DESIGN.md brands/*/DESIGN.md; do [ -e \"$f\" ] || continue; design.md lint \"$f\" > /dev/null || { echo \"DESIGN.md lint failed: $f\"; design.md lint \"$f\"; exit 1; }; done; echo \"DESIGN.md lint: OK\"",
     "build:all": "node build.js --all",
     "guide": "node build.js --all",
-    "detect": "node build.js --all && npx impeccable detect --config .impeccable.json --json brands/tiles/guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py",
-    "detect:toldwell": "npx impeccable detect --config .impeccable.json --json guide/ > /tmp/imp.json 2>&1; python3 scripts/check-impeccable.py"
+    "detect": "node build.js --all && npm run -s detect:check",
+    "detect:toldwell": "{ impeccable detect --config .impeccable.json --json guide/ > /tmp/imp.json || true; } && python3 scripts/check-impeccable.py",
+    "detect:check": "{ impeccable detect --config .impeccable.json --json brands/tiles/guide/ > /tmp/imp.json || true; } && python3 scripts/check-impeccable.py"
   },
   "keywords": [
     "brand",
@@ -25,6 +26,7 @@
     "js-yaml": "^4.1.1"
   },
   "devDependencies": {
-    "@google/design.md": "0.5.0"
+    "@google/design.md": "0.5.0",
+    "impeccable": "4.13.16"
   }
 }
